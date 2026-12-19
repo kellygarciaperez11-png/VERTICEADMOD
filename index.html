@@ -1,0 +1,1143 @@
+<!DOCTYPE html><html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VÉRTICE · Dashboard de Tienda</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=Spline+Sans+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#012D1D',
+            'on-primary': '#FFFFFF',
+            'primary-container': '#1B4332',
+            'on-primary-container': '#CFFBE2',
+            secondary: '#6E1423',
+            'on-secondary': '#FFFFFF',
+            'secondary-container': '#F9E5E8',
+            'on-secondary-container': '#4A0B16',
+            tertiary: '#855F18',
+            'on-tertiary': '#FFFFFF',
+            'tertiary-container': '#F5E6C4',
+            'on-tertiary-container': '#3D2B07',
+            surface: '#FCF9F4',
+            'on-surface': '#1C1C19',
+            'on-surface-variant': '#52524C',
+            'surface-container-lowest': '#FFFFFF',
+            'surface-container-low': '#F6F3EE',
+            'surface-container': '#F0EDE9',
+            'outline-variant': '#C1C8C2'
+          },
+          fontFamily: {
+            display: ['"Playfair Display"', 'Georgia', 'serif'],
+            headline: ['"Playfair Display"', 'Georgia', 'serif'],
+            body: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            label: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            mono: ['"Spline Sans Mono"', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    html { scroll-behavior: smooth; }
+    body { background-color: #FCF9F4; color: #1C1C19; font-family: 'Plus Jakarta Sans', sans-serif; }
+    .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20; vertical-align: middle; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface antialiased min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Barra superior operativa -->
+  <div class="bg-secondary text-on-secondary text-[11px] font-label tracking-wider uppercase py-2 px-4 text-center">
+    PANEL OPERATIVO VÉRTICE · BOGOTÁ 24H · EMBUDO DE VISITANTES Y SEGUIMIENTO POR ETAPAS
+  </div>
+
+  <!-- Header -->
+  <header class="sticky top-0 z-40 bg-surface/95 backdrop-blur border-b border-outline-variant">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded bg-primary text-on-primary flex items-center justify-center font-display font-bold text-lg shrink-0">V</div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <span class="font-display font-semibold text-lg tracking-tight text-primary truncate">VÉRTICE</span>
+            <span class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-mono uppercase tracking-wider bg-primary-container text-on-primary-container">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-300 animate-pulse"></span>
+              En vivo
+            </span>
+          </div>
+          <p class="text-[11px] text-on-surface-variant truncate">Dashboard de conversión, navegación y pedidos</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 sm:gap-3 shrink-0">
+        <button id="mode-toggle-btn" onclick="toggleRealOnlyMode()" title="Cambiar entre Base demo + Reales o Solo datos reales" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded border border-outline-variant bg-surface-container-lowest hover:bg-surface-container text-xs font-medium text-on-surface transition-colors">
+          <span class="material-symbols-outlined text-[16px]">database</span>
+          <span id="mode-toggle-label" class="hidden sm:inline">Base demo + Reales</span>
+        </button>
+        <a id="go-catalog-link" href="../catalogo-principal/CatalogoPrincipal.html" onclick="return handleCatalogLink(event)" title="Ir al Catálogo" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded border border-outline-variant bg-surface-container-lowest hover:bg-surface-container text-xs font-medium text-on-surface transition-colors">
+          <span class="material-symbols-outlined text-[16px]">storefront</span>
+          <span class="hidden sm:inline">Ir al Catálogo</span>
+        </a>
+        <button onclick="openNewOrderModal()" class="inline-flex items-center gap-1 px-2.5 sm:px-3.5 py-2 rounded bg-primary hover:bg-primary-container text-on-primary text-xs font-semibold transition-colors">
+          <span class="material-symbols-outlined text-[16px]">add</span>
+          <span class="hidden xs:inline sm:inline">Nuevo pedido</span>
+        </button>
+        <button onclick="resetDemoData()" title="Restaurar datos base de demostración" class="inline-flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded border border-outline-variant bg-surface-container-lowest hover:bg-surface-container text-on-surface-variant transition-colors">
+          <span class="material-symbols-outlined text-[18px]">refresh</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-8">
+
+    <!-- KPIs de Negocio -->
+    <section aria-label="Indicadores principales">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <article class="bg-surface-container-lowest border border-outline-variant rounded-lg p-5 flex flex-col justify-between gap-2">
+          <div class="flex items-center justify-between text-on-surface-variant">
+            <span class="text-xs font-semibold uppercase tracking-wider">Ventas totales</span>
+            <span class="material-symbols-outlined text-primary text-[20px]">payments</span>
+          </div>
+          <div>
+            <p id="kpi-total-sales" class="font-display text-2xl sm:text-3xl font-semibold text-on-surface">$0 COP</p>
+            <p id="kpi-orders-count" class="text-xs text-on-surface-variant mt-1">0 pedidos registrados</p>
+          </div>
+        </article>
+
+        <article class="bg-surface-container-lowest border border-outline-variant rounded-lg p-5 flex flex-col justify-between gap-2">
+          <div class="flex items-center justify-between text-on-surface-variant">
+            <span class="text-xs font-semibold uppercase tracking-wider">Recaudado confirmado</span>
+            <span class="material-symbols-outlined text-primary text-[20px]">account_balance_wallet</span>
+          </div>
+          <div>
+            <p id="kpi-collected" class="font-display text-2xl sm:text-3xl font-semibold text-primary">$0 COP</p>
+            <p class="text-xs text-on-surface-variant mt-1">Anticipos 50% y pagos 100% verificados</p>
+          </div>
+        </article>
+
+        <article class="bg-surface-container-lowest border border-outline-variant rounded-lg p-5 flex flex-col justify-between gap-2">
+          <div class="flex items-center justify-between text-on-surface-variant">
+            <span class="text-xs font-semibold uppercase tracking-wider">Saldo contraentrega</span>
+            <span class="material-symbols-outlined text-tertiary text-[20px]">local_shipping</span>
+          </div>
+          <div>
+            <p id="kpi-pending-cod" class="font-display text-2xl sm:text-3xl font-semibold text-tertiary">$0 COP</p>
+            <p class="text-xs text-on-surface-variant mt-1">50% restante por cobrar al entregar</p>
+          </div>
+        </article>
+
+        <article class="bg-surface-container-lowest border border-outline-variant rounded-lg p-5 flex flex-col justify-between gap-2">
+          <div class="flex items-center justify-between text-on-surface-variant">
+            <span class="text-xs font-semibold uppercase tracking-wider">Conversión a WhatsApp</span>
+            <span class="material-symbols-outlined text-secondary text-[20px]">trending_up</span>
+          </div>
+          <div>
+            <p id="kpi-conversion" class="font-display text-2xl sm:text-3xl font-semibold text-secondary">0%</p>
+            <p id="kpi-conversion-sub" class="text-xs text-on-surface-variant mt-1">De visitantes totales a cierre</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Embudo de Navegación + Actividad + Localidades -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6" aria-label="Navegación y embudo de visitantes">
+      <!-- Embudo -->
+      <div class="lg:col-span-7 bg-surface-container-lowest border border-outline-variant rounded-lg p-5 sm:p-6 flex flex-col gap-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-outline-variant/60 pb-4">
+          <div>
+            <h2 class="font-display text-xl font-semibold text-on-surface">¿Hasta dónde llegan los visitantes?</h2>
+            <p class="text-xs text-on-surface-variant mt-0.5">Embudo en tiempo real desde la entrada al catálogo hasta el envío por WhatsApp.</p>
+          </div>
+          <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-surface-container text-[11px] font-mono text-on-surface-variant self-start">
+            <span class="material-symbols-outlined text-[14px]">analytics</span>
+            Telemetría activa
+          </span>
+        </div>
+
+        <div id="funnel-container" class="space-y-3.5">
+          <!-- Renderizado dinámico -->
+        </div>
+
+        <div id="funnel-insight" class="bg-tertiary-container/60 border border-tertiary/30 rounded-md p-3.5 flex items-start gap-2.5 text-xs text-on-tertiary-container">
+          <span class="material-symbols-outlined text-tertiary text-[18px] shrink-0 mt-0.5">lightbulb</span>
+          <p id="funnel-insight-text">Analizando puntos de abandono...</p>
+        </div>
+      </div>
+
+      <!-- Columna derecha: Localidades y Actividad reciente -->
+      <div class="lg:col-span-5 flex flex-col gap-6">
+        <div class="bg-surface-container-lowest border border-outline-variant rounded-lg p-5 sm:p-6">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="font-display text-lg font-semibold text-on-surface">Top localidades en Bogotá</h3>
+            <span class="text-[11px] font-mono text-on-surface-variant">Cobertura 24h</span>
+          </div>
+          <div id="localities-list" class="space-y-2.5">
+            <!-- Renderizado dinámico -->
+          </div>
+        </div>
+
+        <div class="bg-surface-container-lowest border border-outline-variant rounded-lg p-5 sm:p-6 flex-1">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="font-display text-lg font-semibold text-on-surface">Actividad reciente</h3>
+            <span class="text-[11px] font-mono text-on-surface-variant">Últimos eventos</span>
+          </div>
+          <div id="activity-feed" class="space-y-2.5 max-h-60 overflow-y-auto pr-1">
+            <!-- Renderizado dinámico -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tablero de Seguimiento de Compras por Etapas -->
+    <section class="bg-surface-container-lowest border border-outline-variant rounded-lg p-5 sm:p-6 space-y-5" aria-label="Seguimiento de pedidos por etapas">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-outline-variant/60 pb-4">
+        <div>
+          <h2 class="font-display text-2xl font-semibold text-on-surface">Seguimiento de compras por etapas</h2>
+          <p class="text-xs text-on-surface-variant mt-1">Controla disponibilidad, soporte de pago, despacho, ruta en Bogotá y cobro del 50% restante al entregar.</p>
+        </div>
+        <div class="relative w-full md:w-72">
+          <span class="material-symbols-outlined text-[18px] text-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2">search</span>
+          <input id="orders-search" type="text" placeholder="Buscar cliente, ref, barrio o ID..." class="w-full pl-9 pr-3 py-2 text-xs rounded border border-outline-variant bg-surface focus:outline-none focus:border-primary">
+        </div>
+      </div>
+
+      <!-- Pestañas de las 5 etapas -->
+      <div id="stage-tabs" class="flex flex-wrap gap-2">
+        <!-- Renderizado dinámico -->
+      </div>
+
+      <!-- Lista de pedidos -->
+      <div id="orders-list" class="space-y-4">
+        <!-- Renderizado dinámico -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Modal Nuevo Pedido Manual -->
+  <div id="new-order-modal" class="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="bg-surface-container-lowest border border-outline-variant rounded-lg max-w-lg w-full p-6 space-y-4 shadow-xl max-h-[921px] overflow-y-auto" data-stitch-vh="max-h-[921px]===max-h-[90vh]">
+      <div class="flex items-center justify-between border-b border-outline-variant pb-3">
+        <h3 id="modal-order-title" class="font-display text-xl font-semibold text-on-surface">Registrar pedido manual</h3>
+        <button onclick="closeNewOrderModal()" class="text-on-surface-variant hover:text-on-surface">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+      <form id="new-order-form" onsubmit="submitNewOrder(event)" class="space-y-3 text-xs">
+        <input type="hidden" id="mo-edit-id" value>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold mb-1">Nombre del cliente *</label>
+            <input id="mo-name" required type="text" placeholder="Ej: Camilo Herrera" class="w-full px-3 py-2 rounded border border-outline-variant bg-surface">
+          </div>
+          <div>
+            <label class="block font-semibold mb-1">WhatsApp *</label>
+            <input id="mo-phone" required type="tel" placeholder="310 555 0192" class="w-full px-3 py-2 rounded border border-outline-variant bg-surface">
+          </div>
+        </div>
+        <div>
+          <label class="block font-semibold mb-1">Piezas y referencia *</label>
+          <input id="mo-items" required type="text" placeholder="Ej: 1x Tommy Hilfiger Sky Gold (TH-D02)" class="w-full px-3 py-2 rounded border border-outline-variant bg-surface">
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block font-semibold mb-1">Total COP *</label>
+            <input id="mo-total" required type="number" min="10000" step="100" value="81900" class="w-full px-3 py-2 rounded border border-outline-variant bg-surface">
+          </div>
+          <div>
+            <label class="block font-semibold mb-1">Modalidad</label>
+            <select id="mo-mode" class="w-full px-3 py-2 rounded border border-outline-variant bg-surface">
+              <option value="50">50% hoy + 50% al recibir</option>
+              <option value="100">100% pago completo</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-semibold mb-1">Medio de pago</label>
+            <select id="mo-method" class="w-full px-3 py-2 rounded border border-outline-variant bg-surface">
+              <option value="Nequi / Llave Bre-B">Nequi / Llave Bre-B</option>
+              <option value="Link de pago (PSE, tarjeta débito o crédito)">Link de pago (PSE, tarjeta débito o crédito)</option>
+              <option value="Transferencia Bancolombia">Bancolombia</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold mb-1">Localidad</label>
+            <select id="mo-localidad" class="w-full px-3 py-2 rounded border border-outline-variant bg-surface">
+              <option>Chapinero</option>
+              <option>Usaquén</option>
+              <option>Suba</option>
+              <option>Teusaquillo</option>
+              <option>Kennedy</option>
+              <option>Engativá</option>
+              <option>Fontibón</option>
+              <option>Santa Fe</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-semibold mb-1">Barrio *</label>
+            <input id="mo-barrio" required type="text" placeholder="Ej: Rosales" class="w-full px-3 py-2 rounded border border-outline-variant bg-surface">
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold mb-1">Dirección completa *</label>
+            <input id="mo-address" required type="text" placeholder="Cra 7 # 72-41" class="w-full px-3 py-2 rounded border border-outline-variant bg-surface">
+          </div>
+          <div>
+            <label class="block font-semibold mb-1">Edificio / Conjunto</label>
+            <input id="mo-building" type="text" placeholder="Torre 2 Apto 504" class="w-full px-3 py-2 rounded border border-outline-variant bg-surface">
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold mb-1">Etapa del proceso</label>
+            <select id="mo-stage" class="w-full px-3 py-2 rounded border border-outline-variant bg-surface">
+              <option value="1">1. Por confirmar disponibilidad</option>
+              <option value="2">2. Pago pendiente / soporte</option>
+              <option value="3">3. Pago recibido · Despacho</option>
+              <option value="4">4. En camino (Bogotá 24h)</option>
+              <option value="5">5. Entregado</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-semibold mb-1">Indicaciones específicas</label>
+            <input id="mo-notes" type="text" placeholder="Dejar en portería / llamar al llegar" class="w-full px-3 py-2 rounded border border-outline-variant bg-surface">
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeNewOrderModal()" class="px-4 py-2 rounded border border-outline-variant text-on-surface hover:bg-surface-container">Cancelar</button>
+          <button type="submit" class="px-4 py-2 rounded bg-primary text-on-primary font-semibold hover:bg-primary-container">Guardar pedido</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Activar y Enviar Mensaje Consolidado por WhatsApp -->
+  <div id="wa-message-modal" class="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="bg-surface-container-lowest border border-outline-variant rounded-lg max-w-xl w-full p-6 space-y-4 shadow-xl max-h-[921px] overflow-y-auto" data-stitch-vh="max-h-[921px]===max-h-[90vh]">
+      <div class="flex items-start justify-between gap-3 border-b border-outline-variant pb-3">
+        <div>
+          <span id="wa-modal-step-badge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-primary/10 text-primary mb-1">Paso 1</span>
+          <h3 id="wa-modal-title" class="font-display text-xl font-semibold text-on-surface">Activar envío de mensaje por WhatsApp</h3>
+          <p id="wa-modal-customer" class="text-xs text-on-surface-variant mt-0.5"></p>
+        </div>
+        <button type="button" onclick="closeWaMessageModal()" class="text-on-surface-variant hover:text-on-surface">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+
+      <div class="space-y-2 text-xs">
+        <div class="flex items-center justify-between">
+          <label for="wa-modal-text" class="font-semibold text-on-surface">Mensaje consolidado para el cliente (editable antes de enviar)</label>
+          <button type="button" onclick="resetWaModalText()" class="text-[11px] font-medium text-primary hover:underline">Restaurar plantilla</button>
+        </div>
+        <textarea id="wa-modal-text" rows="9" class="w-full p-3 rounded-md border border-outline-variant bg-surface font-body text-xs leading-relaxed text-on-surface focus:outline-none focus:border-primary"></textarea>
+      </div>
+
+      <label class="flex items-center gap-2 text-xs text-on-surface cursor-pointer select-none bg-surface-container-low border border-outline-variant rounded-md p-3">
+        <input id="wa-modal-advance" type="checkbox" checked class="rounded border-outline-variant text-primary focus:ring-primary">
+        <span id="wa-modal-advance-label">Actualizar automáticamente la etapa del pedido al activar este envío</span>
+      </label>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-outline-variant/60">
+        <button type="button" onclick="copyWaModalMessage(this)" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded border border-outline-variant bg-surface hover:bg-surface-container text-xs font-semibold text-on-surface">
+          <span class="material-symbols-outlined text-[16px]">content_copy</span>
+          <span>Copiar texto</span>
+        </button>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="closeWaMessageModal()" class="px-4 py-2 rounded border border-outline-variant text-xs text-on-surface hover:bg-surface-container">Cancelar</button>
+          <button type="button" onclick="activateAndSendWaMessage()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold transition-colors shadow-sm">
+            <span class="material-symbols-outlined text-[16px]">send</span>
+            <span>Activar y enviar por WhatsApp</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const ANALYTICS_KEY = 'vertice_analytics_v1';
+    const ORDERS_KEY = 'vertice_orders_v1';
+
+    const STAGES = [
+      { id: 1, short: '1. Disponibilidad', label: '1. Por confirmar disponibilidad', badgeClass: 'bg-tertiary-container text-on-tertiary-container border-tertiary/30', icon: 'inventory_2', nextLabel: 'Confirmar stock y pedir soporte' },
+      { id: 2, short: '2. Pago pendiente', label: '2. Pago pendiente / soporte', badgeClass: 'bg-secondary-container text-on-secondary-container border-secondary/30', icon: 'receipt_long', nextLabel: 'Confirmar pago recibido' },
+      { id: 3, short: '3. Despacho', label: '3. Pago recibido · Despacho en progreso', badgeClass: 'bg-primary-container text-on-primary-container border-primary/30', icon: 'package_2', nextLabel: 'Marcar en camino' },
+      { id: 4, short: '4. En camino', label: '4. En camino (Bogotá 24h)', badgeClass: 'bg-amber-100 text-amber-900 border-amber-300', icon: 'local_shipping', nextLabel: 'Marcar entregado' },
+      { id: 5, short: '5. Entregado', label: '5. Entregado', badgeClass: 'bg-emerald-100 text-emerald-900 border-emerald-300', icon: 'verified', nextLabel: '' }
+    ];
+
+    const BASE_FUNNEL = {
+      visits: 420,
+      views: 285,
+      carts: 112,
+      delivery: 68,
+      payment: 52,
+      whatsapp: 38
+    };
+
+    const SEED_ORDERS = [
+      {
+        id: 'VRT-1042',
+        ts: Date.now() - 1000 * 60 * 28,
+        customer: 'Valentina Morales',
+        phone: '312 489 2210',
+        localidad: 'Chapinero',
+        barrio: 'Chicó Norte',
+        address: 'Calle 93 # 14-20',
+        building: 'Edificio Parque 93 · Apto 402',
+        notes: 'Anunciar en portería, recibe Valentina.',
+        items: '1x Tommy Hilfiger Sky Gold (TH-D02)',
+        total: 81900,
+        mode: '50',
+        method: 'Nequi / Llave Bre-B',
+        upfront: 40950,
+        cod: 40950,
+        codPaid: false,
+        stage: 1
+      },
+      {
+        id: 'VRT-1041',
+        ts: Date.now() - 1000 * 60 * 95,
+        customer: 'Sebastián Rojas',
+        phone: '315 774 8831',
+        localidad: 'Usaquén',
+        barrio: 'Santa Bárbara',
+        address: 'Cra 11B # 116-45',
+        building: 'Conjunto Mirador · Torre 1 Apto 801',
+        notes: 'Llamar 10 minutos antes de llegar.',
+        items: '2x Tissot PRX Ice Blue + Hugo Boss Black (TI-H04, HB-H11)',
+        total: 215800,
+        mode: '50',
+        method: 'Nequi / Llave Bre-B',
+        upfront: 107900,
+        cod: 107900,
+        codPaid: false,
+        stage: 2
+      },
+      {
+        id: 'VRT-1040',
+        ts: Date.now() - 1000 * 60 * 190,
+        customer: 'Mariana Gómez',
+        phone: '300 612 4409',
+        localidad: 'Teusaquillo',
+        barrio: 'Galerías',
+        address: 'Calle 53 # 25-30',
+        building: 'Edificio El Parque · Oficina 204',
+        notes: 'Entregar antes de las 5:00 p.m.',
+        items: '1x Cartier Santos Gold (CA-D03)',
+        total: 111900,
+        mode: '100',
+        method: 'Link de pago',
+        upfront: 111900,
+        cod: 0,
+        codPaid: true,
+        stage: 3
+      },
+      {
+        id: 'VRT-1039',
+        ts: Date.now() - 1000 * 60 * 320,
+        customer: 'Andrés Felipe Castro',
+        phone: '318 903 1154',
+        localidad: 'Suba',
+        barrio: 'Colina Campestre',
+        address: 'Calle 138 # 58-12',
+        building: 'Conjunto Reserva de la Colina · Casa 14',
+        notes: 'Pago restante en efectivo exacto.',
+        items: '1x Gafas Ray-Ban Aviator Classic (RB-U01)',
+        total: 81900,
+        mode: '50',
+        method: 'Nequi / Llave Bre-B',
+        upfront: 40950,
+        cod: 40950,
+        codPaid: false,
+        stage: 4
+      },
+      {
+        id: 'VRT-1038',
+        ts: Date.now() - 1000 * 60 * 640,
+        customer: 'Laura Sofía Pardo',
+        phone: '320 341 9920',
+        localidad: 'Kennedy',
+        barrio: 'Castilla',
+        address: 'Cra 78 # 8B-40',
+        building: 'Conjunto Portal de Castilla · Torre 4 Apto 302',
+        notes: 'Entregado sin novedad.',
+        items: '1x Michael Kors Rose Gold (MK-D05)',
+        total: 93900,
+        mode: '50',
+        method: 'Nequi / Llave Bre-B',
+        upfront: 46950,
+        cod: 46950,
+        codPaid: true,
+        stage: 5
+      }
+    ];
+
+    let activeStageFilter = 'all';
+    let searchQuery = '';
+    let realOnlyMode = localStorage.getItem('vertice_real_only_v1') === '1';
+
+    function formatCOP(val) {
+      return '$' + Math.round(Number(val) || 0).toLocaleString('es-CO') + ' COP';
+    }
+
+    function timeAgo(ts) {
+      const mins = Math.max(1, Math.floor((Date.now() - ts) / 60000));
+      if (mins < 60) return `Hace ${mins} min`;
+      const hrs = Math.floor(mins / 60);
+      if (hrs < 24) return `Hace ${hrs} h`;
+      return `Hace ${Math.floor(hrs / 24)} d`;
+    }
+
+    function getOrders() {
+      let list = [];
+      try {
+        const raw = localStorage.getItem(ORDERS_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) list = parsed;
+        } else {
+          list = SEED_ORDERS.map(o => ({ ...o, source: 'demo' }));
+          localStorage.setItem(ORDERS_KEY, JSON.stringify(list));
+        }
+      } catch (e) {
+        list = SEED_ORDERS.map(o => ({ ...o, source: 'demo' }));
+      }
+      if (realOnlyMode) {
+        return list.filter(o => o.source !== 'demo' && !['VRT-1042','VRT-1041','VRT-1040','VRT-1039','VRT-1038'].includes(o.id));
+      }
+      return list;
+    }
+
+    function saveOrders(orders) {
+      localStorage.setItem(ORDERS_KEY, JSON.stringify(orders));
+    }
+
+    function getAnalytics() {
+      let stored = { counts: {}, events: [] };
+      try {
+        const raw = localStorage.getItem(ANALYTICS_KEY);
+        if (raw) stored = JSON.parse(raw);
+      } catch (e) {}
+      const c = stored.counts || {};
+      const base = realOnlyMode ? { visits: 0, views: 0, carts: 0, delivery: 0, payment: 0, whatsapp: 0 } : BASE_FUNNEL;
+      return {
+        counts: {
+          visits: base.visits + (c.visits || 0),
+          views: base.views + (c.views || 0),
+          carts: base.carts + (c.carts || 0),
+          delivery: base.delivery + (c.delivery || 0),
+          payment: base.payment + (c.payment || 0),
+          whatsapp: base.whatsapp + (c.whatsapp || 0)
+        },
+        events: Array.isArray(stored.events) ? stored.events : []
+      };
+    }
+
+    function toggleRealOnlyMode() {
+      realOnlyMode = !realOnlyMode;
+      localStorage.setItem('vertice_real_only_v1', realOnlyMode ? '1' : '0');
+      renderAll();
+    }
+
+    function renderKPIs(orders, analytics) {
+      const totalSales = orders.reduce((acc, o) => acc + (Number(o.total) || 0), 0);
+      const collected = orders.reduce((acc, o) => {
+        const paidUpfront = o.stage >= 3 ? (Number(o.upfront) || 0) : 0;
+        const paidCod = (o.mode === '50' && (o.codPaid || o.stage === 5)) ? (Number(o.cod) || 0) : 0;
+        return acc + paidUpfront + paidCod;
+      }, 0);
+      const pendingCod = orders.reduce((acc, o) => {
+        if (o.mode === '50' && !o.codPaid && o.stage < 5) {
+          return acc + (Number(o.cod) || 0);
+        }
+        return acc;
+      }, 0);
+      const conv = analytics.counts.visits > 0
+        ? ((analytics.counts.whatsapp / analytics.counts.visits) * 100).toFixed(1)
+        : '0.0';
+
+      document.getElementById('kpi-total-sales').textContent = formatCOP(totalSales);
+      document.getElementById('kpi-orders-count').textContent = `${orders.length} pedidos en seguimiento`;
+      document.getElementById('kpi-collected').textContent = formatCOP(collected);
+      document.getElementById('kpi-pending-cod').textContent = formatCOP(pendingCod);
+      document.getElementById('kpi-conversion').textContent = `${conv}%`;
+      document.getElementById('kpi-conversion-sub').textContent = `${analytics.counts.whatsapp} cierres de ${analytics.counts.visits} visitas`;
+    }
+
+    function renderFunnel(analytics) {
+      const steps = [
+        { key: 'visits', label: '1. Visitas a la tienda', val: analytics.counts.visits, color: 'bg-primary' },
+        { key: 'views', label: '2. Vistas de producto (Quick View / Ficha)', val: analytics.counts.views, color: 'bg-primary/90' },
+        { key: 'carts', label: '3. Agregados al carrito', val: analytics.counts.carts, color: 'bg-primary/80' },
+        { key: 'delivery', label: '4. Paso 2 · Datos de entrega Bogotá', val: analytics.counts.delivery, color: 'bg-tertiary' },
+        { key: 'payment', label: '5. Paso 3 · Selección de pago (50/50 o 100%)', val: analytics.counts.payment, color: 'bg-tertiary/90' },
+        { key: 'whatsapp', label: '6. Cierre · Envío confirmado a WhatsApp', val: analytics.counts.whatsapp, color: 'bg-secondary' }
+      ];
+      const maxVal = Math.max(1, steps[0].val);
+      let worstDrop = { from: '', to: '', pct: 0 };
+
+      const html = steps.map((s, idx) => {
+        const pctOfTop = Math.min(100, Math.round((s.val / maxVal) * 100));
+        let dropText = '';
+        if (idx > 0 && steps[idx - 1].val > 0) {
+          const drop = Math.max(0, Math.round(((steps[idx - 1].val - s.val) / steps[idx - 1].val) * 100));
+          dropText = `-${drop}% vs paso anterior`;
+          if (drop > worstDrop.pct) {
+            worstDrop = { from: steps[idx - 1].label, to: s.label, pct: drop };
+          }
+        } else {
+          dropText = '100% base';
+        }
+        return `
+          <div class="space-y-1">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-medium text-on-surface">${s.label}</span>
+              <div class="flex items-center gap-2 font-mono">
+                <span class="text-[11px] text-on-surface-variant">${dropText}</span>
+                <span class="font-semibold text-on-surface">${s.val}</span>
+              </div>
+            </div>
+            <div class="w-full h-2.5 rounded-full bg-surface-container overflow-hidden">
+              <div class="h-full rounded-full ${s.color} transition-all duration-500" style="width: ${pctOfTop}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('funnel-container').innerHTML = html;
+      document.getElementById('funnel-insight-text').textContent = worstDrop.pct > 0
+        ? `Mayor fuga detectada (${worstDrop.pct}%) entre "${worstDrop.from}" y "${worstDrop.to}". Revisa que el beneficio combo y el domicilio $0 estén claros antes de ese paso.`
+        : 'El embudo mantiene una retención equilibrada entre etapas.';
+    }
+
+    function renderLocalities(orders) {
+      const counts = {};
+      orders.forEach(o => {
+        const loc = o.localidad || 'Bogotá';
+        counts[loc] = (counts[loc] || 0) + 1;
+      });
+      const sorted = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 5);
+      const max = Math.max(1, sorted[0]?.[1] || 1);
+
+      document.getElementById('localities-list').innerHTML = sorted.map(([loc, count]) => `
+        <div class="flex items-center justify-between gap-3 text-xs">
+          <span class="font-medium text-on-surface w-28 truncate">${loc}</span>
+          <div class="flex-1 h-2 rounded-full bg-surface-container overflow-hidden">
+            <div class="h-full bg-primary rounded-full" style="width: ${Math.round((count / max) * 100)}%"></div>
+          </div>
+          <span class="font-mono text-on-surface-variant w-14 text-right">${count} ped.</span>
+        </div>
+      `).join('');
+    }
+
+    function renderActivityFeed(analytics) {
+      const labels = {
+        visits: 'Visitante ingresó a la tienda',
+        views: 'Abrió vista rápida / ficha de producto',
+        carts: 'Agregó pieza al carrito',
+        delivery: 'Completó datos de entrega en Bogotá',
+        payment: 'Avanzó a selección de pago / QR',
+        whatsapp: 'Envió pedido consolidado a WhatsApp'
+      };
+      const baseEvents = [
+        { stage: 'whatsapp', ts: Date.now() - 1000 * 60 * 12, meta: { localidad: 'Chapinero' } },
+        { stage: 'payment', ts: Date.now() - 1000 * 60 * 24, meta: { mode: '50' } },
+        { stage: 'delivery', ts: Date.now() - 1000 * 60 * 41, meta: { localidad: 'Usaquén' } },
+        { stage: 'views', ts: Date.now() - 1000 * 60 * 55, meta: {} }
+      ];
+      const combined = [...analytics.events, ...baseEvents].slice(0, 8);
+      document.getElementById('activity-feed').innerHTML = combined.map(ev => `
+        <div class="flex items-start justify-between gap-2 text-xs py-1.5 border-b border-outline-variant/40 last:border-none">
+          <div class="flex items-start gap-2">
+            <span class="w-2 h-2 rounded-full bg-primary mt-1.5 shrink-0"></span>
+            <div>
+              <p class="font-medium text-on-surface">${labels[ev.stage] || ev.stage}</p>
+              ${ev.meta?.localidad ? `<p class="text-[11px] text-on-surface-variant">Localidad: ${ev.meta.localidad}</p>` : ''}
+            </div>
+          </div>
+          <span class="text-[11px] font-mono text-on-surface-variant shrink-0">${timeAgo(ev.ts || Date.now())}</span>
+        </div>
+      `).join('');
+    }
+
+    function renderStageTabs(orders) {
+      const counts = { all: orders.length };
+      STAGES.forEach(s => counts[s.id] = orders.filter(o => Number(o.stage) === s.id).length);
+
+      const tabs = [
+        { id: 'all', label: `Todas (${counts.all})` },
+        ...STAGES.map(s => ({ id: String(s.id), label: `${s.short} (${counts[s.id]})` }))
+      ];
+
+      document.getElementById('stage-tabs').innerHTML = tabs.map(t => {
+        const active = String(activeStageFilter) === t.id;
+        return `
+          <button onclick="setStageFilter('${t.id}')" class="px-3 py-1.5 rounded-full text-xs font-medium border transition-colors ${
+            active
+              ? 'bg-primary text-on-primary border-primary'
+              : 'bg-surface text-on-surface-variant border-outline-variant hover:bg-surface-container'
+          }">${t.label}</button>
+        `;
+      }).join('');
+    }
+
+    const WA_STEPS = [
+      { step: 1, title: '1. Disponibilidad confirmada', short: 'Disponibilidad y pago', targetStage: 2, icon: 'inventory_2' },
+      { step: 2, title: '2. Pago recibido · Despacho', short: 'Pago OK y despacho', targetStage: 3, icon: 'package_2' },
+      { step: 3, title: '3. En camino (Bogotá 24h)', short: 'En camino + 50%', targetStage: 4, icon: 'local_shipping' },
+      { step: 4, title: '4. Entregado · Garantía', short: 'Entregado', targetStage: 5, icon: 'verified' }
+    ];
+
+    function getRecommendedWaStep(order) {
+      const st = Number(order.stage) || 1;
+      if (st <= 2) return 1;
+      if (st === 3) return 2;
+      if (st === 4) return 3;
+      return 4;
+    }
+
+    function buildConsolidatedMessage(order, step) {
+      const buildingLine = order.building && order.building !== 'N/A' ? `\n• Edificio / Conjunto: ${order.building}` : '';
+      const notesLine = order.notes ? `\n• Indicaciones: ${order.notes}` : '';
+      const deliveryBlock = `📍 *Entrega en Bogotá:*\n• Localidad: ${order.localidad || 'Bogotá'}\n• Barrio: ${order.barrio || 'Por confirmar'}\n• Dirección: ${order.address || 'Por confirmar'}${buildingLine}${notesLine}`;
+
+      if (step === 1) {
+        const payOption = String(order.method || '').toLowerCase().includes('link')
+          ? `Link de pago (PSE, tarjeta débito o crédito) — te lo enviamos aquí mismo`
+          : `Nequi / Llave Bre-B al *316 782 9495* (Titular: Kelly Garcia) o Link de pago (PSE, tarjeta débito o crédito)`;
+        const modeLabel = order.mode === '50'
+          ? `50% inicial hoy (*${formatCOP(order.upfront)}*) + 50% al recibir (*${formatCOP(order.cod)}*)`
+          : `100% pago completo (*${formatCOP(order.upfront)}*)`;
+        return `Hola ${order.customer}, te saludamos de *VÉRTICE Bogotá* ✨\n\n✅ *¡Disponibilidad confirmada!* para tu pedido *${order.id}*:\n• Piezas: ${order.items}\n\n${deliveryBlock}\n\n💳 *Continúa con tu pago:*\n• Modalidad: ${modeLabel}\n• Valor a pagar ahora: *${formatCOP(order.upfront)}*\n• Medios: ${payOption}\n\n📲 Por favor envíanos el *soporte de pago por este WhatsApp* para confirmar el recibido e iniciar tu despacho 24h.`;
+      }
+
+      if (step === 2) {
+        const codReminder = order.mode === '50' && !order.codPaid
+          ? `\n• Saldo contraentrega al recibir (50%): *${formatCOP(order.cod)}*`
+          : `\n• Estado de pago: *100% pagado*`;
+        return `Hola ${order.customer}, ¡muchas gracias! ✅\n\nConfirmamos el *recibido de tu pago por ${formatCOP(order.upfront)}* para el pedido *${order.id}* (${order.items}).${codReminder}\n\n📦 *Tu despacho ya está en progreso (entrega 24h en Bogotá)* hacia:\n• Localidad y barrio: ${order.localidad} · ${order.barrio}\n• Dirección: ${order.address}${buildingLine}${notesLine}\n\nTe avisaremos por aquí apenas el domiciliario salga en ruta.`;
+      }
+
+      if (step === 3) {
+        const codBlock = order.mode === '50' && !order.codPaid
+          ? `\n\n💵 *Saldo pendiente al recibir (50%):* *${formatCOP(order.cod)}*\nPuedes pagarlo al domiciliario en efectivo, Nequi / Llave Bre-B (316 782 9495) o solicitar link PSE/tarjeta.`
+          : `\n\n✅ Tu pedido ya está *100% pagado*, solo debes recibirlo.`;
+        return `Hola ${order.customer}, *¡tu pedido ${order.id} de VÉRTICE ya va en camino!* 🛵\n\nPor favor estate pendiente para recibir en:\n• ${order.address}${order.building && order.building !== 'N/A' ? ` (${order.building})` : ''}\n• ${order.barrio}, ${order.localidad}${order.notes ? `\n• Indicaciones: ${order.notes}` : ''}${codBlock}`;
+      }
+
+      return `Hola ${order.customer}, confirmamos la *entrega exitosa* de tu pedido *${order.id}* (${order.items}) en VÉRTICE Bogotá. 🖤\n\n¡Gracias por elegirnos! Recuerda que cuentas con nuestra garantía directa por este WhatsApp.`;
+    }
+
+    let activeWaModal = { orderId: null, step: 1 };
+
+    function openWaMessageModal(orderId, step) {
+      const order = getAllStoredOrders().find(o => o.id === orderId);
+      if (!order) return;
+      const st = Number(step) || getRecommendedWaStep(order);
+      const stepMeta = WA_STEPS.find(s => s.step === st) || WA_STEPS[0];
+      activeWaModal = { orderId, step: st };
+
+      document.getElementById('wa-modal-step-badge').textContent = stepMeta.title;
+      document.getElementById('wa-modal-customer').textContent = `Cliente: ${order.customer} · WhatsApp: ${order.phone} · Pedido ${order.id}`;
+      document.getElementById('wa-modal-text').value = buildConsolidatedMessage(order, st);
+
+      const advCheck = document.getElementById('wa-modal-advance');
+      const advLabel = document.getElementById('wa-modal-advance-label');
+      const targetStageObj = STAGES.find(s => s.id === stepMeta.targetStage);
+      if (Number(order.stage) < stepMeta.targetStage && targetStageObj) {
+        advCheck.checked = true;
+        advCheck.disabled = false;
+        advLabel.textContent = `Actualizar etapa del pedido a "${targetStageObj.label}" al activar este envío`;
+      } else {
+        advCheck.checked = false;
+        advCheck.disabled = true;
+        advLabel.textContent = `El pedido ya se encuentra en esta etapa o superior`;
+      }
+
+      const modal = document.getElementById('wa-message-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function resetWaModalText() {
+      const order = getAllStoredOrders().find(o => o.id === activeWaModal.orderId);
+      if (!order) return;
+      document.getElementById('wa-modal-text').value = buildConsolidatedMessage(order, activeWaModal.step);
+    }
+
+    function closeWaMessageModal() {
+      const modal = document.getElementById('wa-message-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function copyWaModalMessage(btn) {
+      const txt = document.getElementById('wa-modal-text').value;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(() => {
+          const orig = btn.innerHTML;
+          btn.innerHTML = '<span class="material-symbols-outlined text-[16px] text-primary">check</span><span>¡Copiado!</span>';
+          setTimeout(() => { btn.innerHTML = orig; }, 1800);
+        }).catch(() => {});
+      }
+    }
+
+    function activateAndSendWaMessage() {
+      const orders = getAllStoredOrders();
+      const idx = orders.findIndex(o => o.id === activeWaModal.orderId);
+      if (idx === -1) return;
+
+      const order = orders[idx];
+      const step = activeWaModal.step;
+      const stepMeta = WA_STEPS.find(s => s.step === step);
+      const text = document.getElementById('wa-modal-text').value.trim();
+
+      if (!order.sentMessages || typeof order.sentMessages !== 'object') {
+        order.sentMessages = {};
+      }
+      order.sentMessages[step] = Date.now();
+
+      if (document.getElementById('wa-modal-advance').checked && stepMeta && Number(order.stage) < stepMeta.targetStage) {
+        order.stage = stepMeta.targetStage;
+        if (order.stage === 5) order.codPaid = true;
+      }
+
+      saveOrders(orders);
+      renderAll();
+      closeWaMessageModal();
+
+      const cleanPhone = String(order.phone || '').replace(/\D/g, '');
+      const waPhone = cleanPhone.startsWith('57') ? cleanPhone : `57${cleanPhone}`;
+      window.open(`https://wa.me/${waPhone}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
+    }
+
+    function renderOrders(orders) {
+      const q = searchQuery.toLowerCase();
+      const filtered = orders.filter(o => {
+        const matchesStage = activeStageFilter === 'all' || String(o.stage) === String(activeStageFilter);
+        const hay = `${o.id} ${o.customer} ${o.phone} ${o.items} ${o.localidad} ${o.barrio} ${o.building}`.toLowerCase();
+        return matchesStage && (!q || hay.includes(q));
+      });
+
+      const container = document.getElementById('orders-list');
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="text-center py-10 text-sm text-on-surface-variant border border-dashed border-outline-variant rounded-lg">No hay pedidos en esta etapa con el filtro actual.</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(o => {
+        const stObj = STAGES.find(s => s.id === Number(o.stage)) || STAGES[0];
+        const is50 = o.mode === '50';
+        const src = o.source || (['VRT-1042','VRT-1041','VRT-1040','VRT-1039','VRT-1038'].includes(o.id) ? 'demo' : 'web');
+        const srcBadge = src === 'manual'
+          ? '<span class="px-2 py-0.5 rounded bg-secondary/10 text-secondary border border-secondary/20 text-[10px] font-semibold">Manual · Admin</span>'
+          : src === 'demo'
+          ? '<span class="px-2 py-0.5 rounded bg-surface-container text-on-surface-variant text-[10px] font-mono">Base demo</span>'
+          : '<span class="px-2 py-0.5 rounded bg-primary/10 text-primary border border-primary/20 text-[10px] font-semibold">Web · Tienda</span>';
+        const recStep = getRecommendedWaStep(o);
+        const sentMap = o.sentMessages || {};
+
+        return `
+          <article class="border border-outline-variant rounded-lg p-4 sm:p-5 bg-surface space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-outline-variant/50 pb-3">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="font-mono text-xs font-semibold px-2 py-0.5 rounded bg-surface-container text-on-surface">${o.id}</span>
+                ${srcBadge}
+                <span class="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-0.5 rounded-full border ${stObj.badgeClass}">
+                  <span class="material-symbols-outlined text-[14px]">${stObj.icon}</span>
+                  ${stObj.label}
+                </span>
+                <span class="text-[11px] text-on-surface-variant font-mono">${timeAgo(o.ts)}</span>
+              </div>
+              <div class="flex items-center gap-2 w-full sm:w-auto">
+                <select onchange="changeOrderStage('${o.id}', this.value)" class="min-w-0 flex-1 sm:flex-none text-xs px-2.5 py-1.5 rounded border border-outline-variant bg-surface-container-lowest">
+                  ${STAGES.map(s => `<option value="${s.id}" ${Number(o.stage) === s.id ? 'selected' : ''}>${s.label}</option>`).join('')}
+                </select>
+                <button type="button" onclick="editOrder('${o.id}')" title="Editar pedido" class="inline-flex items-center justify-center w-8 h-8 shrink-0 rounded border border-outline-variant bg-surface-container-lowest hover:bg-surface-container text-on-surface-variant">
+                  <span class="material-symbols-outlined text-[16px]">edit</span>
+                </button>
+                <button type="button" onclick="deleteOrder('${o.id}')" title="Eliminar pedido" class="inline-flex items-center justify-center w-8 h-8 shrink-0 rounded border border-outline-variant bg-surface-container-lowest hover:bg-secondary-container text-on-surface-variant hover:text-secondary">
+                  <span class="material-symbols-outlined text-[16px]">delete</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-4 text-xs">
+              <div class="md:col-span-4 space-y-1">
+                <p class="font-semibold text-sm text-on-surface">${o.customer}</p>
+                <p class="text-on-surface-variant font-mono">${o.phone}</p>
+                <p class="text-on-surface pt-1"><span class="font-semibold">Piezas:</span> ${o.items}</p>
+              </div>
+
+              <div class="md:col-span-5 space-y-1">
+                <p class="font-semibold text-on-surface">Entrega en Bogotá · ${o.localidad} (${o.barrio})</p>
+                <p class="text-on-surface-variant">${o.address}</p>
+                ${o.building && o.building !== 'N/A' ? `<p class="text-on-surface-variant"><span class="font-medium text-on-surface">Edificio / Conjunto:</span> ${o.building}</p>` : ''}
+                ${o.notes ? `<p class="text-on-surface-variant italic">“${o.notes}”</p>` : ''}
+              </div>
+
+              <div class="md:col-span-3 space-y-1 md:text-right">
+                <p class="font-display text-lg font-semibold text-on-surface">${formatCOP(o.total)}</p>
+                <p class="text-[11px] text-on-surface-variant">${is50 ? '50% hoy + 50% al recibir' : '100% pago completo'} · ${o.method}</p>
+                <p class="text-[11px] font-mono text-primary">Anticipo: ${formatCOP(o.upfront)}</p>
+                ${is50 ? `<p class="text-[11px] font-mono ${o.codPaid || o.stage === 5 ? 'text-emerald-700 line-through' : 'text-secondary font-semibold'}">Saldo contraentrega: ${formatCOP(o.cod)}</p>` : ''}
+              </div>
+            </div>
+
+            <!-- Activación manual de mensajes consolidados de WhatsApp por etapa -->
+            <div class="bg-surface-container-low border border-outline-variant/80 rounded-md p-3 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-semibold uppercase tracking-wider text-on-surface flex items-center gap-1.5">
+                  <span class="material-symbols-outlined text-[15px] text-emerald-700">chat</span>
+                  Activar envío de mensajes consolidados al WhatsApp del cliente
+                </span>
+                <span class="text-[10px] font-mono text-on-surface-variant">Haz clic para previsualizar, editar y enviar</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+                ${WA_STEPS.map(ws => {
+                  const sentTs = sentMap[ws.step];
+                  const isRec = ws.step === recStep && !sentTs;
+                  const cls = sentTs
+                    ? 'border-emerald-300 bg-emerald-50 text-emerald-900 hover:bg-emerald-100'
+                    : isRec
+                    ? 'border-emerald-700 bg-emerald-700 text-white hover:bg-emerald-800 shadow-sm'
+                    : 'border-outline-variant bg-surface-container-lowest text-on-surface hover:border-primary';
+                  return `
+                    <button type="button" onclick="openWaMessageModal('${o.id}', ${ws.step})" class="flex items-center justify-between gap-2 px-2.5 py-2 rounded border text-left text-[11px] font-semibold transition-colors ${cls}">
+                      <span class="flex items-center gap-1.5 min-w-0">
+                        <span class="material-symbols-outlined text-[15px] shrink-0">${sentTs ? 'check_circle' : ws.icon}</span>
+                        <span class="truncate">${ws.short}</span>
+                      </span>
+                      <span class="text-[10px] font-mono shrink-0 opacity-85">${sentTs ? 'Enviado' : isRec ? 'Activar' : 'Enviar'}</span>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-outline-variant/50">
+              <div class="flex flex-wrap items-center gap-2">
+                ${is50 && !o.codPaid && Number(o.stage) >= 4 ? `
+                  <button onclick="markCodPaid('${o.id}')" class="inline-flex items-center gap-1 px-3 py-1.5 rounded border border-primary text-primary hover:bg-primary/5 text-xs font-semibold transition-colors">
+                    <span class="material-symbols-outlined text-[15px]">payments</span>
+                    Registrar 50% restante cobrado
+                  </button>
+                ` : '<span class="text-[11px] text-on-surface-variant">Control directo por etapas y soporte WhatsApp</span>'}
+              </div>
+              ${stObj.nextLabel ? `
+                <button onclick="advanceOrderStage('${o.id}')" class="inline-flex items-center gap-1 px-3.5 py-1.5 rounded bg-primary hover:bg-primary-container text-on-primary text-xs font-semibold transition-colors">
+                  <span>${stObj.nextLabel}</span>
+                  <span class="material-symbols-outlined text-[15px]">arrow_forward</span>
+                </button>
+              ` : `<span class="text-xs font-semibold text-emerald-700 inline-flex items-center gap-1"><span class="material-symbols-outlined text-[16px]">check_circle</span>Ciclo completado</span>`}
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function setStageFilter(stage) {
+      activeStageFilter = stage;
+      renderAll();
+    }
+
+    function getAllStoredOrders() {
+      try {
+        const raw = localStorage.getItem(ORDERS_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return SEED_ORDERS.map(o => ({ ...o, source: 'demo' }));
+    }
+
+    function changeOrderStage(id, newStage) {
+      const orders = getAllStoredOrders();
+      const idx = orders.findIndex(o => o.id === id);
+      if (idx !== -1) {
+        orders[idx].stage = Number(newStage);
+        if (orders[idx].stage === 5) orders[idx].codPaid = true;
+        saveOrders(orders);
+        renderAll();
+      }
+    }
+
+    function advanceOrderStage(id) {
+      const orders = getAllStoredOrders();
+      const idx = orders.findIndex(o => o.id === id);
+      if (idx !== -1 && orders[idx].stage < 5) {
+        orders[idx].stage = Number(orders[idx].stage) + 1;
+        if (orders[idx].stage === 5) orders[idx].codPaid = true;
+        saveOrders(orders);
+        renderAll();
+      }
+    }
+
+    function markCodPaid(id) {
+      const orders = getAllStoredOrders();
+      const idx = orders.findIndex(o => o.id === id);
+      if (idx !== -1) {
+        orders[idx].codPaid = true;
+        orders[idx].stage = 5;
+        saveOrders(orders);
+        renderAll();
+      }
+    }
+
+    function deleteOrder(id) {
+      const orders = getAllStoredOrders().filter(o => o.id !== id);
+      saveOrders(orders);
+      renderAll();
+    }
+
+    function openNewOrderModal() {
+      document.getElementById('modal-order-title').textContent = 'Registrar pedido manual';
+      document.getElementById('mo-edit-id').value = '';
+      document.getElementById('new-order-form').reset();
+      document.getElementById('mo-total').value = '81900';
+      document.getElementById('mo-stage').value = '1';
+      const modal = document.getElementById('new-order-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function editOrder(id) {
+      const o = getAllStoredOrders().find(x => x.id === id);
+      if (!o) return;
+      document.getElementById('modal-order-title').textContent = `Editar pedido ${o.id}`;
+      document.getElementById('mo-edit-id').value = o.id;
+      document.getElementById('mo-name').value = o.customer || '';
+      document.getElementById('mo-phone').value = o.phone || '';
+      document.getElementById('mo-items').value = o.items || '';
+      document.getElementById('mo-total').value = o.total || 0;
+      document.getElementById('mo-mode').value = o.mode || '50';
+      document.getElementById('mo-method').value = o.method || 'Nequi / Llave Bre-B';
+      document.getElementById('mo-localidad').value = o.localidad || 'Chapinero';
+      document.getElementById('mo-barrio').value = o.barrio || '';
+      document.getElementById('mo-address').value = o.address || '';
+      document.getElementById('mo-building').value = o.building && o.building !== 'N/A' ? o.building : '';
+      document.getElementById('mo-stage').value = String(o.stage || 1);
+      document.getElementById('mo-notes').value = o.notes || '';
+      const modal = document.getElementById('new-order-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeNewOrderModal() {
+      const modal = document.getElementById('new-order-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function submitNewOrder(e) {
+      e.preventDefault();
+      const editId = document.getElementById('mo-edit-id').value.trim();
+      const total = Number(document.getElementById('mo-total').value) || 0;
+      const mode = document.getElementById('mo-mode').value;
+      const upfront = mode === '100' ? total : Math.round(total / 2);
+      const cod = mode === '100' ? 0 : total - upfront;
+      const stage = Number(document.getElementById('mo-stage').value) || 1;
+
+      const orders = getAllStoredOrders();
+      if (editId) {
+        const idx = orders.findIndex(x => x.id === editId);
+        if (idx !== -1) {
+          orders[idx] = {
+            ...orders[idx],
+            customer: document.getElementById('mo-name').value.trim(),
+            phone: document.getElementById('mo-phone').value.trim(),
+            localidad: document.getElementById('mo-localidad').value,
+            barrio: document.getElementById('mo-barrio').value.trim(),
+            address: document.getElementById('mo-address').value.trim(),
+            building: document.getElementById('mo-building').value.trim() || 'N/A',
+            notes: document.getElementById('mo-notes').value.trim() || 'Sin indicaciones adicionales',
+            items: document.getElementById('mo-items').value.trim(),
+            total,
+            mode,
+            method: document.getElementById('mo-method').value,
+            upfront,
+            cod,
+            codPaid: stage === 5 ? true : orders[idx].codPaid,
+            stage
+          };
+        }
+      } else {
+        orders.unshift({
+          id: 'VRT-' + String(Date.now()).slice(-4),
+          ts: Date.now(),
+          source: 'manual',
+          customer: document.getElementById('mo-name').value.trim(),
+          phone: document.getElementById('mo-phone').value.trim(),
+          localidad: document.getElementById('mo-localidad').value,
+          barrio: document.getElementById('mo-barrio').value.trim(),
+          address: document.getElementById('mo-address').value.trim(),
+          building: document.getElementById('mo-building').value.trim() || 'N/A',
+          notes: document.getElementById('mo-notes').value.trim() || 'Sin indicaciones adicionales',
+          items: document.getElementById('mo-items').value.trim(),
+          total,
+          mode,
+          method: document.getElementById('mo-method').value,
+          upfront,
+          cod,
+          codPaid: stage === 5,
+          stage
+        });
+      }
+      saveOrders(orders);
+      e.target.reset();
+      closeNewOrderModal();
+      renderAll();
+    }
+
+    function resetDemoData() {
+      localStorage.setItem(ORDERS_KEY, JSON.stringify(SEED_ORDERS.map(o => ({ ...o, source: 'demo' }))));
+      renderAll();
+    }
+
+    function renderAll() {
+      const modeLbl = document.getElementById('mode-toggle-label');
+      if (modeLbl) modeLbl.textContent = realOnlyMode ? 'Solo datos reales' : 'Base demo + Reales';
+      const orders = getOrders();
+      const analytics = getAnalytics();
+      renderKPIs(orders, analytics);
+      renderFunnel(analytics);
+      renderLocalities(orders);
+      renderActivityFeed(analytics);
+      renderStageTabs(orders);
+      renderOrders(orders);
+    }
+
+    document.getElementById('orders-search').addEventListener('input', (e) => {
+      searchQuery = e.target.value.trim();
+      renderOrders(getOrders());
+    });
+
+    function handleCatalogLink(e) {
+      if (window.location.protocol === 'about:' || window.location.href.startsWith('about:srcdoc')) {
+        if (e) e.preventDefault();
+        let toast = document.getElementById('admin-nav-toast');
+        if (!toast) {
+          toast = document.createElement('div');
+          toast.id = 'admin-nav-toast';
+          toast.className = 'fixed bottom-4 left-1/2 -translate-x-1/2 z-50 max-w-md w-[92%] bg-primary text-on-primary text-xs px-4 py-3 rounded-lg shadow-xl border border-primary-container flex items-center justify-between gap-3';
+          document.body.appendChild(toast);
+        }
+        toast.innerHTML = '<span>En esta vista previa del tablero, el catálogo está en la pantalla <strong>VÉRTICE · Catálogo Principal</strong>. Al exportar o publicar la tienda, este botón abre el catálogo directamente.</span><button type="button" onclick="this.parentElement.remove()" class="text-on-primary/80 hover:text-on-primary font-bold shrink-0">✕</button>';
+        setTimeout(() => { if (toast && toast.parentElement) toast.remove(); }, 6000);
+        return false;
+      }
+      return true;
+    }
+
+    window.addEventListener('storage', renderAll);
+    renderAll();
+  </script>
+
+
+</body></html>
