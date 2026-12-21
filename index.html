@@ -134,18 +134,18 @@
           </div>
           <div>
             <p id="kpi-collected" class="font-display text-2xl sm:text-3xl font-semibold text-primary">$0 COP</p>
-            <p class="text-xs text-on-surface-variant mt-1">Anticipos 50% y pagos 100% verificados</p>
+            <p class="text-xs text-on-surface-variant mt-1">Pagos 100% y abonos verificados</p>
           </div>
         </article>
 
         <article class="bg-surface-container-lowest border border-outline-variant rounded-lg p-5 flex flex-col justify-between gap-2">
           <div class="flex items-center justify-between text-on-surface-variant">
-            <span class="text-xs font-semibold uppercase tracking-wider">Saldo contraentrega</span>
+            <span class="text-xs font-semibold uppercase tracking-wider">Saldo pendiente</span>
             <span class="material-symbols-outlined text-tertiary text-[20px]">local_shipping</span>
           </div>
           <div>
             <p id="kpi-pending-cod" class="font-display text-2xl sm:text-3xl font-semibold text-tertiary">$0 COP</p>
-            <p class="text-xs text-on-surface-variant mt-1">50% restante por cobrar al entregar</p>
+            <p class="text-xs text-on-surface-variant mt-1">Saldos por cobrar de acuerdos puntuales</p>
           </div>
         </article>
 
@@ -216,7 +216,7 @@
       <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-outline-variant/60 pb-4">
         <div>
           <h2 class="font-display text-2xl font-semibold text-on-surface">Seguimiento de compras por etapas</h2>
-          <p class="text-xs text-on-surface-variant mt-1">Controla disponibilidad, soporte de pago, despacho, ruta en Bogotá y cobro del 50% restante al entregar.</p>
+          <p class="text-xs text-on-surface-variant mt-1">Controla disponibilidad, soporte de pago, despacho y ruta en Bogotá.</p>
         </div>
         <div class="relative w-full md:w-72">
           <span class="material-symbols-outlined text-[18px] text-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2">search</span>
@@ -313,12 +313,18 @@
       <div class="bg-surface-container flex items-center justify-center p-3 max-h-[716px] overflow-auto" data-stitch-vh="max-h-[716px]===max-h-[70vh]">
         <img id="story-preview-img" src alt="Vista previa pieza" class="max-h-[634px] w-auto rounded object-contain shadow" data-stitch-vh="max-h-[634px]===max-h-[62vh]">
       </div>
-      <div class="px-4 py-3 bg-surface-container-low border-t border-outline-variant flex items-center justify-between gap-2 text-xs">
-        <span class="text-on-surface-variant">Clic derecho o mantén presionado para guardar la imagen</span>
-        <a id="story-preview-open" href="#" target="_blank" rel="noopener" class="inline-flex items-center gap-1 px-3 py-1.5 rounded bg-primary text-on-primary font-semibold shrink-0">
-          <span class="material-symbols-outlined text-[15px]">open_in_new</span>
-          Abrir aparte
-        </a>
+      <div class="px-4 py-3 bg-surface-container-low border-t border-outline-variant flex flex-wrap items-center justify-between gap-2 text-xs">
+        <span class="text-on-surface-variant">Descarga directa o mantén presionado para guardar</span>
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="story-preview-download" type="button" onclick="downloadCurrentStoryPreview()" class="inline-flex items-center gap-1 px-3 py-1.5 rounded bg-primary hover:bg-primary-container text-on-primary font-semibold transition-colors">
+            <span class="material-symbols-outlined text-[15px]">download</span>
+            <span>Descargar</span>
+          </button>
+          <a id="story-preview-open" href="#" target="_blank" rel="noopener" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded border border-outline-variant bg-surface hover:border-primary text-on-surface font-semibold">
+            <span class="material-symbols-outlined text-[15px]">open_in_new</span>
+            <span>Abrir</span>
+          </a>
+        </div>
       </div>
     </div>
   </div>
@@ -348,16 +354,20 @@
           <label class="block font-semibold mb-1">Piezas y referencia *</label>
           <input id="mo-items" required type="text" placeholder="Ej: 1x Tommy Hilfiger Sky Gold (TH-D02)" class="w-full px-3 py-2 rounded border border-outline-variant bg-surface">
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           <div>
             <label class="block font-semibold mb-1">Total COP *</label>
             <input id="mo-total" required type="number" min="10000" step="100" value="81900" class="w-full px-3 py-2 rounded border border-outline-variant bg-surface">
           </div>
           <div>
+            <label class="block font-semibold mb-1">Pago recibido COP</label>
+            <input id="mo-upfront" type="number" min="0" step="100" placeholder="Auto (100% o acuerdo)" class="w-full px-3 py-2 rounded border border-outline-variant bg-surface">
+          </div>
+          <div>
             <label class="block font-semibold mb-1">Modalidad</label>
             <select id="mo-mode" class="w-full px-3 py-2 rounded border border-outline-variant bg-surface">
-              <option value="50">50% hoy + 50% al recibir</option>
               <option value="100">100% pago completo</option>
+              <option value="50">Acuerdo interno (abono + saldo)</option>
             </select>
           </div>
           <div>
@@ -435,6 +445,8 @@
           <span class="material-symbols-outlined">close</span>
         </button>
       </div>
+
+      <div id="wa-modal-items-preview" class="space-y-1.5 max-h-48 overflow-y-auto pr-1"></div>
 
       <div class="space-y-2 text-xs">
         <div class="flex items-center justify-between">
@@ -518,28 +530,75 @@
         id: 'VRT-1001',
         ts: Date.now() - 1000 * 60 * 60 * 20,
         source: 'web',
-        customer: 'Cliente WhatsApp (Ayer)',
+        customer: 'Marcela',
         phone: 'Por definir',
-        localidad: 'Bogotá',
-        barrio: 'Por definir',
-        address: 'Por definir',
-        building: 'N/A',
-        notes: 'Subtotal $339.500 · Beneficio VIP -$33.950 · Total $305.550 COP. Productos confirmados en catálogo.',
-        items: '1x CARTIER PANTHERE FACET · ÁMBAR (CT-P01-AMB) | 1x TOMMY HILFIGER CLASSIC NOIR (TH-CLASSIC-NOIR) | 1x ROLEX DAMA CRYSTAL RUBBER VIOLET (RD-14) | 1x CARTIER PANTHERE FACET · HUMO (CT-P01-HUM) | 1x MIU MIU CAT SMOKE CRYSTAL (MM-N07)',
+        localidad: 'Suba',
+        barrio: 'Torres de Sevilla 2',
+        address: 'Cra 72 bis # 152B-32',
+        building: 'Conjunto Torres de Sevilla 2 · Torre A3 · Apto 404',
+        notes: 'Subtotal $339.500 · Beneficio VIP -$33.950 · Total $305.550 COP · Abono recibido $160.000 · Saldo pendiente $145.550 COP.',
+        items: '1x CARTIER PANTHERE FACET · ÁMBAR (CT-P01-AMB) | 1x TOMMY HILFIGER CLASSIC NOIR (TH-CLASSIC-NOIR) | 1x TISSOT T-RACE DAMA FUCHSIA (TT-D03) | 1x CARTIER PANTHERE FACET · HUMO (CT-P01-HUM) | 1x MIU MIU CAT SMOKE CRYSTAL (MM-N07)',
         itemImages: [
           'https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYGARCIA-/main/1425-cartier-panthere-facet-ref-ct-p01-foto-1.webp',
           'https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYGARCIA-/main/2192-tommy-hilfiger-classic-noir-foto-1.webp',
-          'https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYGARCIA-/main/1860-rolex-dama-crystal-rubber-violet-ref-rd-14-foto-1.webp',
+          'https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYG/main/2142-tissot-t-race-dama-fuchsia-foto-1.webp',
           'https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYGARCIA-/main/1425-cartier-panthere-facet-ref-ct-p01-foto-2.webp',
-          'https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYGARCIA-/main/1872-miu-miu-cat-smoke-crystal-ref-mm-n07-foto-1.webp'
+          'https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYG/main/WhatsApp%20Image%202026-12-21%20at%2012.25.25%20PM.jpeg'
+        ],
+        itemDetails: [
+          {
+            name: 'CARTIER PANTHERE FACET · ÁMBAR',
+            ref: 'CT-P01-AMB',
+            qty: 1,
+            originalPrice: 51900,
+            salePrice: 46710,
+            hasDiscount: true,
+            image: 'https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYGARCIA-/main/1425-cartier-panthere-facet-ref-ct-p01-foto-1.webp'
+          },
+          {
+            name: 'TOMMY HILFIGER CLASSIC NOIR',
+            ref: 'TH-CLASSIC-NOIR',
+            qty: 1,
+            originalPrice: 91900,
+            salePrice: 82710,
+            hasDiscount: true,
+            image: 'https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYGARCIA-/main/2192-tommy-hilfiger-classic-noir-foto-1.webp'
+          },
+          {
+            name: 'TISSOT T-RACE DAMA FUCHSIA',
+            ref: 'TT-D03',
+            qty: 1,
+            originalPrice: 91900,
+            salePrice: 82710,
+            hasDiscount: true,
+            image: 'https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYG/main/2142-tissot-t-race-dama-fuchsia-foto-1.webp'
+          },
+          {
+            name: 'CARTIER PANTHERE FACET · HUMO',
+            ref: 'CT-P01-HUM',
+            qty: 1,
+            originalPrice: 51900,
+            salePrice: 46710,
+            hasDiscount: true,
+            image: 'https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYGARCIA-/main/1425-cartier-panthere-facet-ref-ct-p01-foto-2.webp'
+          },
+          {
+            name: 'MIU MIU CAT SMOKE CRYSTAL',
+            ref: 'MM-N07',
+            qty: 1,
+            originalPrice: 51900,
+            salePrice: 46710,
+            hasDiscount: true,
+            image: 'https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYG/main/WhatsApp%20Image%202026-12-21%20at%2012.25.25%20PM.jpeg'
+          }
         ],
         total: 305550,
         mode: '50',
-        method: 'Por definir',
-        upfront: 152775,
-        cod: 152775,
+        method: 'Nequi / Llave Bre-B',
+        upfront: 160000,
+        cod: 145550,
         codPaid: false,
-        stage: 1
+        stage: 3
       }
     ];
 
@@ -560,14 +619,89 @@
     }
 
     function getOrders() {
+      const CONFIRMED_SEED_SYNC_KEY = 'vertice_seed_vrt1001_synced_v1';
+      const TISSOT_VRT1001_SYNC_KEY = 'vertice_seed_vrt1001_tissot_sync_v1';
+      const MARCELA_VRT1001_SYNC_KEY = 'vertice_seed_vrt1001_marcela_sync_v1';
+      const MARCELA_ABONO_SYNC_KEY = 'vertice_seed_vrt1001_abono160_sync_v1';
+      const GITHUB_IMGS_SYNC_KEY = 'vertice_seed_vrt1001_github_imgs_sync_v1';
+      const MARCELA_ADDR_DETAILS_SYNC_KEY = 'vertice_seed_vrt1001_addr_details_sync_v1';
       let list = [];
       try {
         const raw = localStorage.getItem(ORDERS_KEY);
         if (raw !== null) {
           const parsed = JSON.parse(raw);
           if (Array.isArray(parsed)) {
-            const cleaned = parsed.filter(o => o.source !== 'demo' && !DEMO_ORDER_IDS.includes(o.id));
-            if (cleaned.length !== parsed.length) {
+            let cleaned = parsed.filter(o => o.source !== 'demo' && !DEMO_ORDER_IDS.includes(o.id));
+            let changed = cleaned.length !== parsed.length;
+            if (!localStorage.getItem(CONFIRMED_SEED_SYNC_KEY) && !cleaned.some(o => o.id === 'VRT-1001')) {
+              cleaned = [ ...SEED_ORDERS.map(o => ({ ...o })), ...cleaned ];
+              localStorage.setItem(CONFIRMED_SEED_SYNC_KEY, '1');
+              changed = true;
+            }
+            if (!localStorage.getItem(TISSOT_VRT1001_SYNC_KEY)) {
+              const vrtIdx = cleaned.findIndex(o => o.id === 'VRT-1001');
+              if (vrtIdx !== -1) {
+                const curItems = String(cleaned[vrtIdx].items || '');
+                if (curItems.includes('RD-14') || curItems.includes('ROLEX DAMA CRYSTAL RUBBER VIOLET')) {
+                  cleaned[vrtIdx] = {
+                    ...cleaned[vrtIdx],
+                    items: SEED_ORDERS[0].items,
+                    itemImages: [...SEED_ORDERS[0].itemImages]
+                  };
+                  changed = true;
+                }
+              }
+              localStorage.setItem(TISSOT_VRT1001_SYNC_KEY, '1');
+            }
+            if (!localStorage.getItem(MARCELA_VRT1001_SYNC_KEY)) {
+              const vrtIdx = cleaned.findIndex(o => o.id === 'VRT-1001');
+              if (vrtIdx !== -1 && cleaned[vrtIdx].customer === 'Cliente WhatsApp (Ayer)') {
+                cleaned[vrtIdx] = { ...cleaned[vrtIdx], customer: 'Marcela' };
+                changed = true;
+              }
+              localStorage.setItem(MARCELA_VRT1001_SYNC_KEY, '1');
+            }
+            if (!localStorage.getItem(MARCELA_ABONO_SYNC_KEY)) {
+              const vrtIdx = cleaned.findIndex(o => o.id === 'VRT-1001');
+              if (vrtIdx !== -1) {
+                cleaned[vrtIdx] = {
+                  ...cleaned[vrtIdx],
+                  upfront: 160000,
+                  cod: Math.max(0, (Number(cleaned[vrtIdx].total) || 305550) - 160000),
+                  stage: Math.max(Number(cleaned[vrtIdx].stage) || 1, 3),
+                  notes: SEED_ORDERS[0].notes
+                };
+                changed = true;
+              }
+              localStorage.setItem(MARCELA_ABONO_SYNC_KEY, '1');
+            }
+            if (!localStorage.getItem(GITHUB_IMGS_SYNC_KEY)) {
+              const vrtIdx = cleaned.findIndex(o => o.id === 'VRT-1001');
+              if (vrtIdx !== -1) {
+                cleaned[vrtIdx] = {
+                  ...cleaned[vrtIdx],
+                  itemImages: [...SEED_ORDERS[0].itemImages]
+                };
+                changed = true;
+              }
+              localStorage.setItem(GITHUB_IMGS_SYNC_KEY, '1');
+            }
+            if (!localStorage.getItem(MARCELA_ADDR_DETAILS_SYNC_KEY)) {
+              const vrtIdx = cleaned.findIndex(o => o.id === 'VRT-1001');
+              if (vrtIdx !== -1) {
+                cleaned[vrtIdx] = {
+                  ...cleaned[vrtIdx],
+                  localidad: SEED_ORDERS[0].localidad,
+                  barrio: SEED_ORDERS[0].barrio,
+                  address: SEED_ORDERS[0].address,
+                  building: SEED_ORDERS[0].building,
+                  itemDetails: SEED_ORDERS[0].itemDetails.map(d => ({ ...d }))
+                };
+                changed = true;
+              }
+              localStorage.setItem(MARCELA_ADDR_DETAILS_SYNC_KEY, '1');
+            }
+            if (changed) {
               localStorage.setItem(ORDERS_KEY, JSON.stringify(cleaned));
             }
             list = cleaned;
@@ -575,6 +709,12 @@
         } else {
           list = SEED_ORDERS.map(o => ({ ...o }));
           localStorage.setItem(ORDERS_KEY, JSON.stringify(list));
+          localStorage.setItem(CONFIRMED_SEED_SYNC_KEY, '1');
+          localStorage.setItem(TISSOT_VRT1001_SYNC_KEY, '1');
+          localStorage.setItem(MARCELA_VRT1001_SYNC_KEY, '1');
+          localStorage.setItem(MARCELA_ABONO_SYNC_KEY, '1');
+          localStorage.setItem(GITHUB_IMGS_SYNC_KEY, '1');
+          localStorage.setItem(MARCELA_ADDR_DETAILS_SYNC_KEY, '1');
         }
       } catch (e) {
         list = SEED_ORDERS.map(o => ({ ...o }));
@@ -616,12 +756,14 @@
     function renderKPIs(orders, analytics) {
       const totalSales = orders.reduce((acc, o) => acc + (Number(o.total) || 0), 0);
       const collected = orders.reduce((acc, o) => {
-        const paidUpfront = o.stage >= 3 ? (Number(o.upfront) || 0) : 0;
-        const paidCod = (o.mode === '50' && (o.codPaid || o.stage === 5)) ? (Number(o.cod) || 0) : 0;
+        const st = Number(o.stage) || 1;
+        const paidUpfront = st >= 3 ? (Number(o.upfront) || 0) : 0;
+        const paidCod = (Number(o.cod) > 0 && (o.codPaid || st === 5)) ? (Number(o.cod) || 0) : 0;
         return acc + paidUpfront + paidCod;
       }, 0);
       const pendingCod = orders.reduce((acc, o) => {
-        if (o.mode === '50' && !o.codPaid && o.stage < 5) {
+        const st = Number(o.stage) || 1;
+        if (Number(o.cod) > 0 && !o.codPaid && st < 5) {
           return acc + (Number(o.cod) || 0);
         }
         return acc;
@@ -644,7 +786,7 @@
         { key: 'views', label: '2. Vistas de producto (Quick View / Ficha)', val: analytics.counts.views, color: 'bg-primary/90' },
         { key: 'carts', label: '3. Agregados al carrito', val: analytics.counts.carts, color: 'bg-primary/80' },
         { key: 'delivery', label: '4. Paso 2 · Datos de entrega Bogotá', val: analytics.counts.delivery, color: 'bg-tertiary' },
-        { key: 'payment', label: '5. Paso 3 · Selección de pago (50/50 o 100%)', val: analytics.counts.payment, color: 'bg-tertiary/90' },
+        { key: 'payment', label: '5. Paso 3 · Selección de medio de pago', val: analytics.counts.payment, color: 'bg-tertiary/90' },
         { key: 'whatsapp', label: '6. Cierre · Envío confirmado a WhatsApp', val: analytics.counts.whatsapp, color: 'bg-secondary' }
       ];
       const maxVal = Math.max(1, steps[0].val);
@@ -755,17 +897,35 @@
 
     const WA_STEPS = [
       { step: 1, title: '1. Disponibilidad confirmada', short: 'Disponibilidad y pago', targetStage: 2, icon: 'inventory_2' },
-      { step: 2, title: '2. Pago recibido · Despacho', short: 'Pago OK y despacho', targetStage: 3, icon: 'package_2' },
-      { step: 3, title: '3. En camino (Bogotá 24h)', short: 'En camino + 50%', targetStage: 4, icon: 'local_shipping' },
-      { step: 4, title: '4. Entregado · Garantía', short: 'Entregado', targetStage: 5, icon: 'verified' }
+      { step: 2, title: '2. Confirmar productos, total, abono y saldo', short: 'Total, abono y saldo', targetStage: 3, icon: 'receipt_long' },
+      { step: 3, title: '3. Pago recibido · Despacho', short: 'Despacho 24h', targetStage: 3, icon: 'package_2' },
+      { step: 4, title: '4. En camino (Bogotá 24h)', short: 'En camino + saldo', targetStage: 4, icon: 'local_shipping' },
+      { step: 5, title: '5. Entregado · Garantía', short: 'Entregado', targetStage: 5, icon: 'verified' }
     ];
 
     function getRecommendedWaStep(order) {
       const st = Number(order.stage) || 1;
       if (st <= 2) return 1;
       if (st === 3) return 2;
-      if (st === 4) return 3;
-      return 4;
+      if (st === 4) return 4;
+      return 5;
+    }
+
+    function getOrderItemDetails(order) {
+      if (Array.isArray(order.itemDetails) && order.itemDetails.length) {
+        return order.itemDetails;
+      }
+      const rawItems = String(order.items || '').split(/\s*(?:\||,)\s*/).filter(Boolean);
+      const imgs = Array.isArray(order.itemImages) ? order.itemImages : [];
+      return rawItems.map((label, idx) => ({
+        name: label,
+        ref: '',
+        qty: 1,
+        originalPrice: 0,
+        salePrice: 0,
+        hasDiscount: false,
+        image: imgs[idx] || ''
+      }));
     }
 
     function buildConsolidatedMessage(order, step) {
@@ -773,26 +933,47 @@
       const notesLine = order.notes ? `\n• Indicaciones: ${order.notes}` : '';
       const deliveryBlock = `📍 *Entrega en Bogotá:*\n• Localidad: ${order.localidad || 'Bogotá'}\n• Barrio: ${order.barrio || 'Por confirmar'}\n• Dirección: ${order.address || 'Por confirmar'}${buildingLine}${notesLine}`;
 
+      const itemDetails = getOrderItemDetails(order);
+      const itemsBullets = itemDetails.map(d => {
+        const qtyPrefix = d.ref ? `${d.qty || 1}x ` : '';
+        const refSuffix = d.ref ? ` (${d.ref})` : '';
+        const qty = Number(d.qty) || 1;
+        let pricePart = '';
+        if (d.hasDiscount && Number(d.salePrice) > 0 && Number(d.originalPrice) > Number(d.salePrice)) {
+          pricePart = ` — Precio venta con descuento: *${formatCOP(d.salePrice * qty)}* (antes ${formatCOP(d.originalPrice * qty)})`;
+        } else if (Number(d.salePrice) > 0 || Number(d.originalPrice) > 0) {
+          pricePart = ` — Precio venta: *${formatCOP((Number(d.salePrice) || Number(d.originalPrice)) * qty)}*`;
+        }
+        return `• ${qtyPrefix}${d.name}${refSuffix}${pricePart}`;
+      }).join('\n');
+
       if (step === 1) {
         const payOption = String(order.method || '').toLowerCase().includes('link')
           ? `Link de pago (PSE, tarjeta débito o crédito) — te lo enviamos aquí mismo`
           : `Nequi / Llave Bre-B al *316 782 9495* (Titular: Kelly Garcia) o Link de pago (PSE, tarjeta débito o crédito)`;
         const modeLabel = order.mode === '50'
-          ? `50% inicial hoy (*${formatCOP(order.upfront)}*) + 50% al recibir (*${formatCOP(order.cod)}*)`
+          ? `Abono inicial hoy (*${formatCOP(order.upfront)}*) + saldo al recibir (*${formatCOP(order.cod)}*)`
           : `100% pago completo (*${formatCOP(order.upfront)}*)`;
-        return `Hola ${order.customer}, te saludamos de *VÉRTICE Bogotá* ✨\n\n✅ *¡Disponibilidad confirmada!* para tu pedido *${order.id}*:\n• Piezas: ${order.items}\n\n${deliveryBlock}\n\n💳 *Continúa con tu pago:*\n• Modalidad: ${modeLabel}\n• Valor a pagar ahora: *${formatCOP(order.upfront)}*\n• Medios: ${payOption}\n\n📲 Por favor envíanos el *soporte de pago por este WhatsApp* para confirmar el recibido e iniciar tu despacho 24h.`;
+        return `Hola ${order.customer}, te saludamos de *VÉRTICE Bogotá* ✨\n\n✅ *¡Disponibilidad confirmada!* para tu pedido *${order.id}*:\n${itemsBullets}\n\n${deliveryBlock}\n\n💳 *Continúa con tu pago:*\n• Modalidad: ${modeLabel}\n• Valor a pagar ahora: *${formatCOP(order.upfront)}*\n• Medios: ${payOption}\n\n📲 Por favor envíanos el *soporte de pago por este WhatsApp* para confirmar el recibido e iniciar tu despacho 24h.`;
       }
 
       if (step === 2) {
-        const codReminder = order.mode === '50' && !order.codPaid
-          ? `\n• Saldo contraentrega al recibir (50%): *${formatCOP(order.cod)}*`
-          : `\n• Estado de pago: *100% pagado*`;
-        return `Hola ${order.customer}, ¡muchas gracias! ✅\n\nConfirmamos el *recibido de tu pago por ${formatCOP(order.upfront)}* para el pedido *${order.id}* (${order.items}).${codReminder}\n\n📦 *Tu despacho ya está en progreso (entrega 24h en Bogotá)* hacia:\n• Localidad y barrio: ${order.localidad} · ${order.barrio}\n• Dirección: ${order.address}${buildingLine}${notesLine}\n\nTe avisaremos por aquí apenas el domiciliario salga en ruta.`;
+        const saldoLine = Number(order.cod) > 0 && !order.codPaid
+          ? `• Saldo pendiente al recibir: *${formatCOP(order.cod)}*`
+          : `• Saldo pendiente al recibir: *$0 COP (100% pagado)*`;
+        return `Hola ${order.customer}, te confirmamos tu pedido *${order.id}* en *VÉRTICE Bogotá* ✨\n\n📦 *Productos confirmados:*\n${itemsBullets}\n\n💰 *Resumen de pago:*\n• Total del pedido: *${formatCOP(order.total)}*\n• Abono recibido: *${formatCOP(order.upfront)}*\n${saldoLine}\n\n${deliveryBlock}\n\n✅ Tu pedido ya está confirmado y en alistamiento para despacho. Apenas salga en ruta te avisamos por este WhatsApp.`;
       }
 
       if (step === 3) {
-        const codBlock = order.mode === '50' && !order.codPaid
-          ? `\n\n💵 *Saldo pendiente al recibir (50%):* *${formatCOP(order.cod)}*\nPuedes pagarlo al domiciliario en efectivo, Nequi / Llave Bre-B (316 782 9495) o solicitar link PSE/tarjeta.`
+        const codReminder = order.mode === '50' && !order.codPaid && Number(order.cod) > 0
+          ? `\n• Saldo pendiente: *${formatCOP(order.cod)}*`
+          : `\n• Estado de pago: *100% pagado*`;
+        return `Hola ${order.customer}, ¡muchas gracias! ✅\n\nConfirmamos el *recibido de tu pago por ${formatCOP(order.upfront)}* (Total: *${formatCOP(order.total)}*) para el pedido *${order.id}*:\n${itemsBullets}${codReminder}\n\n📦 *Tu despacho ya está en progreso (entrega 24h en Bogotá)* hacia:\n• Localidad y barrio: ${order.localidad} · ${order.barrio}\n• Dirección: ${order.address}${buildingLine}${notesLine}\n\nTe avisaremos por aquí apenas el domiciliario salga en ruta.`;
+      }
+
+      if (step === 4) {
+        const codBlock = order.mode === '50' && !order.codPaid && Number(order.cod) > 0
+          ? `\n\n💵 *Saldo pendiente:* *${formatCOP(order.cod)}*\nPuedes pagarlo por Nequi / Llave Bre-B (316 782 9495) o link PSE/tarjeta.`
           : `\n\n✅ Tu pedido ya está *100% pagado*, solo debes recibirlo.`;
         return `Hola ${order.customer}, *¡tu pedido ${order.id} de VÉRTICE ya va en camino!* 🛵\n\nPor favor estate pendiente para recibir en:\n• ${order.address}${order.building && order.building !== 'N/A' ? ` (${order.building})` : ''}\n• ${order.barrio}, ${order.localidad}${order.notes ? `\n• Indicaciones: ${order.notes}` : ''}${codBlock}`;
       }
@@ -801,6 +982,137 @@
     }
 
     let activeWaModal = { orderId: null, step: 1 };
+
+    async function triggerImageDownload(url, filename) {
+      try {
+        const res = await fetch(url, { mode: 'cors' });
+        if (!res.ok) throw new Error('fetch failed');
+        const blob = await res.blob();
+        const extMatch = (url.split('?')[0].match(/\.(webp|jpe?g|png|gif)$/i) || [])[1] || 'jpg';
+        const safeName = `${String(filename || 'producto').replace(/[^a-zA-Z0-9_-]+/g, '-').toLowerCase()}.${extMatch}`;
+        const blobUrl = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = blobUrl;
+        a.download = safeName;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(blobUrl), 1500);
+        return true;
+      } catch (e) {
+        window.open(url, '_blank', 'noopener');
+        return false;
+      }
+    }
+
+    async function downloadAllOrderPhotos(btn) {
+      const order = getAllStoredOrders().find(o => o.id === activeWaModal.orderId);
+      if (!order) return;
+      const items = getOrderItemDetails(order).filter(d => d.image);
+      if (!items.length) return;
+      const origHtml = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = `<span class="material-symbols-outlined text-[14px] animate-spin">progress_activity</span><span>Descargando (${items.length})...</span>`;
+      for (let i = 0; i < items.length; i++) {
+        const d = items[i];
+        await triggerImageDownload(d.image, `${order.id}-${d.ref || i + 1}`);
+        if (i < items.length - 1) {
+          await new Promise(r => setTimeout(r, 200));
+        }
+      }
+      btn.innerHTML = `<span class="material-symbols-outlined text-[14px] text-emerald-700">check_circle</span><span>¡${items.length} fotos listas!</span>`;
+      setTimeout(() => {
+        btn.disabled = false;
+        btn.innerHTML = origHtml;
+      }, 2200);
+    }
+
+    async function copySingleOrderPhoto(url, filename, btn) {
+      const origHtml = btn.innerHTML;
+      try {
+        if (window.ClipboardItem && navigator.clipboard && navigator.clipboard.write) {
+          const img = new Image();
+          img.crossOrigin = 'anonymous';
+          await new Promise((resolve, reject) => {
+            img.onload = resolve;
+            img.onerror = reject;
+            img.src = url;
+          });
+          const canvas = document.createElement('canvas');
+          canvas.width = img.naturalWidth || 800;
+          canvas.height = img.naturalHeight || 800;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0);
+          const pngBlob = await new Promise(res => canvas.toBlob(res, 'image/png'));
+          if (pngBlob) {
+            await navigator.clipboard.write([new ClipboardItem({ 'image/png': pngBlob })]);
+            btn.innerHTML = '<span class="material-symbols-outlined text-[14px] text-emerald-700">check</span>';
+            setTimeout(() => { btn.innerHTML = origHtml; }, 1600);
+            return;
+          }
+        }
+      } catch (e) {}
+      await triggerImageDownload(url, filename);
+      btn.innerHTML = '<span class="material-symbols-outlined text-[14px] text-emerald-700">download_done</span>';
+      setTimeout(() => { btn.innerHTML = origHtml; }, 1600);
+    }
+
+    function renderWaModalItemsPreview(order) {
+      const box = document.getElementById('wa-modal-items-preview');
+      if (!box) return;
+      const details = getOrderItemDetails(order);
+      if (!details.length) {
+        box.innerHTML = '';
+        return;
+      }
+      const photoCount = details.filter(d => d.image).length;
+      box.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-1">
+          <div>
+            <p class="text-[11px] font-semibold text-on-surface-variant uppercase tracking-wider">Piezas, precio de venta e imagen de referencia</p>
+            ${photoCount > 0 ? `<p class="text-[10px] text-on-surface-variant">Descarga o copia las fotos aquí y arrástralas directo al chat de WhatsApp.</p>` : ''}
+          </div>
+          ${photoCount > 0 ? `
+            <button type="button" onclick="downloadAllOrderPhotos(this)" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded border border-emerald-700/30 bg-emerald-50 hover:bg-emerald-100 text-emerald-900 text-[11px] font-semibold transition-colors">
+              <span class="material-symbols-outlined text-[14px]">download</span>
+              <span>Descargar ${photoCount === 1 ? 'foto' : `${photoCount} fotos`}</span>
+            </button>
+          ` : ''}
+        </div>
+        ${details.map((d, idx) => {
+          const qty = Number(d.qty) || 1;
+          const hasDisc = d.hasDiscount && Number(d.salePrice) > 0 && Number(d.originalPrice) > Number(d.salePrice);
+          const saleTotal = (Number(d.salePrice) || Number(d.originalPrice)) * qty;
+          const origTotal = Number(d.originalPrice) * qty;
+          const safeUrl = (d.image || '').replace(/'/g, "\\'");
+          const safeFile = `${order.id}-${d.ref || idx + 1}`.replace(/'/g, "\\'");
+          return `
+            <div class="flex items-center gap-2.5 p-2 rounded border border-outline-variant/80 bg-surface-container-low">
+              ${d.image ? `<img src="${d.image}" alt="${d.name}" class="w-10 h-10 rounded object-cover border border-outline-variant shrink-0" />` : `<div class="w-10 h-10 rounded bg-surface-container flex items-center justify-center text-on-surface-variant shrink-0"><span class="material-symbols-outlined text-[18px]">image</span></div>`}
+              <div class="min-w-0 flex-1">
+                <p class="text-[11px] font-semibold text-on-surface truncate">${d.ref ? `${qty}x ` : ''}${d.name}${d.ref ? ` (${d.ref})` : ''}</p>
+                ${saleTotal > 0 ? `
+                  <div class="flex items-center gap-2 text-[11px] font-mono">
+                    <span class="font-bold text-emerald-800">${formatCOP(saleTotal)}</span>
+                    ${hasDisc ? `<span class="line-through text-on-surface-variant">${formatCOP(origTotal)}</span><span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[9px] font-sans font-semibold">Con descuento</span>` : `<span class="text-on-surface-variant text-[10px] font-sans">Precio original</span>`}
+                  </div>
+                ` : ''}
+              </div>
+              ${d.image ? `
+                <div class="flex items-center gap-1 shrink-0">
+                  <button type="button" title="Copiar foto para pegar en WhatsApp" onclick="copySingleOrderPhoto('${safeUrl}', '${safeFile}', this)" class="inline-flex items-center justify-center w-7 h-7 rounded border border-outline-variant bg-surface hover:bg-surface-container text-on-surface-variant hover:text-on-surface transition-colors">
+                    <span class="material-symbols-outlined text-[14px]">content_copy</span>
+                  </button>
+                  <button type="button" title="Descargar foto" onclick="triggerImageDownload('${safeUrl}', '${safeFile}')" class="inline-flex items-center justify-center w-7 h-7 rounded border border-outline-variant bg-surface hover:bg-surface-container text-on-surface-variant hover:text-on-surface transition-colors">
+                    <span class="material-symbols-outlined text-[14px]">download</span>
+                  </button>
+                </div>
+              ` : ''}
+            </div>
+          `;
+        }).join('')}
+      `;
+    }
 
     function openWaMessageModal(orderId, step) {
       const order = getAllStoredOrders().find(o => o.id === orderId);
@@ -811,6 +1123,7 @@
 
       document.getElementById('wa-modal-step-badge').textContent = stepMeta.title;
       document.getElementById('wa-modal-customer').textContent = `Cliente: ${order.customer} · WhatsApp: ${order.phone} · Pedido ${order.id}`;
+      renderWaModalItemsPreview(order);
       document.getElementById('wa-modal-text').value = buildConsolidatedMessage(order, st);
 
       const advCheck = document.getElementById('wa-modal-advance');
@@ -908,6 +1221,7 @@
           : '<span class="px-2 py-0.5 rounded bg-primary/10 text-primary border border-primary/20 text-[10px] font-semibold">Web · Tienda</span>';
         const recStep = getRecommendedWaStep(o);
         const sentMap = o.sentMessages || {};
+        const itemDetails = getOrderItemDetails(o);
 
         return `
           <article class="border border-outline-variant rounded-lg p-4 sm:p-5 bg-surface space-y-4">
@@ -935,13 +1249,36 @@
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-12 gap-4 text-xs">
-              <div class="md:col-span-4 space-y-1">
-                <p class="font-semibold text-sm text-on-surface">${o.customer}</p>
-                <p class="text-on-surface-variant font-mono">${o.phone}</p>
-                <p class="text-on-surface pt-1"><span class="font-semibold">Piezas:</span> ${o.items}</p>
+              <div class="md:col-span-5 space-y-2">
+                <div>
+                  <p class="font-semibold text-sm text-on-surface">${o.customer}</p>
+                  <p class="text-on-surface-variant font-mono">${o.phone}</p>
+                </div>
+                <div class="space-y-1.5 pt-1">
+                  ${itemDetails.map(d => {
+                    const qty = Number(d.qty) || 1;
+                    const hasDisc = d.hasDiscount && Number(d.salePrice) > 0 && Number(d.originalPrice) > Number(d.salePrice);
+                    const saleTotal = (Number(d.salePrice) || Number(d.originalPrice)) * qty;
+                    const origTotal = Number(d.originalPrice) * qty;
+                    return `
+                      <div class="flex items-center gap-2 p-1.5 rounded border border-outline-variant/60 bg-surface-container-lowest">
+                        ${d.image ? `<img src="${d.image}" alt="${d.name}" class="w-9 h-9 rounded object-cover border border-outline-variant shrink-0" />` : ''}
+                        <div class="min-w-0 flex-1">
+                          <p class="text-[11px] font-medium text-on-surface truncate">${d.ref ? `${qty}x ` : ''}${d.name}${d.ref ? ` (${d.ref})` : ''}</p>
+                          ${saleTotal > 0 ? `
+                            <div class="flex items-center gap-1.5 text-[11px] font-mono">
+                              <span class="font-semibold text-emerald-800">${formatCOP(saleTotal)}</span>
+                              ${hasDisc ? `<span class="line-through text-on-surface-variant text-[10px]">${formatCOP(origTotal)}</span>` : ''}
+                            </div>
+                          ` : ''}
+                        </div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
               </div>
 
-              <div class="md:col-span-5 space-y-1">
+              <div class="md:col-span-4 space-y-1">
                 <p class="font-semibold text-on-surface">Entrega en Bogotá · ${o.localidad} (${o.barrio})</p>
                 <p class="text-on-surface-variant">${o.address}</p>
                 ${o.building && o.building !== 'N/A' ? `<p class="text-on-surface-variant"><span class="font-medium text-on-surface">Edificio / Conjunto:</span> ${o.building}</p>` : ''}
@@ -950,9 +1287,9 @@
 
               <div class="md:col-span-3 space-y-1 md:text-right">
                 <p class="font-display text-lg font-semibold text-on-surface">${formatCOP(o.total)}</p>
-                <p class="text-[11px] text-on-surface-variant">${is50 ? '50% hoy + 50% al recibir' : '100% pago completo'} · ${o.method}</p>
-                <p class="text-[11px] font-mono text-primary">Anticipo: ${formatCOP(o.upfront)}</p>
-                ${is50 ? `<p class="text-[11px] font-mono ${o.codPaid || o.stage === 5 ? 'text-emerald-700 line-through' : 'text-secondary font-semibold'}">Saldo contraentrega: ${formatCOP(o.cod)}</p>` : ''}
+                <p class="text-[11px] text-on-surface-variant">${is50 ? 'Acuerdo interno (abono + saldo)' : '100% pago completo'} · ${o.method}</p>
+                <p class="text-[11px] font-mono text-primary">${is50 ? 'Abono recibido' : 'Pago recibido'}: ${formatCOP(o.upfront)}</p>
+                ${is50 ? `<p class="text-[11px] font-mono ${o.codPaid || o.stage === 5 ? 'text-emerald-700 line-through' : 'text-secondary font-semibold'}">Saldo pendiente: ${formatCOP(o.cod)}</p>` : ''}
               </div>
             </div>
 
@@ -965,7 +1302,7 @@
                 </span>
                 <span class="text-[10px] font-mono text-on-surface-variant">Haz clic para previsualizar, editar y enviar</span>
               </div>
-              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2">
                 ${WA_STEPS.map(ws => {
                   const sentTs = sentMap[ws.step];
                   const isRec = ws.step === recStep && !sentTs;
@@ -1002,7 +1339,7 @@
                 ${is50 && !o.codPaid && Number(o.stage) >= 4 ? `
                   <button onclick="markCodPaid('${o.id}')" class="inline-flex items-center gap-1 px-3 py-1.5 rounded border border-primary text-primary hover:bg-primary/5 text-xs font-semibold transition-colors">
                     <span class="material-symbols-outlined text-[15px]">payments</span>
-                    Registrar 50% restante cobrado
+                    Registrar saldo cobrado
                   </button>
                 ` : (!Array.isArray(o.itemImages) || !o.itemImages.length ? '<span class="text-[11px] text-on-surface-variant">Control directo por etapas y soporte WhatsApp</span>' : '')}
               </div>
@@ -1036,7 +1373,11 @@
       const idx = orders.findIndex(o => o.id === id);
       if (idx !== -1) {
         orders[idx].stage = Number(newStage);
-        if (orders[idx].stage === 5) orders[idx].codPaid = true;
+        if (orders[idx].stage === 5) {
+          orders[idx].codPaid = true;
+        } else if (Number(orders[idx].cod) > 0) {
+          orders[idx].codPaid = false;
+        }
         saveOrders(orders);
         renderAll();
       }
@@ -1115,6 +1456,7 @@
       document.getElementById('mo-edit-id').value = '';
       document.getElementById('new-order-form').reset();
       document.getElementById('mo-total').value = '81900';
+      document.getElementById('mo-upfront').value = '';
       document.getElementById('mo-stage').value = '1';
       const modal = document.getElementById('new-order-modal');
       modal.classList.remove('hidden');
@@ -1130,6 +1472,7 @@
       document.getElementById('mo-phone').value = o.phone || '';
       document.getElementById('mo-items').value = o.items || '';
       document.getElementById('mo-total').value = o.total || 0;
+      document.getElementById('mo-upfront').value = o.upfront !== undefined ? o.upfront : '';
       document.getElementById('mo-mode').value = o.mode || '50';
       document.getElementById('mo-method').value = o.method || 'Nequi / Llave Bre-B';
       document.getElementById('mo-localidad').value = o.localidad || 'Chapinero';
@@ -1154,8 +1497,11 @@
       const editId = document.getElementById('mo-edit-id').value.trim();
       const total = Number(document.getElementById('mo-total').value) || 0;
       const mode = document.getElementById('mo-mode').value;
-      const upfront = mode === '100' ? total : Math.round(total / 2);
-      const cod = mode === '100' ? 0 : total - upfront;
+      const rawUpfront = document.getElementById('mo-upfront').value.trim();
+      const upfront = rawUpfront !== ''
+        ? Math.min(total, Math.max(0, Number(rawUpfront) || 0))
+        : (mode === '100' ? total : Math.round(total / 2));
+      const cod = Math.max(0, total - upfront);
       const stage = Number(document.getElementById('mo-stage').value) || 1;
 
       const orders = getAllStoredOrders();
@@ -1177,7 +1523,7 @@
             method: document.getElementById('mo-method').value,
             upfront,
             cod,
-            codPaid: stage === 5 ? true : orders[idx].codPaid,
+            codPaid: stage === 5 || cod === 0 ? true : orders[idx].codPaid,
             stage
           };
         }
@@ -1199,7 +1545,7 @@
           method: document.getElementById('mo-method').value,
           upfront,
           cod,
-          codPaid: stage === 5,
+          codPaid: stage === 5 || cod === 0,
           stage
         });
       }
@@ -1225,6 +1571,12 @@
 
     function confirmResetDashboard() {
       localStorage.setItem(ORDERS_KEY, JSON.stringify([]));
+      localStorage.setItem('vertice_seed_vrt1001_synced_v1', '1');
+      localStorage.setItem('vertice_seed_vrt1001_tissot_sync_v1', '1');
+      localStorage.setItem('vertice_seed_vrt1001_marcela_sync_v1', '1');
+      localStorage.setItem('vertice_seed_vrt1001_abono160_sync_v1', '1');
+      localStorage.setItem('vertice_seed_vrt1001_github_imgs_sync_v1', '1');
+      localStorage.setItem('vertice_seed_vrt1001_addr_details_sync_v1', '1');
       localStorage.setItem(ANALYTICS_KEY, JSON.stringify({
         counts: { visits: 0, views: 0, carts: 0, delivery: 0, payment: 0, whatsapp: 0 },
         events: []
@@ -1285,9 +1637,9 @@
     const POSTED_TODAY_KEY = 'vertice_stories_posted_v1';
 
     const SOCIAL_STORIES_KIT = [
-      { id: 'hook-1', kind: 'hook', cat: 'gancho', title: '¿Ya viste los 249 modelos?', ref: '', price: 32900, compare: 0, colors: 249, imgBase: 'pieza_hook_1_archivo_249', img916: 'pieza_hook_1_archivo_249_9x16.jpg', img11: 'pieza_hook_1_archivo_249_1x1.jpg', img45: 'pieza_hook_1_archivo_249.jpg', caption: '¿Ya viste los 249 modelos que tenemos hoy en Bogotá? ⌚🕶️\nRelojes y gafas UV400 desde $32.900 COP, con caja incluida y envío $0 en 24h.\nEntra y busca tu marca o estilo aquí 👇' },
-      { id: 'hook-2', kind: 'hook', cat: 'gancho', title: 'No compres a ciegas · Busca en segundos', ref: '', price: 0, compare: 0, colors: 249, imgBase: 'pieza_hook_2_buscador_estilo', img916: 'pieza_hook_2_buscador_estilo_9x16.jpg', img11: 'pieza_hook_2_buscador_estilo_1x1.jpg', img45: 'pieza_hook_2_buscador_estilo.jpg', caption: 'No compres a ciegas: 249+ piezas con foto real (Originales, 1.1 y AAA) 📸⌚🕶️\nFiltra en segundos por Caballero, Dama, Ejecutivo o Sport.\nMíralo aquí 👇' },
-      { id: 'hook-3', kind: 'hook', cat: 'gancho', title: 'Arma tu combo automático', ref: '', price: 0, compare: 0, colors: 249, imgBase: 'pieza_hook_3_arma_tu_combo', img916: 'pieza_hook_3_arma_tu_combo_9x16.jpg', img11: 'pieza_hook_3_arma_tu_combo_1x1.jpg', img45: 'pieza_hook_3_arma_tu_combo.jpg', caption: '¿Reloj + gafas o regalo doble? 🎁✨\nLleva 2, 3 o 4+ piezas y el carrito activa Precio Combo automático con envío $0 en Bogotá.\nArma tu combo aquí 👇' },
+      { id: 'hook-1', kind: 'hook', cat: 'gancho', title: '¿Ya viste los 256 modelos?', ref: '', price: 41900, compare: 0, colors: 256, imgBase: 'pieza_hook_1_archivo_249', img916: 'pieza_hook_1_archivo_249_9x16.jpg', img11: 'pieza_hook_1_archivo_249_1x1.jpg', img45: 'pieza_hook_1_archivo_249.jpg', caption: '¿Ya viste los 256 modelos que tenemos hoy en Bogotá? ⌚🕶️\nRelojes y gafas UV400 desde $41.900 COP, con caja incluida y envío $0 en 24h.\nEntra y busca tu marca o estilo aquí 👇' },
+      { id: 'hook-2', kind: 'hook', cat: 'gancho', title: 'No compres a ciegas · Busca en segundos', ref: '', price: 0, compare: 0, colors: 256, imgBase: 'pieza_hook_2_buscador_estilo', img916: 'pieza_hook_2_buscador_estilo_9x16.jpg', img11: 'pieza_hook_2_buscador_estilo_1x1.jpg', img45: 'pieza_hook_2_buscador_estilo.jpg', caption: 'No compres a ciegas: 256 piezas con foto real (Originales, 1.1 y AAA) 📸⌚🕶️\nFiltra en segundos por Caballero, Dama, Ejecutivo o Sport.\nMíralo aquí 👇' },
+      { id: 'hook-3', kind: 'hook', cat: 'gancho', title: 'Arma tu combo automático', ref: '', price: 0, compare: 0, colors: 256, imgBase: 'pieza_hook_3_arma_tu_combo', img916: 'pieza_hook_3_arma_tu_combo_9x16.jpg', img11: 'pieza_hook_3_arma_tu_combo_1x1.jpg', img45: 'pieza_hook_3_arma_tu_combo.jpg', caption: '¿Reloj + gafas o regalo doble? 🎁✨\nLleva 2, 3 o 4+ piezas y el carrito activa Precio Combo automático con envío $0 en Bogotá.\nArma tu combo aquí 👇' },
       { id: 's-01', kind: 'product', cat: 'reloj', title: 'G-Force AT-9005 Zafiro', ref: 'GA-03', price: 241900, compare: 0, colors: 5, imgBase: 'social_01_gforce' },
       { id: 's-02', kind: 'product', cat: 'reloj', title: 'Rolex Datejust Champagne', ref: 'RL-N03', price: 91900, compare: 0, colors: 3, imgBase: 'social_02_rolex' },
       { id: 's-03', kind: 'product', cat: 'reloj', title: 'Richard Mille Racing Red', ref: 'RM-002', price: 111900, compare: 0, colors: 6, imgBase: 'social_03_richard_mille' },
@@ -1346,7 +1698,10 @@
       { id: 's-56', kind: 'product', cat: 'gafas', title: 'Ray-Ban Everyday Crystal', ref: 'RB-EV-CRY', price: 51900, compare: 0, colors: 1, imgBase: 'social_56_ray_ban_everyday_crystal' },
       { id: 's-57', kind: 'product', cat: 'gafas', title: 'Ray-Ban Icons Optical', ref: 'RB-IC-OPT', price: 41900, compare: 49900, colors: 1, imgBase: 'social_57_ray_ban_icons_optical' },
       { id: 's-58', kind: 'product', cat: 'reloj', title: 'Saint Lumière Original', ref: 'DIC-9704', price: 111900, compare: 0, colors: 3, imgBase: 'social_58_saint_lumiere' },
-      { id: 's-59', kind: 'product', cat: 'reloj', title: 'Saint Mini Digital Original', ref: 'DIC-9707', price: 111900, compare: 0, colors: 3, imgBase: 'social_59_saint_mini_digital' }
+      { id: 's-59', kind: 'product', cat: 'reloj', title: 'Saint Mini Digital Original', ref: 'DIC-9707', price: 111900, compare: 0, colors: 3, imgBase: 'social_59_saint_mini_digital' },
+      { id: 's-60', kind: 'product', cat: 'gafas', title: 'Miu Miu Cat Bordeaux Crystal', ref: 'MM-N08', price: 51900, compare: 0, colors: 8, imgBase: 'social_60_miu_miu_bordeaux' },
+      { id: 's-61', kind: 'product', cat: 'reloj', title: 'Tissot T-Race Dama Fuchsia', ref: 'TT-D03', price: 91900, compare: 0, colors: 4, imgBase: 'social_61_tissot_t_race_dama' },
+      { id: 's-62', kind: 'product', cat: 'gafas', title: 'Miu Miu Cat Smoke Crystal', ref: 'MM-N07', price: 51900, compare: 0, colors: 8, imgBase: 'social_62_miu_miu_smoke_crystal' }
     ];
 
     let activeDashboardTab = 'operacion';
@@ -1426,13 +1781,251 @@
       return `${tipo} *${item.title}* (REF. ${item.ref})${colorTxt}\n🔥 ${priceText} · Caja incluida y envío $0 en Bogotá (24h)\nMíralo y pide aquí 👇\n${link}`;
     }
 
-    function getStoryImagePath(item) {
+    const STORY_FALLBACK_PHOTOS = {"GA-03":"https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYGARCIA-/main/281-g-force-automatico-at-9005-zafiro-ref-ga-03-foto-1.webp","RL-N03":"https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYGARCIA-/main/1742-rolex-datejust-crystal-bicolor-champagne-ref-rl-n03-foto-1.webp","RM-002":"https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYGARCIA-/main/1811-richard-mille-skeleton-racing-red-ref-rm-o02-foto-1.webp","RB-AVI-GLD":"https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYGARCIA-/main/235-ray-ban-aviador-gold-green-foto-1.webp","MM-N02":"https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYGARCIA-/main/1721-miu-miu-rimless-lilac-ref-mm-n02-foto-1.webp","GS-N08":"https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYGARCIA-/main/1717-casio-g-shock-royal-blue-rugged-ref-gs-n08-foto-1.webp","OK-15":"https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYGARCIA-/main/1225-oakley-metal-prizm-ruby-ref-ok-15-foto-1.webp","IV-Z03":"https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYGARCIA-/main/1616-invicta-bolt-zeus-semiautomatico-solar-gold-ref-iv-z03-foto-1.webp","TH-D02":"https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYGARCIA-/main/3306-tommy-hilfiger-sky-gold-ref-th-d02-foto-1.webp","TH-C01-YEL":"https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYGARCIA-/main/3329-tag-heuer-carrera-pop-racing-ref-th-c01-foto-1.webp","CT-P01-AMB":"https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYGARCIA-/main/1425-cartier-panthere-facet-ref-ct-p01-foto-1.webp","HB-05":"https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYGARCIA-/main/1934-hublot-classic-fusion-rose-gold-ref-hb-05-foto-1.webp","SW-D04":"https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYGARCIA-/main/5162-swarovski-crystal-petite-emerald-gold-ref-sw-d04-foto-1.webp","TS-04":"https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYGARCIA-/main/1204-tous-rose-blush-ref-ts-04-foto-1.webp","TT-C02":"https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYGARCIA-/main/1751-tissot-t-race-black-rose-ref-tt-c02-foto-1.webp","OM-05":"https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYGARCIA-/main/305-omega-seamaster-ocean-blue-ref-om-05-foto-1.webp","TH-CLASSIC-TAN":"https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYGARCIA-/main/2190-tommy-hilfiger-classic-polar-tan-foto-1.webp","CASIO-GREEN":"https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYGARCIA-/main/2152-casio-ana-digital-green-steel-foto-1.webp","CT-EXEC-AMB":"https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYGARCIA-/main/1430-executive-gold-double-bridge-foto-2.webp","CT-RIV-AMB":"https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYGARCIA-/main/1426-cartier-riviere-rectangular-foto-3.webp","RM-034":"https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYGARCIA-/main/1921-richard-mille-carbon-racing-red-ref-rm-o34-foto-1.webp","RM-016":"https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYGARCIA-/main/1825-richard-mille-x-skeleton-racing-red-ref-rm-o16-foto-1.webp","DS-02":"https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYGARCIA-/main/1851-diesel-four-time-bicolor-polar-ref-ds-02-foto-1.webp","IV-CS02":"https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYGARCIA-/main/1620-invicta-crystal-signature-gold-champagne-ref-iv-cs02-foto-1.webp","MM-14":"https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYGARCIA-/main/1334-miu-miu-cat-blue-crystal-ref-mm-14-foto-1.webp","MM-04":"https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYGARCIA-/main/1324-miu-miu-rose-crystal-ref-mm-04-foto-1.webp","OK-16":"https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYGARCIA-/main/1226-oakley-metal-prizm-blush-ref-ok-16-foto-1.webp","OK-11":"https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYGARCIA-/main/1221-oakley-coast-green-mirror-ref-ok-11-foto-1.webp","OK-14":"https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYGARCIA-/main/1224-oakley-radar-black-shield-ref-ok-14-foto-1.webp","OK-01":"https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYGARCIA-/main/251-oakley-urban-pink-mirror-ref-ok-01-foto-1.webp","OK-09":"https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYGARCIA-/main/259-oakley-sport-smoke-ref-ok-09-foto-1.webp","OK-10":"https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYGARCIA-/main/260-oakley-classic-black-ref-ok-10-foto-1.webp","GA-36":"https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYGARCIA-/main/1512-g-force-automatico-atelier-rose-polar-ref-ga-36-foto-1.webp","GA-08":"https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYGARCIA-/main/286-g-force-automatico-at-820-zafiro-ref-ga-08-foto-1.webp","GF-02":"https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYGARCIA-/main/262-g-force-gold-nitro-red-ref-gf-02-foto-1.webp","GS-N01":"https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYGARCIA-/main/1710-casio-g-shock-digital-red-ref-gs-n01-foto-1.webp","RS-02":"https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYGARCIA-/main/507-rolex-submariner-oro-rosa-negro-ref-rs-02-foto-1.webp","RD-34":"https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYGARCIA-/main/1967-rolex-dama-yacht-rubber-white-rose-ref-rd-34-foto-1.webp","RD-39":"https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYGARCIA-/main/1972-rolex-dama-rainbow-rubber-white-rose-ref-rd-39-foto-1.webp","RD-26":"https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYGARCIA-/main/1959-rolex-dama-submariner-golden-sapphire-ref-rd-26-foto-1.webp","RD-05":"https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYGARCIA-/main/1790-rolex-dama-set-plata-zafiro-ref-rd-05-foto-1.webp","RB-HEX-GLD":"https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYGARCIA-/main/237-ray-ban-hexagonal-gold-green-foto-1.webp","RB-BROW-GLD":"https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYGARCIA-/main/240-ray-ban-browline-gold-green-foto-1.webp","RB-CLUB-GRN":"https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYGARCIA-/main/241-ray-ban-clubmaster-round-green-foto-1.webp","RB-ANG-ONYX":"https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYGARCIA-/main/245-ray-ban-angular-onyx-foto-1.webp","RB-RND-FOR":"https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYGARCIA-/main/246-ray-ban-round-forest-foto-1.webp","RB-IMP-AMB":"https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYGARCIA-/main/1403-ray-ban-imperial-octavia-ambar-foto-1.webp","RB-IMP-OCT":"https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYGARCIA-/main/1405-ray-ban-imperial-octavia-smoke-foto-1.webp","RB-HER-FOR":"https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYGARCIA-/main/1409-ray-ban-heritage-crown-forest-foto-1.webp","RB-OV-AMB":"https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYGARCIA-/main/1412-ray-ban-oval-coast-amber-foto-1.webp","RB-OV-NOIR":"https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYGARCIA-/main/1418-ray-ban-oval-coast-noir-foto-1.webp","RB-OV-FOR":"https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYGARCIA-/main/1420-ray-ban-oval-coast-forest-foto-1.webp","RB-RND-FOR2":"https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYGARCIA-/main/1416-ray-ban-golden-round-forest-foto-1.webp","RB-OV-SMK":"https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYGARCIA-/main/1421-ray-ban-oval-coast-smoke-foto-1.webp","RB-EV-CRY":"https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYGARCIA-/main/1414-ray-ban-everyday-icons-foto-1.webp","RB-IC-OPT":"https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYGARCIA-/main/1415-ray-ban-crystal-optical-foto-1.webp","DIC-9704":"https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYG/main/9704-saint-lumiere-rose-ref-dic-9704-foto-1.webp","DIC-9707":"https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYG/main/9707-saint-mini-digital-rose-ref-dic-9707-foto-1.webp","MM-N08":"https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYG/main/WhatsApp%20Image%202026-12-21%20at%2012.25.44%20PM.jpeg","TT-D03":"https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYG/main/2142-tissot-t-race-dama-fuchsia-foto-1.webp","MM-N07":"https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYG/main/WhatsApp%20Image%202026-12-21%20at%2012.25.25%20PM.jpeg"};
+    const storyCanvasCache = {};
+    let currentPreviewStoryId = null;
+
+    function getStoryFilename(item, fmt = activeStoryFormat) {
       if (item.kind === 'hook') {
-        if (activeStoryFormat === '9x16') return `../../images/${item.img916}`;
-        if (activeStoryFormat === '1x1') return `../../images/${item.img11}`;
-        return `../../images/${item.img45}`;
+        if (fmt === '9x16') return item.img916;
+        if (fmt === '1x1') return item.img11;
+        return item.img45;
       }
-      return `../../images/${item.imgBase}_${activeStoryFormat}.jpg`;
+      return `${item.imgBase}_${fmt}.jpg`;
+    }
+
+    function getStoryImagePath(item, fmt = activeStoryFormat) {
+      const cacheKey = `${item.id}_${fmt}`;
+      if (storyCanvasCache[cacheKey]) return storyCanvasCache[cacheKey];
+      return `../../images/${getStoryFilename(item, fmt)}`;
+    }
+
+    function wrapCanvasLines(ctx, text, maxWidth) {
+      const words = String(text || '').split(/\s+/);
+      const lines = [];
+      let line = '';
+      for (const w of words) {
+        const test = line ? `${line} ${w}` : w;
+        if (ctx.measureText(test).width > maxWidth && line) {
+          lines.push(line);
+          line = w;
+        } else {
+          line = test;
+        }
+      }
+      if (line) lines.push(line);
+      return lines;
+    }
+
+    function buildCanvasStoryDataUrl(item, fmt = activeStoryFormat) {
+      const cacheKey = `${item.id}_${fmt}`;
+      if (storyCanvasCache[cacheKey]) return Promise.resolve(storyCanvasCache[cacheKey]);
+
+      const dims = fmt === '9x16' ? { w: 720, h: 1280 } : fmt === '1x1' ? { w: 800, h: 800 } : { w: 800, h: 1000 };
+      const canvas = document.createElement('canvas');
+      canvas.width = dims.w;
+      canvas.height = dims.h;
+      const ctx = canvas.getContext('2d');
+
+      const drawBase = (loadedImg) => {
+        ctx.fillStyle = '#FCF9F4';
+        ctx.fillRect(0, 0, dims.w, dims.h);
+
+        const pad = Math.round(dims.w * 0.06);
+        const headerH = Math.round(dims.h * 0.11);
+        ctx.fillStyle = '#012D1D';
+        ctx.fillRect(0, 0, dims.w, headerH);
+
+        ctx.fillStyle = '#F5E6C4';
+        ctx.font = `700 ${Math.round(dims.w * 0.045)}px Georgia, serif`;
+        ctx.fillText('VÉRTICE', pad, Math.round(headerH * 0.62));
+        ctx.fillStyle = '#DCE5DC';
+        ctx.font = `600 ${Math.round(dims.w * 0.022)}px sans-serif`;
+        ctx.fillText('BOGOTÁ · ENVÍO $0 EN 24H', dims.w - pad - ctx.measureText('BOGOTÁ · ENVÍO $0 EN 24H').width, Math.round(headerH * 0.6));
+
+        const footerH = Math.round(dims.h * 0.24);
+        const mediaTop = headerH + Math.round(pad * 0.6);
+        const mediaH = dims.h - mediaTop - footerH - Math.round(pad * 0.6);
+        const mediaW = dims.w - pad * 2;
+
+        if (loadedImg) {
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillRect(pad, mediaTop, mediaW, mediaH);
+          ctx.strokeStyle = '#E0DDD5';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(pad, mediaTop, mediaW, mediaH);
+
+          const scale = Math.min((mediaW - 24) / loadedImg.width, (mediaH - 24) / loadedImg.height);
+          const dw = loadedImg.width * scale;
+          const dh = loadedImg.height * scale;
+          ctx.drawImage(loadedImg, pad + (mediaW - dw) / 2, mediaTop + (mediaH - dh) / 2, dw, dh);
+        } else {
+          ctx.fillStyle = '#012D1D';
+          ctx.fillRect(pad, mediaTop, mediaW, mediaH);
+          ctx.fillStyle = '#F5E6C4';
+          ctx.font = `700 ${Math.round(dims.w * 0.055)}px Georgia, serif`;
+          const hookLines = wrapCanvasLines(ctx, item.title, mediaW - pad * 2);
+          let hy = mediaTop + Math.round(mediaH * 0.36);
+          hookLines.slice(0, 3).forEach(ln => {
+            ctx.fillText(ln, pad * 2, hy);
+            hy += Math.round(dims.w * 0.072);
+          });
+          ctx.fillStyle = '#FFFFFF';
+          ctx.font = `500 ${Math.round(dims.w * 0.032)}px sans-serif`;
+          ctx.fillText('256 modelos · Relojes y Gafas UV400', pad * 2, hy + 24);
+        }
+
+        const isSale = item.compare > item.price;
+        if (isSale || item.kind === 'hook') {
+          const badgeTxt = item.kind === 'hook' ? 'COLECCIÓN 2026' : 'SALE';
+          ctx.fillStyle = item.kind === 'hook' ? '#012D1D' : '#6E1423';
+          const bw = Math.round(dims.w * 0.24);
+          const bh = Math.round(dims.w * 0.065);
+          ctx.fillRect(pad + 16, mediaTop + 16, bw, bh);
+          ctx.fillStyle = '#F5E6C4';
+          ctx.font = `700 ${Math.round(dims.w * 0.025)}px sans-serif`;
+          ctx.fillText(badgeTxt, pad + 30, mediaTop + 16 + Math.round(bh * 0.65));
+        }
+
+        const footY = dims.h - footerH;
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, footY, dims.w, footerH);
+        ctx.fillStyle = '#E0DDD5';
+        ctx.fillRect(0, footY, dims.w, 2);
+
+        let cy = footY + Math.round(footerH * 0.26);
+        if (item.ref) {
+          ctx.fillStyle = '#414844';
+          ctx.font = `700 ${Math.round(dims.w * 0.024)}px monospace`;
+          ctx.fillText(`REF. ${item.ref}`, pad, cy);
+          cy += Math.round(dims.w * 0.048);
+        }
+        ctx.fillStyle = '#012D1D';
+        ctx.font = `700 ${Math.round(dims.w * 0.042)}px Georgia, serif`;
+        const titleLines = wrapCanvasLines(ctx, item.title, dims.w - pad * 2);
+        titleLines.slice(0, 2).forEach(ln => {
+          ctx.fillText(ln, pad, cy);
+          cy += Math.round(dims.w * 0.05);
+        });
+
+        if (item.price > 0) {
+          ctx.fillStyle = isSale ? '#6E1423' : '#012D1D';
+          ctx.font = `700 ${Math.round(dims.w * 0.044)}px monospace`;
+          ctx.fillText(formatCOP(item.price), pad, dims.h - Math.round(footerH * 0.16));
+        } else {
+          ctx.fillStyle = '#012D1D';
+          ctx.font = `600 ${Math.round(dims.w * 0.03)}px sans-serif`;
+          ctx.fillText('Caja incluida · Pago contra verificación en Bogotá', pad, dims.h - Math.round(footerH * 0.16));
+        }
+
+        try {
+          const out = canvas.toDataURL('image/jpeg', 0.92);
+          storyCanvasCache[cacheKey] = out;
+          return out;
+        } catch (e) {
+          return STORY_FALLBACK_PHOTOS[item.ref] || '';
+        }
+      };
+
+      const photoUrl = item.ref ? STORY_FALLBACK_PHOTOS[item.ref] : '';
+      if (!photoUrl) {
+        return Promise.resolve(drawBase(null));
+      }
+
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = () => resolve(drawBase(img));
+        img.onerror = () => resolve(drawBase(null));
+        img.src = photoUrl;
+      });
+    }
+
+    function handleStoryImgError(imgEl, id) {
+      const item = SOCIAL_STORIES_KIT.find(x => x.id === id);
+      if (!item || imgEl.dataset.fallbackDone === '1') return;
+      const file = getStoryFilename(item);
+      if (!imgEl.dataset.triedRoot) {
+        imgEl.dataset.triedRoot = '1';
+        imgEl.src = `images/${file}`;
+        return;
+      }
+      imgEl.dataset.fallbackDone = '1';
+      buildCanvasStoryDataUrl(item, activeStoryFormat).then((url) => {
+        if (url) {
+          imgEl.src = url;
+          if (currentPreviewStoryId === id) {
+            const pImg = document.getElementById('story-preview-img');
+            const pOpen = document.getElementById('story-preview-open');
+            if (pImg) pImg.src = url;
+            if (pOpen) {
+              toOpenableUrl(url).then((openUrl) => { pOpen.href = openUrl; });
+            }
+          }
+        }
+      });
+    }
+
+    async function toOpenableUrl(src) {
+      if (!src || !src.startsWith('data:')) return src;
+      try {
+        const res = await fetch(src);
+        const blob = await res.blob();
+        return URL.createObjectURL(blob);
+      } catch (e) {
+        return src;
+      }
+    }
+
+    async function downloadStoryImage(id, btn) {
+      const item = SOCIAL_STORIES_KIT.find(x => x.id === id);
+      if (!item) return;
+      const origHtml = btn ? btn.innerHTML : '';
+      if (btn) btn.innerHTML = `<span class="material-symbols-outlined text-[14px] animate-spin">progress_activity</span><span>...</span>`;
+      try {
+        const filename = `VERTICE_${(item.ref || item.id)}_${activeStoryFormat}.jpg`;
+        const candidates = [getStoryImagePath(item), `images/${getStoryFilename(item)}`];
+        let blobUrl = null;
+        for (const src of candidates) {
+          if (src.startsWith('data:')) {
+            blobUrl = await toOpenableUrl(src);
+            break;
+          }
+          try {
+            const resp = await fetch(src);
+            if (resp.ok) {
+              const blob = await resp.blob();
+              blobUrl = URL.createObjectURL(blob);
+              break;
+            }
+          } catch (e) {}
+        }
+        if (!blobUrl) {
+          const dataUrl = await buildCanvasStoryDataUrl(item, activeStoryFormat);
+          blobUrl = await toOpenableUrl(dataUrl);
+        }
+        const a = document.createElement('a');
+        a.href = blobUrl;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        if (blobUrl.startsWith('blob:')) {
+          setTimeout(() => URL.revokeObjectURL(blobUrl), 3000);
+        }
+        if (btn) {
+          btn.innerHTML = `<span class="material-symbols-outlined text-[14px]">check</span><span>Lista</span>`;
+          setTimeout(() => { btn.innerHTML = origHtml; }, 1400);
+        }
+      } catch (e) {
+        if (btn) btn.innerHTML = origHtml;
+      }
+    }
+
+    function downloadCurrentStoryPreview() {
+      if (!currentPreviewStoryId) return;
+      const btn = document.getElementById('story-preview-download');
+      downloadStoryImage(currentPreviewStoryId, btn);
     }
 
     function copyTextFast(text, btn, okLabel) {
@@ -1486,17 +2079,27 @@
     function openStoryPreview(id) {
       const item = SOCIAL_STORIES_KIT.find(x => x.id === id);
       if (!item) return;
+      currentPreviewStoryId = id;
       const imgPath = getStoryImagePath(item);
       document.getElementById('story-preview-title').textContent = item.title;
       document.getElementById('story-preview-sub').textContent = item.ref ? `REF. ${item.ref} · Formato ${activeStoryFormat.replace('x', ':')}` : `Pieza Gancho · Formato ${activeStoryFormat.replace('x', ':')}`;
-      document.getElementById('story-preview-img').src = imgPath;
-      document.getElementById('story-preview-open').href = imgPath;
+      const pImg = document.getElementById('story-preview-img');
+      delete pImg.dataset.triedRoot;
+      delete pImg.dataset.fallbackDone;
+      pImg.onerror = () => handleStoryImgError(pImg, id);
+      pImg.src = imgPath;
+      const pOpen = document.getElementById('story-preview-open');
+      pOpen.href = imgPath;
+      if (imgPath.startsWith('data:')) {
+        toOpenableUrl(imgPath).then((openUrl) => { pOpen.href = openUrl; });
+      }
       const modal = document.getElementById('story-preview-modal');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
     }
 
     function closeStoryPreview() {
+      currentPreviewStoryId = null;
       const modal = document.getElementById('story-preview-modal');
       modal.classList.add('hidden');
       modal.classList.remove('flex');
@@ -1626,7 +2229,7 @@
           <article class="bg-surface-container-lowest border ${isPosted ? 'border-emerald-400 ring-1 ring-emerald-200' : 'border-outline-variant'} rounded-lg p-3.5 flex flex-col justify-between gap-3">
             <div class="flex gap-3">
               <button type="button" onclick="openStoryPreview('${item.id}')" class="w-20 h-24 rounded border border-outline-variant bg-surface-container overflow-hidden shrink-0 group relative" title="Ver imagen grande">
-                <img src="${imgPath}" alt="${item.title}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform" />
+                <img src="${imgPath}" alt="${item.title}" loading="lazy" onerror="handleStoryImgError(this, '${item.id}')" class="w-full h-full object-cover group-hover:scale-105 transition-transform" />
                 <span class="absolute bottom-1 right-1 px-1 py-0.5 rounded bg-black/65 text-white text-[9px] font-mono">${activeStoryFormat.replace('x', ':')}</span>
               </button>
               <div class="min-w-0 flex-1 space-y-1">
@@ -1636,7 +2239,7 @@
                 </div>
                 <h3 class="font-display text-sm font-semibold text-on-surface leading-snug line-clamp-2">${item.title}</h3>
                 <div class="flex flex-wrap items-center gap-1.5">${priceLine}</div>
-                <p class="text-[11px] text-on-surface-variant">${item.kind === 'hook' ? '249 modelos en tienda' : `${item.colors} ${item.colors === 1 ? 'color' : 'colores'} en tienda`}</p>
+                <p class="text-[11px] text-on-surface-variant">${item.kind === 'hook' ? '256 modelos en tienda' : `${item.colors} ${item.colors === 1 ? 'color' : 'colores'} en tienda`}</p>
               </div>
             </div>
 
@@ -1650,13 +2253,17 @@
 
             <div class="flex flex-wrap items-center justify-between gap-1.5 pt-1 border-t border-outline-variant/50">
               <div class="flex items-center gap-1.5">
+                <button type="button" onclick="downloadStoryImage('${item.id}', this)" class="inline-flex items-center gap-1 px-2 py-1.5 rounded border border-outline-variant bg-surface hover:border-primary text-on-surface text-[11px] font-semibold transition-colors" title="Descargar imagen">
+                  <span class="material-symbols-outlined text-[14px]">download</span>
+                  <span>Bajar</span>
+                </button>
                 <button type="button" onclick="copyStoryFull('${item.id}', this)" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded bg-primary hover:bg-primary-container text-on-primary text-[11px] font-semibold transition-colors">
                   <span class="material-symbols-outlined text-[14px]">content_copy</span>
                   <span>Texto + link</span>
                 </button>
-                <button type="button" onclick="sendStoryToWa('${item.id}')" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded border border-emerald-600/40 bg-emerald-50 hover:bg-emerald-100 text-emerald-900 text-[11px] font-semibold transition-colors" title="Enviar a tu WhatsApp para publicar desde el celular">
+                <button type="button" onclick="sendStoryToWa('${item.id}')" class="inline-flex items-center gap-1 px-2 py-1.5 rounded border border-emerald-600/40 bg-emerald-50 hover:bg-emerald-100 text-emerald-900 text-[11px] font-semibold transition-colors" title="Enviar a tu WhatsApp para publicar desde el celular">
                   <span class="material-symbols-outlined text-[14px]">send</span>
-                  <span>A mi WA</span>
+                  <span>WA</span>
                 </button>
               </div>
               <button type="button" onclick="toggleStoryPostedToday('${item.id}')" class="inline-flex items-center gap-1 px-2 py-1.5 rounded border text-[11px] font-semibold transition-colors ${
