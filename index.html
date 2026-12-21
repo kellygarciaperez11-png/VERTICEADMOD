@@ -59,7 +59,7 @@
   <!-- Header -->
   <header class="sticky top-0 z-40 bg-surface/95 backdrop-blur border-b border-outline-variant">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-      <div class="flex items-center gap-3 min-w-0">
+      <a href="../catalogo-principal/CatalogoPrincipal.html" onclick="return handleCatalogLink(event)" class="flex items-center gap-3 min-w-0 hover:opacity-90 transition-opacity" title="Ir al inicio de VÉRTICE">
         <div class="w-9 h-9 rounded bg-primary text-on-primary flex items-center justify-center font-display font-bold text-lg shrink-0">V</div>
         <div class="min-w-0">
           <div class="flex items-center gap-2">
@@ -71,7 +71,7 @@
           </div>
           <p class="text-[11px] text-on-surface-variant truncate">Dashboard de conversión, navegación y pedidos</p>
         </div>
-      </div>
+      </a>
 
       <div class="flex items-center gap-1.5 sm:gap-3 shrink-0">
         <button id="mode-toggle-btn" onclick="toggleRealOnlyMode()" title="Cambiar entre Base demo + Reales o Solo datos reales" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded border border-outline-variant bg-surface-container-lowest hover:bg-surface-container text-xs font-medium text-on-surface transition-colors">
@@ -86,15 +86,33 @@
           <span class="material-symbols-outlined text-[16px]">add</span>
           <span class="hidden xs:inline sm:inline">Nuevo pedido</span>
         </button>
-        <button onclick="resetDemoData()" title="Restaurar datos base de demostración" class="inline-flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded border border-outline-variant bg-surface-container-lowest hover:bg-surface-container text-on-surface-variant transition-colors">
-          <span class="material-symbols-outlined text-[18px]">refresh</span>
+        <button onclick="openResetConfirmModal()" title="Reiniciar tablero (borrar pedidos y métricas)" class="inline-flex items-center gap-1 px-2.5 h-8 sm:h-9 rounded border border-outline-variant bg-surface-container-lowest hover:bg-secondary-container hover:text-secondary hover:border-secondary/40 text-xs font-medium text-on-surface-variant transition-colors">
+          <span class="material-symbols-outlined text-[17px]">restart_alt</span>
+          <span class="hidden md:inline">Reiniciar</span>
         </button>
       </div>
     </div>
   </header>
 
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-8">
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
 
+    <!-- Selector de vista del panel -->
+    <nav class="flex flex-wrap items-center justify-between gap-3 border-b border-outline-variant pb-4" aria-label="Vistas del panel">
+      <div class="inline-flex rounded-lg border border-outline-variant bg-surface-container-low p-1 gap-1">
+        <button id="tab-btn-operacion" type="button" onclick="switchDashboardTab(&#39;operacion&#39;)" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md text-xs font-semibold bg-primary text-on-primary shadow-sm transition-colors">
+          <span class="material-symbols-outlined text-[16px]">analytics</span>
+          <span>Pedidos y Embudo</span>
+        </button>
+        <button id="tab-btn-difusion" type="button" onclick="switchDashboardTab(&#39;difusion&#39;)" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md text-xs font-semibold text-on-surface-variant hover:text-on-surface transition-colors">
+          <span class="material-symbols-outlined text-[16px]">bolt</span>
+          <span>Historias y Links Rápidos</span>
+          <span id="difusion-count-badge" class="ml-0.5 px-1.5 py-0.5 rounded-full text-[10px] font-mono bg-secondary text-on-secondary">62</span>
+        </button>
+      </div>
+      <p class="text-[11px] text-on-surface-variant hidden sm:block">Copia en 1 clic el link directo <span class="font-mono text-primary">?ref=</span> y el texto listo para WhatsApp, Instagram o Facebook.</p>
+    </nav>
+
+    <div id="view-operacion" class="space-y-8">
     <!-- KPIs de Negocio -->
     <section aria-label="Indicadores principales">
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -216,8 +234,94 @@
         <!-- Renderizado dinámico -->
       </div>
     </section>
+    </div>
+
+    <!-- Vista: Historias y Links Rápidos -->
+    <section id="view-difusion" class="hidden space-y-6" aria-label="Historias y Links Rápidos">
+      <!-- Barra de URL base automática -->
+      <div class="bg-surface-container-lowest border border-outline-variant rounded-lg p-4 sm:p-5 space-y-3">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div>
+            <h2 class="font-display text-xl font-semibold text-on-surface">Centro rápido de historias y links directos</h2>
+            <p class="text-xs text-on-surface-variant mt-0.5">Configura la URL de tu tienda una sola vez y todos los enlaces <span class="font-mono text-primary">?ref=</span> y textos se generan al instante.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="posted-today-counter" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs font-semibold">
+              <span class="material-symbols-outlined text-[15px]">task_alt</span>
+              <span>0 publicadas hoy</span>
+            </span>
+            <button type="button" onclick="copyMainCatalogUrl(this)" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded bg-primary hover:bg-primary-container text-on-primary text-xs font-semibold transition-colors">
+              <span class="material-symbols-outlined text-[15px]">link</span>
+              <span>Copiar link Catálogo Principal</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 pt-2 border-t border-outline-variant/60">
+          <label for="catalog-base-url-input" class="text-xs font-semibold text-on-surface shrink-0">URL base de tu tienda:</label>
+          <input id="catalog-base-url-input" type="url" placeholder="https://tu-tienda-vertice.com/CatalogoPrincipal.html" class="flex-1 px-3 py-2 rounded border border-outline-variant bg-surface font-mono text-xs text-on-surface focus:outline-none focus:border-primary" oninput="updateCatalogBaseUrl(this.value)">
+          <button type="button" onclick="resetCatalogBaseUrl()" class="px-3 py-2 rounded border border-outline-variant bg-surface hover:bg-surface-container text-xs font-medium text-on-surface-variant shrink-0">Auto-detectar</button>
+        </div>
+      </div>
+
+      <!-- Controles de formato, filtro y búsqueda -->
+      <div class="bg-surface-container-lowest border border-outline-variant rounded-lg p-4 space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <!-- Formato -->
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs font-semibold text-on-surface-variant mr-1">Formato:</span>
+            <div class="inline-flex rounded-md border border-outline-variant bg-surface p-0.5 gap-0.5">
+              <button type="button" data-fmt="9x16" onclick="setStoryFormat(&#39;9x16&#39;)" class="story-fmt-btn px-3 py-1.5 rounded text-xs font-semibold bg-primary text-on-primary">9:16 Estados / Stories</button>
+              <button type="button" data-fmt="1x1" onclick="setStoryFormat(&#39;1x1&#39;)" class="story-fmt-btn px-3 py-1.5 rounded text-xs font-semibold text-on-surface-variant hover:text-on-surface">1:1 Grupos WA / FB</button>
+              <button type="button" data-fmt="4x5" onclick="setStoryFormat(&#39;4x5&#39;)" class="story-fmt-btn px-3 py-1.5 rounded text-xs font-semibold text-on-surface-variant hover:text-on-surface">4:5 Feed IG / FB</button>
+            </div>
+          </div>
+
+          <!-- Buscador instantáneo -->
+          <div class="relative w-full md:w-72">
+            <span class="material-symbols-outlined text-[18px] text-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2">search</span>
+            <input id="stories-search" type="text" placeholder="Buscar marca, modelo o REF..." class="w-full pl-9 pr-3 py-2 text-xs rounded border border-outline-variant bg-surface focus:outline-none focus:border-primary" oninput="setStorySearch(this.value)">
+          </div>
+        </div>
+
+        <!-- Categorías rápidas -->
+        <div id="story-category-tabs" class="flex flex-wrap gap-2">
+          <!-- Renderizado dinámico -->
+        </div>
+      </div>
+
+      <!-- Grid de piezas y links rápidos -->
+      <div id="stories-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <!-- Renderizado dinámico -->
+      </div>
+    </section>
 
   </main>
+
+  <!-- Modal Vista Previa de Imagen Social -->
+  <div id="story-preview-modal" class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm hidden items-center justify-center p-4" onclick="if(event.target===this)closeStoryPreview()">
+    <div class="bg-surface-container-lowest border border-outline-variant rounded-lg max-w-md w-full overflow-hidden shadow-2xl">
+      <div class="flex items-center justify-between px-4 py-3 border-b border-outline-variant">
+        <div>
+          <h3 id="story-preview-title" class="font-display text-base font-semibold text-on-surface">Vista previa</h3>
+          <p id="story-preview-sub" class="text-[11px] font-mono text-on-surface-variant"></p>
+        </div>
+        <button type="button" onclick="closeStoryPreview()" class="text-on-surface-variant hover:text-on-surface">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+      <div class="bg-surface-container flex items-center justify-center p-3 max-h-[716px] overflow-auto" data-stitch-vh="max-h-[716px]===max-h-[70vh]">
+        <img id="story-preview-img" src alt="Vista previa pieza" class="max-h-[634px] w-auto rounded object-contain shadow" data-stitch-vh="max-h-[634px]===max-h-[62vh]">
+      </div>
+      <div class="px-4 py-3 bg-surface-container-low border-t border-outline-variant flex items-center justify-between gap-2 text-xs">
+        <span class="text-on-surface-variant">Clic derecho o mantén presionado para guardar la imagen</span>
+        <a id="story-preview-open" href="#" target="_blank" rel="noopener" class="inline-flex items-center gap-1 px-3 py-1.5 rounded bg-primary text-on-primary font-semibold shrink-0">
+          <span class="material-symbols-outlined text-[15px]">open_in_new</span>
+          Abrir aparte
+        </a>
+      </div>
+    </div>
+  </div>
 
   <!-- Modal Nuevo Pedido Manual -->
   <div id="new-order-modal" class="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm hidden items-center justify-center p-4">
@@ -361,6 +465,31 @@
     </div>
   </div>
 
+  <!-- Modal Confirmar Reinicio Real del Tablero -->
+  <div id="reset-confirm-modal" class="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm hidden items-center justify-center p-4" onclick="if(event.target===this)closeResetConfirmModal()">
+    <div class="bg-surface-container-lowest border border-outline-variant rounded-lg max-w-md w-full p-6 space-y-4 shadow-xl">
+      <div class="flex items-start justify-between gap-3 border-b border-outline-variant pb-3">
+        <div>
+          <h3 class="font-display text-lg font-semibold text-on-surface">Reiniciar datos del tablero</h3>
+          <p class="text-xs text-on-surface-variant mt-0.5">Esta acción limpia de verdad los pedidos y métricas locales.</p>
+        </div>
+        <button type="button" onclick="closeResetConfirmModal()" class="text-on-surface-variant hover:text-on-surface">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+      <p class="text-xs text-on-surface leading-relaxed">
+        ¿Deseas borrar todos los pedidos guardados, contadores del embudo y marcas de historias publicadas hoy para dejar el panel en cero?
+      </p>
+      <div class="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-outline-variant/60">
+        <button type="button" onclick="closeResetConfirmModal()" class="px-4 py-2 rounded border border-outline-variant text-xs font-medium text-on-surface hover:bg-surface-container">Cancelar</button>
+        <button type="button" onclick="confirmResetDashboard()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded bg-secondary hover:bg-secondary/90 text-on-secondary text-xs font-semibold transition-colors">
+          <span class="material-symbols-outlined text-[16px]">delete_sweep</span>
+          <span>Sí, reiniciar todo a cero</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
   <script>
     const ANALYTICS_KEY = 'vertice_analytics_v1';
     const ORDERS_KEY = 'vertice_orders_v1';
@@ -374,109 +503,43 @@
     ];
 
     const BASE_FUNNEL = {
-      visits: 420,
-      views: 285,
-      carts: 112,
-      delivery: 68,
-      payment: 52,
-      whatsapp: 38
+      visits: 0,
+      views: 0,
+      carts: 0,
+      delivery: 0,
+      payment: 0,
+      whatsapp: 0
     };
+
+    const DEMO_ORDER_IDS = ['VRT-1042', 'VRT-1041', 'VRT-1040', 'VRT-1039', 'VRT-1038'];
 
     const SEED_ORDERS = [
       {
-        id: 'VRT-1042',
-        ts: Date.now() - 1000 * 60 * 28,
-        customer: 'Valentina Morales',
-        phone: '312 489 2210',
-        localidad: 'Chapinero',
-        barrio: 'Chicó Norte',
-        address: 'Calle 93 # 14-20',
-        building: 'Edificio Parque 93 · Apto 402',
-        notes: 'Anunciar en portería, recibe Valentina.',
-        items: '1x Tommy Hilfiger Sky Gold (TH-D02)',
-        total: 81900,
+        id: 'VRT-1001',
+        ts: Date.now() - 1000 * 60 * 60 * 20,
+        source: 'web',
+        customer: 'Cliente WhatsApp (Ayer)',
+        phone: 'Por definir',
+        localidad: 'Bogotá',
+        barrio: 'Por definir',
+        address: 'Por definir',
+        building: 'N/A',
+        notes: 'Subtotal $339.500 · Beneficio VIP -$33.950 · Total $305.550 COP. Productos confirmados en catálogo.',
+        items: '1x CARTIER PANTHERE FACET · ÁMBAR (CT-P01-AMB) | 1x TOMMY HILFIGER CLASSIC NOIR (TH-CLASSIC-NOIR) | 1x ROLEX DAMA CRYSTAL RUBBER VIOLET (RD-14) | 1x CARTIER PANTHERE FACET · HUMO (CT-P01-HUM) | 1x MIU MIU CAT SMOKE CRYSTAL (MM-N07)',
+        itemImages: [
+          'https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYGARCIA-/main/1425-cartier-panthere-facet-ref-ct-p01-foto-1.webp',
+          'https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYGARCIA-/main/2192-tommy-hilfiger-classic-noir-foto-1.webp',
+          'https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYGARCIA-/main/1860-rolex-dama-crystal-rubber-violet-ref-rd-14-foto-1.webp',
+          'https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYGARCIA-/main/1425-cartier-panthere-facet-ref-ct-p01-foto-2.webp',
+          'https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYGARCIA-/main/1872-miu-miu-cat-smoke-crystal-ref-mm-n07-foto-1.webp'
+        ],
+        total: 305550,
         mode: '50',
-        method: 'Nequi / Llave Bre-B',
-        upfront: 40950,
-        cod: 40950,
+        method: 'Por definir',
+        upfront: 152775,
+        cod: 152775,
         codPaid: false,
         stage: 1
-      },
-      {
-        id: 'VRT-1041',
-        ts: Date.now() - 1000 * 60 * 95,
-        customer: 'Sebastián Rojas',
-        phone: '315 774 8831',
-        localidad: 'Usaquén',
-        barrio: 'Santa Bárbara',
-        address: 'Cra 11B # 116-45',
-        building: 'Conjunto Mirador · Torre 1 Apto 801',
-        notes: 'Llamar 10 minutos antes de llegar.',
-        items: '2x Tissot PRX Ice Blue + Hugo Boss Black (TI-H04, HB-H11)',
-        total: 215800,
-        mode: '50',
-        method: 'Nequi / Llave Bre-B',
-        upfront: 107900,
-        cod: 107900,
-        codPaid: false,
-        stage: 2
-      },
-      {
-        id: 'VRT-1040',
-        ts: Date.now() - 1000 * 60 * 190,
-        customer: 'Mariana Gómez',
-        phone: '300 612 4409',
-        localidad: 'Teusaquillo',
-        barrio: 'Galerías',
-        address: 'Calle 53 # 25-30',
-        building: 'Edificio El Parque · Oficina 204',
-        notes: 'Entregar antes de las 5:00 p.m.',
-        items: '1x Cartier Santos Gold (CA-D03)',
-        total: 111900,
-        mode: '100',
-        method: 'Link de pago',
-        upfront: 111900,
-        cod: 0,
-        codPaid: true,
-        stage: 3
-      },
-      {
-        id: 'VRT-1039',
-        ts: Date.now() - 1000 * 60 * 320,
-        customer: 'Andrés Felipe Castro',
-        phone: '318 903 1154',
-        localidad: 'Suba',
-        barrio: 'Colina Campestre',
-        address: 'Calle 138 # 58-12',
-        building: 'Conjunto Reserva de la Colina · Casa 14',
-        notes: 'Pago restante en efectivo exacto.',
-        items: '1x Gafas Ray-Ban Aviator Classic (RB-U01)',
-        total: 81900,
-        mode: '50',
-        method: 'Nequi / Llave Bre-B',
-        upfront: 40950,
-        cod: 40950,
-        codPaid: false,
-        stage: 4
-      },
-      {
-        id: 'VRT-1038',
-        ts: Date.now() - 1000 * 60 * 640,
-        customer: 'Laura Sofía Pardo',
-        phone: '320 341 9920',
-        localidad: 'Kennedy',
-        barrio: 'Castilla',
-        address: 'Cra 78 # 8B-40',
-        building: 'Conjunto Portal de Castilla · Torre 4 Apto 302',
-        notes: 'Entregado sin novedad.',
-        items: '1x Michael Kors Rose Gold (MK-D05)',
-        total: 93900,
-        mode: '50',
-        method: 'Nequi / Llave Bre-B',
-        upfront: 46950,
-        cod: 46950,
-        codPaid: true,
-        stage: 5
       }
     ];
 
@@ -500,18 +563,21 @@
       let list = [];
       try {
         const raw = localStorage.getItem(ORDERS_KEY);
-        if (raw) {
+        if (raw !== null) {
           const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed)) list = parsed;
+          if (Array.isArray(parsed)) {
+            const cleaned = parsed.filter(o => o.source !== 'demo' && !DEMO_ORDER_IDS.includes(o.id));
+            if (cleaned.length !== parsed.length) {
+              localStorage.setItem(ORDERS_KEY, JSON.stringify(cleaned));
+            }
+            list = cleaned;
+          }
         } else {
-          list = SEED_ORDERS.map(o => ({ ...o, source: 'demo' }));
+          list = SEED_ORDERS.map(o => ({ ...o }));
           localStorage.setItem(ORDERS_KEY, JSON.stringify(list));
         }
       } catch (e) {
-        list = SEED_ORDERS.map(o => ({ ...o, source: 'demo' }));
-      }
-      if (realOnlyMode) {
-        return list.filter(o => o.source !== 'demo' && !['VRT-1042','VRT-1041','VRT-1040','VRT-1039','VRT-1038'].includes(o.id));
+        list = SEED_ORDERS.map(o => ({ ...o }));
       }
       return list;
     }
@@ -647,13 +713,11 @@
         payment: 'Avanzó a selección de pago / QR',
         whatsapp: 'Envió pedido consolidado a WhatsApp'
       };
-      const baseEvents = [
-        { stage: 'whatsapp', ts: Date.now() - 1000 * 60 * 12, meta: { localidad: 'Chapinero' } },
-        { stage: 'payment', ts: Date.now() - 1000 * 60 * 24, meta: { mode: '50' } },
-        { stage: 'delivery', ts: Date.now() - 1000 * 60 * 41, meta: { localidad: 'Usaquén' } },
-        { stage: 'views', ts: Date.now() - 1000 * 60 * 55, meta: {} }
-      ];
-      const combined = [...analytics.events, ...baseEvents].slice(0, 8);
+      const combined = [...analytics.events].slice(0, 8);
+      if (combined.length === 0) {
+        document.getElementById('activity-feed').innerHTML = '<p class="text-xs text-on-surface-variant py-4 text-center">Sin actividad registrada aún.</p>';
+        return;
+      }
       document.getElementById('activity-feed').innerHTML = combined.map(ev => `
         <div class="flex items-start justify-between gap-2 text-xs py-1.5 border-b border-outline-variant/40 last:border-none">
           <div class="flex items-start gap-2">
@@ -925,12 +989,22 @@
 
             <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-outline-variant/50">
               <div class="flex flex-wrap items-center gap-2">
+                ${Array.isArray(o.itemImages) && o.itemImages.length ? `
+                  <button type="button" onclick="openOrderSupplierImagesWa('${o.id}')" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded border border-primary/40 bg-primary/5 text-primary hover:bg-primary/10 text-xs font-semibold transition-colors">
+                    <span class="material-symbols-outlined text-[15px]">photo_library</span>
+                    Fotos proveedor (WA)
+                  </button>
+                  <button type="button" onclick="copyOrderSupplierImages('${o.id}', this)" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded border border-outline-variant bg-surface-container-lowest text-on-surface hover:border-primary text-xs font-semibold transition-colors">
+                    <span class="material-symbols-outlined text-[15px]">content_copy</span>
+                    Copiar solo fotos
+                  </button>
+                ` : ''}
                 ${is50 && !o.codPaid && Number(o.stage) >= 4 ? `
                   <button onclick="markCodPaid('${o.id}')" class="inline-flex items-center gap-1 px-3 py-1.5 rounded border border-primary text-primary hover:bg-primary/5 text-xs font-semibold transition-colors">
                     <span class="material-symbols-outlined text-[15px]">payments</span>
                     Registrar 50% restante cobrado
                   </button>
-                ` : '<span class="text-[11px] text-on-surface-variant">Control directo por etapas y soporte WhatsApp</span>'}
+                ` : (!Array.isArray(o.itemImages) || !o.itemImages.length ? '<span class="text-[11px] text-on-surface-variant">Control directo por etapas y soporte WhatsApp</span>' : '')}
               </div>
               ${stObj.nextLabel ? `
                 <button onclick="advanceOrderStage('${o.id}')" class="inline-flex items-center gap-1 px-3.5 py-1.5 rounded bg-primary hover:bg-primary-container text-on-primary text-xs font-semibold transition-colors">
@@ -994,6 +1068,46 @@
       const orders = getAllStoredOrders().filter(o => o.id !== id);
       saveOrders(orders);
       renderAll();
+    }
+
+    function openOrderSupplierImagesWa(id) {
+      const o = getAllStoredOrders().find(x => x.id === id);
+      if (!o || !Array.isArray(o.itemImages) || !o.itemImages.length) return;
+      const text = o.itemImages.join('\n');
+      window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
+    }
+
+    function copyOrderSupplierImages(id, btn) {
+      const o = getAllStoredOrders().find(x => x.id === id);
+      if (!o || !Array.isArray(o.itemImages) || !o.itemImages.length) return;
+      const text = o.itemImages.join('\n');
+      const onCopied = () => {
+        if (!btn) return;
+        const orig = btn.innerHTML;
+        btn.innerHTML = '<span class="material-symbols-outlined text-[15px]">check</span> ¡Fotos copiadas!';
+        setTimeout(() => { btn.innerHTML = orig; }, 1800);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(onCopied).catch(() => {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand('copy'); onCopied(); } catch (e) {}
+          document.body.removeChild(ta);
+        });
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); onCopied(); } catch (e) {}
+        document.body.removeChild(ta);
+      }
     }
 
     function openNewOrderModal() {
@@ -1095,9 +1209,41 @@
       renderAll();
     }
 
-    function resetDemoData() {
-      localStorage.setItem(ORDERS_KEY, JSON.stringify(SEED_ORDERS.map(o => ({ ...o, source: 'demo' }))));
+    function openResetConfirmModal() {
+      const modal = document.getElementById('reset-confirm-modal');
+      if (!modal) return;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeResetConfirmModal() {
+      const modal = document.getElementById('reset-confirm-modal');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function confirmResetDashboard() {
+      localStorage.setItem(ORDERS_KEY, JSON.stringify([]));
+      localStorage.setItem(ANALYTICS_KEY, JSON.stringify({
+        counts: { visits: 0, views: 0, carts: 0, delivery: 0, payment: 0, whatsapp: 0 },
+        events: []
+      }));
+      localStorage.removeItem(POSTED_TODAY_KEY);
+      closeResetConfirmModal();
       renderAll();
+      if (activeDashboardTab === 'difusion') {
+        renderDifusionView();
+      }
+      let toast = document.getElementById('admin-nav-toast');
+      if (!toast) {
+        toast = document.createElement('div');
+        toast.id = 'admin-nav-toast';
+        toast.className = 'fixed bottom-4 left-1/2 -translate-x-1/2 z-50 max-w-md w-[92%] bg-primary text-on-primary text-xs px-4 py-3 rounded-lg shadow-xl border border-primary-container flex items-center justify-between gap-3';
+        document.body.appendChild(toast);
+      }
+      toast.innerHTML = '<span>Tablero reiniciado: todos los pedidos y métricas quedaron en cero.</span><button type="button" onclick="this.parentElement.remove()" class="text-on-primary/80 hover:text-on-primary font-bold shrink-0">✕</button>';
+      setTimeout(() => { if (toast && toast.parentElement) toast.remove(); }, 4500);
     }
 
     function renderAll() {
@@ -1133,6 +1279,398 @@
         return false;
       }
       return true;
+    }
+
+    const CATALOG_URL_KEY = 'vertice_catalog_base_url_v1';
+    const POSTED_TODAY_KEY = 'vertice_stories_posted_v1';
+
+    const SOCIAL_STORIES_KIT = [
+      { id: 'hook-1', kind: 'hook', cat: 'gancho', title: '¿Ya viste los 249 modelos?', ref: '', price: 32900, compare: 0, colors: 249, imgBase: 'pieza_hook_1_archivo_249', img916: 'pieza_hook_1_archivo_249_9x16.jpg', img11: 'pieza_hook_1_archivo_249_1x1.jpg', img45: 'pieza_hook_1_archivo_249.jpg', caption: '¿Ya viste los 249 modelos que tenemos hoy en Bogotá? ⌚🕶️\nRelojes y gafas UV400 desde $32.900 COP, con caja incluida y envío $0 en 24h.\nEntra y busca tu marca o estilo aquí 👇' },
+      { id: 'hook-2', kind: 'hook', cat: 'gancho', title: 'No compres a ciegas · Busca en segundos', ref: '', price: 0, compare: 0, colors: 249, imgBase: 'pieza_hook_2_buscador_estilo', img916: 'pieza_hook_2_buscador_estilo_9x16.jpg', img11: 'pieza_hook_2_buscador_estilo_1x1.jpg', img45: 'pieza_hook_2_buscador_estilo.jpg', caption: 'No compres a ciegas: 249+ piezas con foto real (Originales, 1.1 y AAA) 📸⌚🕶️\nFiltra en segundos por Caballero, Dama, Ejecutivo o Sport.\nMíralo aquí 👇' },
+      { id: 'hook-3', kind: 'hook', cat: 'gancho', title: 'Arma tu combo automático', ref: '', price: 0, compare: 0, colors: 249, imgBase: 'pieza_hook_3_arma_tu_combo', img916: 'pieza_hook_3_arma_tu_combo_9x16.jpg', img11: 'pieza_hook_3_arma_tu_combo_1x1.jpg', img45: 'pieza_hook_3_arma_tu_combo.jpg', caption: '¿Reloj + gafas o regalo doble? 🎁✨\nLleva 2, 3 o 4+ piezas y el carrito activa Precio Combo automático con envío $0 en Bogotá.\nArma tu combo aquí 👇' },
+      { id: 's-01', kind: 'product', cat: 'reloj', title: 'G-Force AT-9005 Zafiro', ref: 'GA-03', price: 241900, compare: 0, colors: 5, imgBase: 'social_01_gforce' },
+      { id: 's-02', kind: 'product', cat: 'reloj', title: 'Rolex Datejust Champagne', ref: 'RL-N03', price: 91900, compare: 0, colors: 3, imgBase: 'social_02_rolex' },
+      { id: 's-03', kind: 'product', cat: 'reloj', title: 'Richard Mille Racing Red', ref: 'RM-002', price: 111900, compare: 0, colors: 6, imgBase: 'social_03_richard_mille' },
+      { id: 's-04', kind: 'product', cat: 'gafas', title: 'Ray-Ban Aviador Gold Green', ref: 'RB-AVI-GLD', price: 41900, compare: 49900, colors: 2, imgBase: 'social_04_rayban' },
+      { id: 's-05', kind: 'product', cat: 'gafas', title: 'Miu Miu Rimless Lilac', ref: 'MM-N02', price: 71900, compare: 0, colors: 4, imgBase: 'social_05_miumiu' },
+      { id: 's-06', kind: 'product', cat: 'reloj', title: 'Casio G-Shock Royal Blue', ref: 'GS-N08', price: 81900, compare: 97900, colors: 4, imgBase: 'social_06_casio' },
+      { id: 's-07', kind: 'product', cat: 'gafas', title: 'Oakley Metal Prizm Ruby', ref: 'OK-15', price: 61900, compare: 0, colors: 3, imgBase: 'social_07_oakley' },
+      { id: 's-08', kind: 'product', cat: 'reloj', title: 'Invicta Bolt Zeus Gold', ref: 'IV-Z03', price: 141900, compare: 162900, colors: 2, imgBase: 'social_08_invicta' },
+      { id: 's-09', kind: 'product', cat: 'reloj', title: 'Tommy Hilfiger Sky Gold', ref: 'TH-D02', price: 81900, compare: 97900, colors: 4, imgBase: 'social_09_tommy' },
+      { id: 's-10', kind: 'product', cat: 'reloj', title: 'Tag Heuer Carrera Amarillo', ref: 'TH-C01-YEL', price: 101900, compare: 0, colors: 1, imgBase: 'social_10_otras' },
+      { id: 's-11', kind: 'product', cat: 'gafas', title: 'Cartier Panthère Ámbar', ref: 'CT-P01-AMB', price: 51900, compare: 59900, colors: 1, imgBase: 'social_11_cartier' },
+      { id: 's-12', kind: 'product', cat: 'reloj', title: 'Hublot Fusion Rose Gold', ref: 'HB-05', price: 91900, compare: 0, colors: 7, imgBase: 'social_12_hublot' },
+      { id: 's-13', kind: 'product', cat: 'reloj', title: 'Swarovski Emerald Gold', ref: 'SW-D04', price: 71900, compare: 82900, colors: 6, imgBase: 'social_13_swarovski' },
+      { id: 's-14', kind: 'product', cat: 'reloj', title: 'Tous Rose Blush', ref: 'TS-04', price: 71900, compare: 0, colors: 6, imgBase: 'social_14_tous' },
+      { id: 's-15', kind: 'product', cat: 'reloj', title: 'Tissot T-Race Black Rose', ref: 'TT-C02', price: 101900, compare: 0, colors: 3, imgBase: 'social_15_tissot' },
+      { id: 's-16', kind: 'product', cat: 'reloj', title: 'Omega Seamaster Ocean Blue', ref: 'OM-05', price: 91900, compare: 105900, colors: 3, imgBase: 'social_16_omega' },
+      { id: 's-17', kind: 'product', cat: 'reloj', title: 'Tommy Hilfiger Classic Polar Tan', ref: 'TH-CLASSIC-TAN', price: 91900, compare: 105900, colors: 2, imgBase: 'social_17_tommy_hilfiger_classic' },
+      { id: 's-18', kind: 'product', cat: 'reloj', title: 'Casio Ana-Digital Green Steel', ref: 'CASIO-GREEN', price: 101900, compare: 0, colors: 2, imgBase: 'social_18_casio_ana_digital' },
+      { id: 's-19', kind: 'product', cat: 'gafas', title: 'Executive Gold Double Bridge · Ámbar', ref: 'CT-EXEC-AMB', price: 51900, compare: 59900, colors: 1, imgBase: 'social_19_executive_gold_double_bridge' },
+      { id: 's-20', kind: 'product', cat: 'gafas', title: 'Cartier Rivière Rectangular · Ámbar', ref: 'CT-RIV-AMB', price: 51900, compare: 0, colors: 6, imgBase: 'social_20_cartier_riviere_rectangular' },
+      { id: 's-21', kind: 'product', cat: 'reloj', title: 'Richard Mille Carbon Racing Red Pro', ref: 'RM-034', price: 111900, compare: 0, colors: 14, imgBase: 'social_21_richard_mille_carbon' },
+      { id: 's-22', kind: 'product', cat: 'reloj', title: 'Richard Mille X-Skeleton Racing Red', ref: 'RM-016', price: 111900, compare: 0, colors: 15, imgBase: 'social_22_richard_mille' },
+      { id: 's-23', kind: 'product', cat: 'reloj', title: 'Diesel Four Time Bicolor Polar', ref: 'DS-02', price: 191900, compare: 229900, colors: 1, imgBase: 'social_23_diesel_four_time_bicolor_pol' },
+      { id: 's-24', kind: 'product', cat: 'reloj', title: 'Invicta Crystal Signature Gold Champagne', ref: 'IV-CS02', price: 151900, compare: 174900, colors: 7, imgBase: 'social_24_invicta_crystal_signature' },
+      { id: 's-25', kind: 'product', cat: 'gafas', title: 'Miu Miu Cat Blue Crystal', ref: 'MM-14', price: 51900, compare: 0, colors: 7, imgBase: 'social_25_miu_miu_cat' },
+      { id: 's-26', kind: 'product', cat: 'gafas', title: 'Miu Miu Rose Crystal', ref: 'MM-04', price: 61900, compare: 0, colors: 3, imgBase: 'social_26_miu_miu' },
+      { id: 's-27', kind: 'product', cat: 'gafas', title: 'Oakley Metal Prizm Blush', ref: 'OK-16', price: 61900, compare: 0, colors: 1, imgBase: 'social_27_oakley_metal_prizm' },
+      { id: 's-28', kind: 'product', cat: 'gafas', title: 'Oakley Coast Green Mirror', ref: 'OK-11', price: 51900, compare: 59900, colors: 3, imgBase: 'social_28_oakley_coast' },
+      { id: 's-29', kind: 'product', cat: 'gafas', title: 'Oakley Radar Black Shield', ref: 'OK-14', price: 41900, compare: 49900, colors: 1, imgBase: 'social_29_oakley_radar_black_shield' },
+      { id: 's-30', kind: 'product', cat: 'gafas', title: 'Oakley Urban Pink Mirror', ref: 'OK-01', price: 41900, compare: 47900, colors: 1, imgBase: 'social_30_oakley_urban_pink_mirror' },
+      { id: 's-31', kind: 'product', cat: 'gafas', title: 'Oakley Sport Smoke', ref: 'OK-09', price: 41900, compare: 47900, colors: 1, imgBase: 'social_31_oakley_sport_smoke' },
+      { id: 's-32', kind: 'product', cat: 'gafas', title: 'Oakley Classic Black', ref: 'OK-10', price: 41900, compare: 47900, colors: 1, imgBase: 'social_32_oakley_classic_black' },
+      { id: 's-33', kind: 'product', cat: 'reloj', title: 'G-Force Automático Atelier Rose Polar', ref: 'GA-36', price: 231900, compare: 277900, colors: 3, imgBase: 'social_33_g_force_automatico_atelier' },
+      { id: 's-34', kind: 'product', cat: 'reloj', title: 'G-Force Automático At-820 Zafiro', ref: 'GA-08', price: 241900, compare: 0, colors: 29, imgBase: 'social_34_g_force_automatico' },
+      { id: 's-35', kind: 'product', cat: 'reloj', title: 'G-Force Gold Nitro Red', ref: 'GF-02', price: 111900, compare: 133900, colors: 18, imgBase: 'social_35_g_force_gold' },
+      { id: 's-36', kind: 'product', cat: 'reloj', title: 'Casio G-Shock Digital Red', ref: 'GS-N01', price: 81900, compare: 97900, colors: 7, imgBase: 'social_36_casio_g_shock_digital' },
+      { id: 's-37', kind: 'product', cat: 'reloj', title: 'Rolex Submariner Oro Rosa Negro', ref: 'RS-02', price: 81900, compare: 0, colors: 4, imgBase: 'social_37_rolex_submariner' },
+      { id: 's-38', kind: 'product', cat: 'reloj', title: 'Rolex Dama Yacht Rubber White Rose', ref: 'RD-34', price: 81900, compare: 0, colors: 4, imgBase: 'social_38_rolex_dama_yacht_rubber' },
+      { id: 's-39', kind: 'product', cat: 'reloj', title: 'Rolex Dama Rainbow Rubber White Rose', ref: 'RD-39', price: 81900, compare: 0, colors: 6, imgBase: 'social_39_rolex_dama_rainbow_rubber' },
+      { id: 's-40', kind: 'product', cat: 'reloj', title: 'Rolex Dama Submariner Golden Sapphire', ref: 'RD-26', price: 101900, compare: 121900, colors: 19, imgBase: 'social_40_rolex_dama' },
+      { id: 's-41', kind: 'product', cat: 'reloj', title: 'Rolex Dama Set Plata Zafiro', ref: 'RD-05', price: 101900, compare: 121900, colors: 13, imgBase: 'social_41_rolex_dama_set' },
+      { id: 's-42', kind: 'product', cat: 'gafas', title: 'Ray-Ban Hexagonal Gold Green', ref: 'RB-HEX-GLD', price: 41900, compare: 47900, colors: 2, imgBase: 'social_42_ray_ban_hexagonal' },
+      { id: 's-43', kind: 'product', cat: 'gafas', title: 'Ray-Ban Browline Gold Green', ref: 'RB-BROW-GLD', price: 41900, compare: 49900, colors: 1, imgBase: 'social_43_ray_ban_browline' },
+      { id: 's-44', kind: 'product', cat: 'gafas', title: 'Ray-Ban Clubmaster Round Green', ref: 'RB-CLUB-GRN', price: 41900, compare: 49900, colors: 1, imgBase: 'social_44_ray_ban_clubmaster' },
+      { id: 's-45', kind: 'product', cat: 'gafas', title: 'Ray-Ban Angular Onyx', ref: 'RB-ANG-ONYX', price: 41900, compare: 49900, colors: 1, imgBase: 'social_45_ray_ban_angular_onyx' },
+      { id: 's-46', kind: 'product', cat: 'gafas', title: 'Ray-Ban Round Forest', ref: 'RB-RND-FOR', price: 41900, compare: 49900, colors: 3, imgBase: 'social_46_ray_ban_round' },
+      { id: 's-47', kind: 'product', cat: 'gafas', title: 'Ray-Ban Imperial Octavia Ámbar', ref: 'RB-IMP-AMB', price: 61900, compare: 70900, colors: 1, imgBase: 'social_47_ray_ban_imperial_octavia_amb' },
+      { id: 's-48', kind: 'product', cat: 'gafas', title: 'Ray-Ban Imperial Octavia', ref: 'RB-IMP-OCT', price: 61900, compare: 73900, colors: 1, imgBase: 'social_48_ray_ban_imperial_octavia' },
+      { id: 's-49', kind: 'product', cat: 'gafas', title: 'Ray-Ban Heritage Crown Gold', ref: 'RB-HER-FOR', price: 51900, compare: 0, colors: 1, imgBase: 'social_49_ray_ban_heritage_crown_gold' },
+      { id: 's-50', kind: 'product', cat: 'gafas', title: 'Ray-Ban Heritage Crown Forest', ref: 'RB-HER-FOR', price: 51900, compare: 0, colors: 1, imgBase: 'social_50_ray_ban_heritage_crown_fores' },
+      { id: 's-51', kind: 'product', cat: 'gafas', title: 'Ray-Ban Oval Coast Amber', ref: 'RB-OV-AMB', price: 51900, compare: 0, colors: 1, imgBase: 'social_51_ray_ban_oval_coast_amber' },
+      { id: 's-52', kind: 'product', cat: 'gafas', title: 'Ray-Ban Oval Coast Noir', ref: 'RB-OV-NOIR', price: 51900, compare: 0, colors: 1, imgBase: 'social_52_ray_ban_oval_coast_noir' },
+      { id: 's-53', kind: 'product', cat: 'gafas', title: 'Ray-Ban Oval Coast Forest', ref: 'RB-OV-FOR', price: 51900, compare: 0, colors: 1, imgBase: 'social_53_ray_ban_oval_coast_forest' },
+      { id: 's-54', kind: 'product', cat: 'gafas', title: 'Ray-Ban Golden Round Forest', ref: 'RB-RND-FOR2', price: 51900, compare: 0, colors: 1, imgBase: 'social_54_ray_ban_golden_round_forest' },
+      { id: 's-55', kind: 'product', cat: 'gafas', title: 'Ray-Ban Oval Coast Smoke', ref: 'RB-OV-SMK', price: 51900, compare: 0, colors: 1, imgBase: 'social_55_ray_ban_oval_coast_smoke' },
+      { id: 's-56', kind: 'product', cat: 'gafas', title: 'Ray-Ban Everyday Crystal', ref: 'RB-EV-CRY', price: 51900, compare: 0, colors: 1, imgBase: 'social_56_ray_ban_everyday_crystal' },
+      { id: 's-57', kind: 'product', cat: 'gafas', title: 'Ray-Ban Icons Optical', ref: 'RB-IC-OPT', price: 41900, compare: 49900, colors: 1, imgBase: 'social_57_ray_ban_icons_optical' },
+      { id: 's-58', kind: 'product', cat: 'reloj', title: 'Saint Lumière Original', ref: 'DIC-9704', price: 111900, compare: 0, colors: 3, imgBase: 'social_58_saint_lumiere' },
+      { id: 's-59', kind: 'product', cat: 'reloj', title: 'Saint Mini Digital Original', ref: 'DIC-9707', price: 111900, compare: 0, colors: 3, imgBase: 'social_59_saint_mini_digital' }
+    ];
+
+    let activeDashboardTab = 'operacion';
+    let activeStoryFormat = '9x16';
+    let activeStoryCategory = 'all';
+    let storySearchQuery = '';
+
+    function getDefaultCatalogBaseUrl() {
+      try {
+        if (window.location.protocol.startsWith('http')) {
+          return window.location.href
+            .replace(/#.*$/, '')
+            .replace(/\?.*$/, '')
+            .replace(/dashboard-tienda\/DashboardTienda\.html$/i, 'catalogo-principal/CatalogoPrincipal.html');
+        }
+      } catch (e) {}
+      return 'https://verticebogota.com';
+    }
+
+    function getCatalogBaseUrl() {
+      const saved = (localStorage.getItem(CATALOG_URL_KEY) || '').trim();
+      return (saved || getDefaultCatalogBaseUrl()).replace(/\/+$/, '');
+    }
+
+    function updateCatalogBaseUrl(val) {
+      localStorage.setItem(CATALOG_URL_KEY, (val || '').trim());
+      renderStoriesGrid();
+    }
+
+    function resetCatalogBaseUrl() {
+      localStorage.removeItem(CATALOG_URL_KEY);
+      const inp = document.getElementById('catalog-base-url-input');
+      if (inp) inp.value = getCatalogBaseUrl();
+      renderStoriesGrid();
+    }
+
+    function getTodayDateKey() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function getPostedTodayMap() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(POSTED_TODAY_KEY) || '{}');
+        if (raw.date === getTodayDateKey() && raw.items && typeof raw.items === 'object') {
+          return raw.items;
+        }
+      } catch (e) {}
+      return {};
+    }
+
+    function toggleStoryPostedToday(id) {
+      const items = getPostedTodayMap();
+      if (items[id]) delete items[id];
+      else items[id] = Date.now();
+      localStorage.setItem(POSTED_TODAY_KEY, JSON.stringify({ date: getTodayDateKey(), items }));
+      renderDifusionView();
+    }
+
+    function buildStoryLink(item) {
+      const base = getCatalogBaseUrl();
+      if (!item.ref) return base;
+      const sep = base.includes('?') ? '&' : '?';
+      return `${base}${sep}ref=${encodeURIComponent(item.ref)}`;
+    }
+
+    function buildStoryCaption(item) {
+      const link = buildStoryLink(item);
+      if (item.kind === 'hook') {
+        return `${item.caption}\n${link}`;
+      }
+      const priceText = item.compare > item.price
+        ? `SALE ${formatCOP(item.price)} (antes ${formatCOP(item.compare)})`
+        : `${formatCOP(item.price)}`;
+      const colorTxt = item.colors > 1 ? ` · ${item.colors} colores disponibles` : '';
+      const tipo = item.cat === 'gafas' ? '🕶️ Gafas UV400' : '⌚ Reloj';
+      return `${tipo} *${item.title}* (REF. ${item.ref})${colorTxt}\n🔥 ${priceText} · Caja incluida y envío $0 en Bogotá (24h)\nMíralo y pide aquí 👇\n${link}`;
+    }
+
+    function getStoryImagePath(item) {
+      if (item.kind === 'hook') {
+        if (activeStoryFormat === '9x16') return `../../images/${item.img916}`;
+        if (activeStoryFormat === '1x1') return `../../images/${item.img11}`;
+        return `../../images/${item.img45}`;
+      }
+      return `../../images/${item.imgBase}_${activeStoryFormat}.jpg`;
+    }
+
+    function copyTextFast(text, btn, okLabel) {
+      const done = () => {
+        if (!btn) return;
+        const orig = btn.innerHTML;
+        btn.innerHTML = `<span class="material-symbols-outlined text-[15px]">check</span><span>${okLabel || '¡Copiado!'}</span>`;
+        setTimeout(() => { btn.innerHTML = orig; }, 1600);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopyFast(text, done));
+      } else {
+        fallbackCopyFast(text, done);
+      }
+    }
+
+    function fallbackCopyFast(text, cb) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); if (cb) cb(); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    function copyMainCatalogUrl(btn) {
+      copyTextFast(getCatalogBaseUrl(), btn, '¡Link copiado!');
+    }
+
+    function copyStoryLink(id, btn) {
+      const item = SOCIAL_STORIES_KIT.find(x => x.id === id);
+      if (!item) return;
+      copyTextFast(buildStoryLink(item), btn, '¡Link copiado!');
+    }
+
+    function copyStoryFull(id, btn) {
+      const item = SOCIAL_STORIES_KIT.find(x => x.id === id);
+      if (!item) return;
+      copyTextFast(buildStoryCaption(item), btn, '¡Texto + link!');
+    }
+
+    function sendStoryToWa(id) {
+      const item = SOCIAL_STORIES_KIT.find(x => x.id === id);
+      if (!item) return;
+      const text = buildStoryCaption(item);
+      window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
+    }
+
+    function openStoryPreview(id) {
+      const item = SOCIAL_STORIES_KIT.find(x => x.id === id);
+      if (!item) return;
+      const imgPath = getStoryImagePath(item);
+      document.getElementById('story-preview-title').textContent = item.title;
+      document.getElementById('story-preview-sub').textContent = item.ref ? `REF. ${item.ref} · Formato ${activeStoryFormat.replace('x', ':')}` : `Pieza Gancho · Formato ${activeStoryFormat.replace('x', ':')}`;
+      document.getElementById('story-preview-img').src = imgPath;
+      document.getElementById('story-preview-open').href = imgPath;
+      const modal = document.getElementById('story-preview-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeStoryPreview() {
+      const modal = document.getElementById('story-preview-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function switchDashboardTab(tab) {
+      activeDashboardTab = tab;
+      const opView = document.getElementById('view-operacion');
+      const difView = document.getElementById('view-difusion');
+      const btnOp = document.getElementById('tab-btn-operacion');
+      const btnDif = document.getElementById('tab-btn-difusion');
+
+      if (tab === 'difusion') {
+        opView.classList.add('hidden');
+        difView.classList.remove('hidden');
+        btnDif.className = 'inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md text-xs font-semibold bg-primary text-on-primary shadow-sm transition-colors';
+        btnOp.className = 'inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md text-xs font-semibold text-on-surface-variant hover:text-on-surface transition-colors';
+        renderDifusionView();
+      } else {
+        difView.classList.add('hidden');
+        opView.classList.remove('hidden');
+        btnOp.className = 'inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md text-xs font-semibold bg-primary text-on-primary shadow-sm transition-colors';
+        btnDif.className = 'inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md text-xs font-semibold text-on-surface-variant hover:text-on-surface transition-colors';
+      }
+    }
+
+    function setStoryFormat(fmt) {
+      activeStoryFormat = fmt;
+      document.querySelectorAll('.story-fmt-btn').forEach(b => {
+        const isAct = b.getAttribute('data-fmt') === fmt;
+        b.className = isAct
+          ? 'story-fmt-btn px-3 py-1.5 rounded text-xs font-semibold bg-primary text-on-primary'
+          : 'story-fmt-btn px-3 py-1.5 rounded text-xs font-semibold text-on-surface-variant hover:text-on-surface';
+      });
+      renderStoriesGrid();
+    }
+
+    function setStoryCategory(cat) {
+      activeStoryCategory = cat;
+      renderDifusionView();
+    }
+
+    function setStorySearch(q) {
+      storySearchQuery = (q || '').trim().toLowerCase();
+      renderStoriesGrid();
+    }
+
+    function renderDifusionView() {
+      const urlInp = document.getElementById('catalog-base-url-input');
+      if (urlInp && !urlInp.value) {
+        urlInp.value = getCatalogBaseUrl();
+      }
+      const postedMap = getPostedTodayMap();
+      const postedCount = Object.keys(postedMap).length;
+      const counterEl = document.getElementById('posted-today-counter');
+      if (counterEl) {
+        counterEl.innerHTML = `<span class="material-symbols-outlined text-[15px]">task_alt</span><span>${postedCount} publicadas hoy</span>`;
+      }
+
+      const counts = {
+        all: SOCIAL_STORIES_KIT.length,
+        gancho: SOCIAL_STORIES_KIT.filter(x => x.cat === 'gancho').length,
+        sale: SOCIAL_STORIES_KIT.filter(x => x.compare > x.price).length,
+        reloj: SOCIAL_STORIES_KIT.filter(x => x.cat === 'reloj').length,
+        gafas: SOCIAL_STORIES_KIT.filter(x => x.cat === 'gafas').length,
+        posted: postedCount
+      };
+
+      const cats = [
+        { id: 'all', label: `Todas (${counts.all})` },
+        { id: 'gancho', label: `🔥 Ganchos (${counts.gancho})` },
+        { id: 'sale', label: `🏷️ SALE (${counts.sale})` },
+        { id: 'reloj', label: `⌚ Relojes (${counts.reloj})` },
+        { id: 'gafas', label: `🕶️ Gafas (${counts.gafas})` },
+        { id: 'posted', label: `✅ Publicadas hoy (${counts.posted})` }
+      ];
+
+      document.getElementById('story-category-tabs').innerHTML = cats.map(c => {
+        const active = activeStoryCategory === c.id;
+        return `<button type="button" onclick="setStoryCategory('${c.id}')" class="px-3 py-1.5 rounded-full text-xs font-medium border transition-colors ${
+          active ? 'bg-primary text-on-primary border-primary' : 'bg-surface text-on-surface-variant border-outline-variant hover:bg-surface-container'
+        }">${c.label}</button>`;
+      }).join('');
+
+      renderStoriesGrid();
+    }
+
+    function renderStoriesGrid() {
+      const postedMap = getPostedTodayMap();
+      const filtered = SOCIAL_STORIES_KIT.filter(item => {
+        if (activeStoryCategory === 'gancho' && item.cat !== 'gancho') return false;
+        if (activeStoryCategory === 'sale' && !(item.compare > item.price)) return false;
+        if (activeStoryCategory === 'reloj' && item.cat !== 'reloj') return false;
+        if (activeStoryCategory === 'gafas' && item.cat !== 'gafas') return false;
+        if (activeStoryCategory === 'posted' && !postedMap[item.id]) return false;
+        if (storySearchQuery) {
+          const hay = `${item.title} ${item.ref} ${item.cat}`.toLowerCase();
+          if (!hay.includes(storySearchQuery)) return false;
+        }
+        return true;
+      });
+
+      const grid = document.getElementById('stories-grid');
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="col-span-full text-center py-12 text-sm text-on-surface-variant border border-dashed border-outline-variant rounded-lg">No hay piezas con ese filtro. Prueba otra categoría o limpia el buscador.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(item => {
+        const isSale = item.compare > item.price;
+        const isPosted = Boolean(postedMap[item.id]);
+        const link = buildStoryLink(item);
+        const imgPath = getStoryImagePath(item);
+        const badge = item.kind === 'hook'
+          ? '<span class="px-2 py-0.5 rounded bg-tertiary-container text-on-tertiary-container text-[10px] font-semibold">GANCHO</span>'
+          : isSale
+          ? '<span class="px-2 py-0.5 rounded bg-secondary text-on-secondary text-[10px] font-semibold">SALE</span>'
+          : '<span class="px-2 py-0.5 rounded bg-surface-container text-on-surface-variant text-[10px] font-mono">CATÁLOGO</span>';
+
+        const priceLine = item.kind === 'hook'
+          ? '<span class="text-[11px] text-on-surface-variant">Tráfico directo al catálogo</span>'
+          : isSale
+          ? `<span class="font-mono text-xs font-bold text-secondary">${formatCOP(item.price)}</span> <span class="font-mono text-[11px] text-on-surface-variant line-through">${formatCOP(item.compare)}</span>`
+          : `<span class="font-mono text-xs font-bold text-primary">${formatCOP(item.price)}</span>`;
+
+        return `
+          <article class="bg-surface-container-lowest border ${isPosted ? 'border-emerald-400 ring-1 ring-emerald-200' : 'border-outline-variant'} rounded-lg p-3.5 flex flex-col justify-between gap-3">
+            <div class="flex gap-3">
+              <button type="button" onclick="openStoryPreview('${item.id}')" class="w-20 h-24 rounded border border-outline-variant bg-surface-container overflow-hidden shrink-0 group relative" title="Ver imagen grande">
+                <img src="${imgPath}" alt="${item.title}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform" />
+                <span class="absolute bottom-1 right-1 px-1 py-0.5 rounded bg-black/65 text-white text-[9px] font-mono">${activeStoryFormat.replace('x', ':')}</span>
+              </button>
+              <div class="min-w-0 flex-1 space-y-1">
+                <div class="flex items-center justify-between gap-1">
+                  ${badge}
+                  ${item.ref ? `<span class="font-mono text-[10px] text-on-surface-variant">REF. ${item.ref}</span>` : ''}
+                </div>
+                <h3 class="font-display text-sm font-semibold text-on-surface leading-snug line-clamp-2">${item.title}</h3>
+                <div class="flex flex-wrap items-center gap-1.5">${priceLine}</div>
+                <p class="text-[11px] text-on-surface-variant">${item.kind === 'hook' ? '249 modelos en tienda' : `${item.colors} ${item.colors === 1 ? 'color' : 'colores'} en tienda`}</p>
+              </div>
+            </div>
+
+            <div class="bg-surface-container-low border border-outline-variant/70 rounded px-2.5 py-1.5 flex items-center justify-between gap-2">
+              <span class="font-mono text-[11px] text-primary truncate" title="${link}">${link}</span>
+              <button type="button" onclick="copyStoryLink('${item.id}', this)" class="inline-flex items-center gap-1 px-2 py-1 rounded bg-surface border border-outline-variant hover:border-primary text-[11px] font-semibold text-on-surface shrink-0">
+                <span class="material-symbols-outlined text-[14px]">link</span>
+                <span>Copiar link</span>
+              </button>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-1.5 pt-1 border-t border-outline-variant/50">
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="copyStoryFull('${item.id}', this)" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded bg-primary hover:bg-primary-container text-on-primary text-[11px] font-semibold transition-colors">
+                  <span class="material-symbols-outlined text-[14px]">content_copy</span>
+                  <span>Texto + link</span>
+                </button>
+                <button type="button" onclick="sendStoryToWa('${item.id}')" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded border border-emerald-600/40 bg-emerald-50 hover:bg-emerald-100 text-emerald-900 text-[11px] font-semibold transition-colors" title="Enviar a tu WhatsApp para publicar desde el celular">
+                  <span class="material-symbols-outlined text-[14px]">send</span>
+                  <span>A mi WA</span>
+                </button>
+              </div>
+              <button type="button" onclick="toggleStoryPostedToday('${item.id}')" class="inline-flex items-center gap-1 px-2 py-1.5 rounded border text-[11px] font-semibold transition-colors ${
+                isPosted
+                  ? 'border-emerald-500 bg-emerald-100 text-emerald-900'
+                  : 'border-outline-variant bg-surface text-on-surface-variant hover:text-on-surface'
+              }">
+                <span class="material-symbols-outlined text-[14px]">${isPosted ? 'check_circle' : 'radio_button_unchecked'}</span>
+                <span>${isPosted ? 'Publicada' : 'Marcar'}</span>
+              </button>
+            </div>
+          </article>
+        `;
+      }).join('');
     }
 
     window.addEventListener('storage', renderAll);
