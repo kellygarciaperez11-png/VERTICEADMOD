@@ -1937,7 +1937,8 @@
         img.crossOrigin = 'anonymous';
         img.onload = () => resolve(drawBase(img));
         img.onerror = () => resolve(drawBase(null));
-        img.src = photoUrl;
+        const sep = photoUrl.includes('?') ? '&' : '?';
+        img.src = `${photoUrl}${sep}cors=1`;
       });
     }
 
@@ -1945,7 +1946,8 @@
       const item = SOCIAL_STORIES_KIT.find(x => x.id === id);
       if (!item || imgEl.dataset.fallbackDone === '1') return;
       const file = getStoryFilename(item);
-      if (!imgEl.dataset.triedRoot) {
+      const isGhPages = typeof window !== 'undefined' && window.location && window.location.hostname.endsWith('github.io');
+      if (!isGhPages && !imgEl.dataset.triedRoot) {
         imgEl.dataset.triedRoot = '1';
         imgEl.src = `images/${file}`;
         return;
@@ -2229,7 +2231,7 @@
           <article class="bg-surface-container-lowest border ${isPosted ? 'border-emerald-400 ring-1 ring-emerald-200' : 'border-outline-variant'} rounded-lg p-3.5 flex flex-col justify-between gap-3">
             <div class="flex gap-3">
               <button type="button" onclick="openStoryPreview('${item.id}')" class="w-20 h-24 rounded border border-outline-variant bg-surface-container overflow-hidden shrink-0 group relative" title="Ver imagen grande">
-                <img src="${imgPath}" alt="${item.title}" loading="lazy" onerror="handleStoryImgError(this, '${item.id}')" class="w-full h-full object-cover group-hover:scale-105 transition-transform" />
+                <img src="${imgPath}" alt="${item.title}" decoding="async" onerror="handleStoryImgError(this, '${item.id}')" class="w-full h-full object-cover group-hover:scale-105 transition-transform" />
                 <span class="absolute bottom-1 right-1 px-1 py-0.5 rounded bg-black/65 text-white text-[9px] font-mono">${activeStoryFormat.replace('x', ':')}</span>
               </button>
               <div class="min-w-0 flex-1 space-y-1">
