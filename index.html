@@ -1078,6 +1078,13 @@
       }));
     }
 
+    function isMissingDeliveryData(order) {
+      const phoneStr = String(order.phone || '').replace(/\D/g, '');
+      const addrStr = String(order.address || '').trim();
+      const custStr = String(order.customer || '').trim();
+      return phoneStr.length < 7 || !addrStr || /por definir|por confirmar/i.test(addrStr) || /consulta r[aá]pida/i.test(custStr);
+    }
+
     function buildConsolidatedMessage(order, step) {
       const buildingLine = order.building && order.building !== 'N/A' ? `\n• Edificio / Conjunto: ${order.building}` : '';
       const notesLine = order.notes ? `\n• Indicaciones: ${order.notes}` : '';
@@ -1104,6 +1111,14 @@
         const modeLabel = order.mode === '50'
           ? `Abono inicial hoy (*${formatCOP(order.upfront)}*) + saldo al recibir (*${formatCOP(order.cod)}*)`
           : `100% pago completo (*${formatCOP(order.upfront)}*)`;
+
+        if (isMissingDeliveryData(order)) {
+          const greeting = !order.customer || /consulta r[aá]pida/i.test(order.customer)
+            ? 'Hola, te saludamos de *VÉRTICE Bogotá* ✨'
+            : `Hola ${order.customer}, te saludamos de *VÉRTICE Bogotá* ✨`;
+          return `${greeting}\n\n✅ *¡Disponibilidad total confirmada!* para tu pedido *${order.id}* (entrega 24h en Bogotá con caja incluida y envío *$0*):\n${itemsBullets}\n\n💰 *Total a pagar:* *${formatCOP(order.total)}*\n\n📍 *Para registrar y agendar tu entrega, por favor respóndenos con tus datos de envío:*\n• Nombre completo:\n• Teléfono / WhatsApp:\n• Localidad y barrio:\n• Dirección exacta:\n• Edificio / Conjunto (si aplica):\n• Indicaciones adicionales:\n\n💳 *Medios de pago (${modeLabel}):*\n• ${payOption}\n\n📲 Apenas nos envíes tus datos y el soporte de pago, dejamos tu pedido confirmado y programado para despacho.`;
+        }
+
         return `Hola ${order.customer}, te saludamos de *VÉRTICE Bogotá* ✨\n\n✅ *¡Disponibilidad confirmada!* para tu pedido *${order.id}*:\n${itemsBullets}\n\n${deliveryBlock}\n\n💳 *Continúa con tu pago:*\n• Modalidad: ${modeLabel}\n• Valor a pagar ahora: *${formatCOP(order.upfront)}*\n• Medios: ${payOption}\n\n📲 Por favor envíanos el *soporte de pago por este WhatsApp* para confirmar el recibido e iniciar tu despacho 24h.`;
       }
 
@@ -1344,8 +1359,12 @@
       closeWaMessageModal();
 
       const cleanPhone = String(order.phone || '').replace(/\D/g, '');
-      const waPhone = cleanPhone.startsWith('57') ? cleanPhone : `57${cleanPhone}`;
-      window.open(`https://wa.me/${waPhone}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
+      if (cleanPhone.length >= 7) {
+        const waPhone = cleanPhone.startsWith('57') ? cleanPhone : `57${cleanPhone}`;
+        window.open(`https://wa.me/${waPhone}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
+      } else {
+        window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
+      }
     }
 
     function renderOrders(orders) {
@@ -1435,6 +1454,12 @@
                 <p class="text-on-surface-variant">${o.address}</p>
                 ${o.building && o.building !== 'N/A' ? `<p class="text-on-surface-variant"><span class="font-medium text-on-surface">Edificio / Conjunto:</span> ${o.building}</p>` : ''}
                 ${o.notes ? `<p class="text-on-surface-variant italic">“${o.notes}”</p>` : ''}
+                ${isMissingDeliveryData(o) ? `
+                  <button type="button" onclick="editOrder('${o.id}')" class="mt-1.5 inline-flex items-center gap-1.5 px-2.5 py-1 rounded border border-amber-400 bg-amber-50 hover:bg-amber-100 text-amber-950 text-[11px] font-semibold transition-colors">
+                    <span class="material-symbols-outlined text-[14px]">edit_location_alt</span>
+                    Completar datos de envío
+                  </button>
+                ` : ''}
               </div>
 
               <div class="md:col-span-3 space-y-1 md:text-right">
@@ -1541,12 +1566,9 @@
       const orders = getAllStoredOrders();
       const idx = orders.findIndex(o => o.id === id);
       if (idx !== -1 && orders[idx].stage < 5) {
-        orders[idx].stage = Number(orders[idx].stage) + 1;
-        if (orders[idx].stage === 5) orders[idx].codPaid = true;
-        orders[idx].updatedAt = Date.now();
-        saveOrders(orders);
-        if (typeof pushOrderToCloud === 'function') pushOrderToCloud(orders[idx]);
-        renderAll();
+        const curStage = Number(orders[idx].stage) || 1;
+        const stepForStage = curStage === 1 ? 1 : curStage === 2 ? 3 : curStage === 3 ? 4 : 5;
+        openWaMessageModal(id, stepForStage);
       }
     }
 
@@ -1620,33 +1642,44 @@
         return;
       }
 
-      // 1. Nombre del cliente (ej: "[8:13 p. m., 21/12/2026] Sonia 3: Hola..." o "Nombre: ...")
+      const isEditingExisting = Boolean((document.getElementById('mo-edit-id').value || '').trim());
+
+      // 1. Nombre del cliente (ej: "[8:13 p. m., 21/12/2026] Sonia 3: Hola..." o "Nombre completo: ...")
       let customer = '';
-      const waHeaderMatch = raw.match(/\]\s*([^:\n]{2,50}):\s*Hola/i);
-      if (waHeaderMatch) customer = waHeaderMatch[1].trim();
+      const nameLine = raw.match(/(?:Nombre(?:\s+completo)?|Cliente)\s*:\s*([^\n]+)/i);
+      if (nameLine) customer = nameLine[1].replace(/^\*+|\*+$/g, '').trim();
       if (!customer) {
-        const nameLine = raw.match(/(?:Nombre|Cliente)\s*:\s*([^\n]+)/i);
-        if (nameLine) customer = nameLine[1].trim();
+        const waHeaderMatch = raw.match(/\]\s*([^:\n]{2,50}):\s*Hola/i);
+        if (waHeaderMatch) customer = waHeaderMatch[1].trim();
       }
       if (customer) document.getElementById('mo-name').value = customer;
 
       // 2. Teléfono
-      const phoneMatch = raw.match(/(?:Tel[eé]fono|WhatsApp|Cel(?:ular)?)\s*:\s*([+\d\s-]{7,18})/i) || raw.match(/\b(3\d{2}[\s-]?\d{3}[\s-]?\d{4})\b/);
+      const phoneMatch = raw.match(/(?:Tel[eé]fono(?:\s*\/\s*WhatsApp)?|WhatsApp|Cel(?:ular)?)\s*:\s*([+\d\s()-]{7,20})/i) || raw.match(/\b(3\d{2}[\s-]?\d{3}[\s-]?\d{4})\b/);
       if (phoneMatch) document.getElementById('mo-phone').value = phoneMatch[1].trim();
 
-      // 3. Localidad / Barrio / Dirección
-      const locMatch = raw.match(/Localidad\s*:\s*([^\n]+)/i);
+      // 3. Localidad / Barrio / Dirección / Edificio / Indicaciones
+      const locMatch = raw.match(/Localidad(?:\s*y\s*barrio)?\s*:\s*([^\n]+)/i);
       if (locMatch) {
+        const locRaw = locMatch[1].trim();
         const locSel = document.getElementById('mo-localidad');
-        const locVal = locMatch[1].trim().toLowerCase();
+        const locVal = locRaw.toLowerCase();
         for (const opt of locSel.options) {
           if (locVal.includes(opt.value.toLowerCase())) { locSel.value = opt.value; break; }
+        }
+        const parts = locRaw.split(/[,/\-–·]+/).map(s => s.trim()).filter(Boolean);
+        if (parts.length > 1 && !raw.match(/Barrio\s*:/i)) {
+          document.getElementById('mo-barrio').value = parts.slice(1).join(', ');
         }
       }
       const barrioMatch = raw.match(/Barrio\s*:\s*([^\n]+)/i);
       if (barrioMatch) document.getElementById('mo-barrio').value = barrioMatch[1].trim();
-      const addrMatch = raw.match(/Direcci[oó]n\s*:\s*([^\n]+)/i);
+      const addrMatch = raw.match(/Direcci[oó]n(?:\s+exacta)?\s*:\s*([^\n]+)/i);
       if (addrMatch) document.getElementById('mo-address').value = addrMatch[1].trim();
+      const bldgMatch = raw.match(/Edificio\s*\/\s*Conjunto(?:\s*\([^)]*\))?\s*:\s*([^\n]+)/i);
+      if (bldgMatch) document.getElementById('mo-building').value = bldgMatch[1].trim();
+      const notesMatch = raw.match(/Indicaciones(?:\s+adicionales)?\s*:\s*([^\n]+)/i);
+      if (notesMatch) document.getElementById('mo-notes').value = notesMatch[1].trim();
 
       // 4. Piezas (- 1x NOMBRE (REF. XXX) — $91.900 COP) y Fotos
       const lines = raw.split(/\r?\n/);
@@ -1708,10 +1741,15 @@
         document.getElementById('mo-phone').value = 'Por definir';
       }
 
+      const hasDeliveryExtracted = Boolean(customer || phoneMatch || addrMatch || barrioMatch || locMatch);
       if (statusEl) {
-        statusEl.textContent = itemStrings.length
-          ? `✅ Extraídos ${itemStrings.length} producto(s)${parsedTotal ? ` · Total ${formatCOP(parsedTotal)}` : ''}. Revisa y pulsa "Guardar pedido".`
-          : '⚠️ No se detectaron líneas con formato "- 1x NOMBRE (REF. XXX)". Puedes completar los campos manualmente.';
+        if (itemStrings.length) {
+          statusEl.textContent = `✅ Extraídos ${itemStrings.length} producto(s)${parsedTotal ? ` · Total ${formatCOP(parsedTotal)}` : ''}. Revisa y pulsa "Guardar pedido".`;
+        } else if (isEditingExisting && hasDeliveryExtracted) {
+          statusEl.textContent = '✅ Datos de entrega extraídos. Revisa y pulsa "Guardar pedido" para registrarlos.';
+        } else {
+          statusEl.textContent = '⚠️ No se detectaron líneas con formato "- 1x NOMBRE (REF. XXX)". Puedes completar los campos manualmente.';
+        }
         statusEl.classList.remove('hidden');
       }
     }
