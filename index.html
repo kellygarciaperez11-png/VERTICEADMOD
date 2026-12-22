@@ -153,7 +153,7 @@
           </div>
           <div>
             <p id="kpi-pending-cod" class="font-display text-2xl sm:text-3xl font-semibold text-tertiary">$0 COP</p>
-            <p class="text-xs text-on-surface-variant mt-1">Saldos por cobrar de acuerdos puntuales</p>
+            <p class="text-xs text-on-surface-variant mt-1">Total por cobrar (pedidos y saldos)</p>
           </div>
         </article>
 
@@ -384,15 +384,21 @@
             <label class="block font-semibold mb-1">Piezas y referencia *</label>
             <input id="mo-items" required type="text" placeholder="Ej: 1x Tommy Hilfiger Sky Gold (TH-D02)" class="w-full px-3 py-2 rounded border border-outline-variant bg-surface">
           </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
               <label class="block font-semibold mb-1">Total COP *</label>
-              <input id="mo-total" required type="number" min="10000" step="100" value="81900" class="w-full px-3 py-2 rounded border border-outline-variant bg-surface">
+              <input id="mo-total" required type="number" min="10000" step="100" value="81900" oninput="syncModalAmounts(&#39;total&#39;)" class="w-full px-3 py-2 rounded border border-outline-variant bg-surface">
             </div>
             <div>
-              <label class="block font-semibold mb-1">Pago recibido COP</label>
-              <input id="mo-upfront" type="number" min="0" step="100" placeholder="Auto (100% o acuerdo)" class="w-full px-3 py-2 rounded border border-outline-variant bg-surface">
+              <label class="block font-semibold mb-1">Pago / Abono recibido COP</label>
+              <input id="mo-upfront" type="number" min="0" step="100" placeholder="0" oninput="syncModalAmounts(&#39;upfront&#39;)" class="w-full px-3 py-2 rounded border border-outline-variant bg-surface">
             </div>
+            <div>
+              <label class="block font-semibold mb-1 text-secondary">Saldo pendiente COP</label>
+              <input id="mo-pending" type="number" min="0" step="100" placeholder="0" oninput="syncModalAmounts(&#39;pending&#39;)" class="w-full px-3 py-2 rounded border border-secondary/40 bg-secondary-container/20 font-semibold text-secondary">
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label class="block font-semibold mb-1">Modalidad</label>
               <select id="mo-mode" class="w-full px-3 py-2 rounded border border-outline-variant bg-surface">
@@ -903,21 +909,29 @@
       renderAll();
     }
 
+    function getOrderPaymentSnapshot(o) {
+      const total = Math.max(0, Number(o.total) || 0);
+      const st = Number(o.stage) || 1;
+      const rawUpfront = Math.max(0, Number(o.upfront) || 0);
+      const rawCod = Math.max(0, Number(o.cod) || 0);
+      let paid = 0;
+      if (st >= 3) {
+        const paidUpfront = Math.min(total, rawUpfront);
+        const paidCod = (rawCod > 0 && (o.codPaid || st === 5)) ? rawCod : 0;
+        paid = Math.min(total, paidUpfront + paidCod);
+      } else if (o.manualPayment || (o.mode === '50' && rawCod > 0 && rawUpfront > 0 && rawUpfront < total)) {
+        const paidUpfront = Math.min(total, rawUpfront);
+        const paidCod = (rawCod > 0 && o.codPaid) ? rawCod : 0;
+        paid = Math.min(total, paidUpfront + paidCod);
+      }
+      const pending = Math.max(0, total - paid);
+      return { total, paid, pending };
+    }
+
     function renderKPIs(orders, analytics) {
       const totalSales = orders.reduce((acc, o) => acc + (Number(o.total) || 0), 0);
-      const collected = orders.reduce((acc, o) => {
-        const st = Number(o.stage) || 1;
-        const paidUpfront = st >= 3 ? (Number(o.upfront) || 0) : 0;
-        const paidCod = (Number(o.cod) > 0 && (o.codPaid || st === 5)) ? (Number(o.cod) || 0) : 0;
-        return acc + paidUpfront + paidCod;
-      }, 0);
-      const pendingCod = orders.reduce((acc, o) => {
-        const st = Number(o.stage) || 1;
-        if (Number(o.cod) > 0 && !o.codPaid && st < 5) {
-          return acc + (Number(o.cod) || 0);
-        }
-        return acc;
-      }, 0);
+      const collected = orders.reduce((acc, o) => acc + getOrderPaymentSnapshot(o).paid, 0);
+      const pendingCod = orders.reduce((acc, o) => acc + getOrderPaymentSnapshot(o).pending, 0);
       const conv = analytics.counts.visits > 0
         ? ((analytics.counts.whatsapp / analytics.counts.visits) * 100).toFixed(1)
         : '0.0';
@@ -1463,10 +1477,15 @@
               </div>
 
               <div class="md:col-span-3 space-y-1 md:text-right">
-                <p class="font-display text-lg font-semibold text-on-surface">${formatCOP(o.total)}</p>
-                <p class="text-[11px] text-on-surface-variant">${is50 ? 'Acuerdo interno (abono + saldo)' : '100% pago completo'} · ${o.method}</p>
-                <p class="text-[11px] font-mono text-primary">${is50 ? 'Abono recibido' : 'Pago recibido'}: ${formatCOP(o.upfront)}</p>
-                ${is50 ? `<p class="text-[11px] font-mono ${o.codPaid || o.stage === 5 ? 'text-emerald-700 line-through' : 'text-secondary font-semibold'}">Saldo pendiente: ${formatCOP(o.cod)}</p>` : ''}
+                ${(() => {
+                  const snap = getOrderPaymentSnapshot(o);
+                  return `
+                    <p class="font-display text-lg font-semibold text-on-surface">${formatCOP(snap.total)}</p>
+                    <p class="text-[11px] text-on-surface-variant">${is50 ? 'Acuerdo interno (abono + saldo)' : '100% pago completo'} · ${o.method}</p>
+                    <p class="text-[11px] font-mono text-primary">${is50 ? 'Abono recibido' : 'Pago recibido'}: ${formatCOP(snap.paid)}</p>
+                    <p class="text-[11px] font-mono ${snap.pending > 0 ? 'text-secondary font-semibold' : 'text-emerald-700 font-semibold'}">Saldo pendiente: ${snap.pending > 0 ? formatCOP(snap.pending) : '$0 COP (Pagado)'}</p>
+                  `;
+                })()}
               </div>
             </div>
 
@@ -1542,7 +1561,7 @@
         const raw = localStorage.getItem(ORDERS_KEY);
         if (raw) return JSON.parse(raw);
       } catch (e) {}
-      return SEED_ORDERS.map(o => ({ ...o, source: 'demo' }));
+      return getOrders();
     }
 
     function changeOrderStage(id, newStage) {
@@ -1754,6 +1773,26 @@
       }
     }
 
+    function syncModalAmounts(source) {
+      const totalEl = document.getElementById('mo-total');
+      const upfrontEl = document.getElementById('mo-upfront');
+      const pendingEl = document.getElementById('mo-pending');
+      const modeEl = document.getElementById('mo-mode');
+      if (!totalEl || !upfrontEl || !pendingEl) return;
+      const total = Math.max(0, Number(totalEl.value) || 0);
+      if (source === 'pending') {
+        const pending = Math.min(total, Math.max(0, Number(pendingEl.value) || 0));
+        const upfront = Math.max(0, total - pending);
+        upfrontEl.value = upfront;
+        if (modeEl && pending > 0 && upfront > 0) modeEl.value = '50';
+      } else {
+        const upfront = Math.min(total, Math.max(0, Number(upfrontEl.value) || 0));
+        const pending = Math.max(0, total - upfront);
+        pendingEl.value = pending;
+        if (modeEl && pending > 0 && upfront > 0) modeEl.value = '50';
+      }
+    }
+
     function openNewOrderModal() {
       document.getElementById('modal-order-title').textContent = 'Registrar pedido manual';
       document.getElementById('mo-edit-id').value = '';
@@ -1764,7 +1803,8 @@
       if (stEl) stEl.classList.add('hidden');
       document.getElementById('new-order-form').reset();
       document.getElementById('mo-total').value = '81900';
-      document.getElementById('mo-upfront').value = '';
+      document.getElementById('mo-upfront').value = '0';
+      document.getElementById('mo-pending').value = '81900';
       document.getElementById('mo-stage').value = '1';
       const modal = document.getElementById('new-order-modal');
       modal.classList.remove('hidden');
@@ -1774,6 +1814,7 @@
     function editOrder(id) {
       const o = getAllStoredOrders().find(x => x.id === id);
       if (!o) return;
+      const snap = getOrderPaymentSnapshot(o);
       document.getElementById('modal-order-title').textContent = `Editar pedido ${o.id}`;
       document.getElementById('mo-edit-id').value = o.id;
       document.getElementById('mo-parsed-images').value = '';
@@ -1784,9 +1825,10 @@
       document.getElementById('mo-name').value = o.customer || '';
       document.getElementById('mo-phone').value = o.phone || '';
       document.getElementById('mo-items').value = o.items || '';
-      document.getElementById('mo-total').value = o.total || 0;
-      document.getElementById('mo-upfront').value = o.upfront !== undefined ? o.upfront : '';
-      document.getElementById('mo-mode').value = o.mode || '50';
+      document.getElementById('mo-total').value = snap.total;
+      document.getElementById('mo-upfront').value = snap.paid;
+      document.getElementById('mo-pending').value = snap.pending;
+      document.getElementById('mo-mode').value = o.mode || (snap.pending > 0 && snap.paid > 0 ? '50' : '100');
       document.getElementById('mo-method').value = o.method || 'Nequi / Llave Bre-B';
       document.getElementById('mo-localidad').value = o.localidad || 'Chapinero';
       document.getElementById('mo-barrio').value = o.barrio || '';
@@ -1809,12 +1851,20 @@
       e.preventDefault();
       const editId = document.getElementById('mo-edit-id').value.trim();
       const total = Number(document.getElementById('mo-total').value) || 0;
-      const mode = document.getElementById('mo-mode').value;
+      let mode = document.getElementById('mo-mode').value;
       const rawUpfront = document.getElementById('mo-upfront').value.trim();
-      const upfront = rawUpfront !== ''
-        ? Math.min(total, Math.max(0, Number(rawUpfront) || 0))
-        : (mode === '100' ? total : Math.round(total / 2));
+      const rawPending = (document.getElementById('mo-pending')?.value || '').trim();
+      let upfront = 0;
+      if (rawUpfront !== '') {
+        upfront = Math.min(total, Math.max(0, Number(rawUpfront) || 0));
+      } else if (rawPending !== '') {
+        const pnd = Math.min(total, Math.max(0, Number(rawPending) || 0));
+        upfront = Math.max(0, total - pnd);
+      } else {
+        upfront = mode === '100' ? total : Math.round(total / 2);
+      }
       const cod = Math.max(0, total - upfront);
+      if (cod > 0 && upfront > 0) mode = '50';
       const stage = Number(document.getElementById('mo-stage').value) || 1;
       let parsedImages = [];
       let parsedDetails = [];
@@ -1844,7 +1894,8 @@
             method: document.getElementById('mo-method').value,
             upfront,
             cod,
-            codPaid: stage === 5 || cod === 0 ? true : orders[idx].codPaid,
+            codPaid: stage === 5 || cod === 0,
+            manualPayment: true,
             stage
           };
           savedOrder = orders[idx];
@@ -1872,6 +1923,7 @@
           upfront,
           cod,
           codPaid: stage === 5 || cod === 0,
+          manualPayment: true,
           stage
         };
         orders.unshift(savedOrder);
