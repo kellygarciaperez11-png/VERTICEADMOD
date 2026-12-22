@@ -123,7 +123,7 @@
     <div id="view-operacion" class="space-y-8">
     <!-- KPIs de Negocio -->
     <section aria-label="Indicadores principales">
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
         <article class="bg-surface-container-lowest border border-outline-variant rounded-lg p-5 flex flex-col justify-between gap-2">
           <div class="flex items-center justify-between text-on-surface-variant">
             <span class="text-xs font-semibold uppercase tracking-wider">Ventas totales</span>
@@ -154,6 +154,17 @@
           <div>
             <p id="kpi-pending-cod" class="font-display text-2xl sm:text-3xl font-semibold text-tertiary">$0 COP</p>
             <p class="text-xs text-on-surface-variant mt-1">Total por cobrar (pedidos y saldos)</p>
+          </div>
+        </article>
+
+        <article class="bg-surface-container-lowest border border-outline-variant rounded-lg p-5 flex flex-col justify-between gap-2">
+          <div class="flex items-center justify-between text-on-surface-variant">
+            <span class="text-xs font-semibold uppercase tracking-wider">Ganancia neta</span>
+            <span class="material-symbols-outlined text-emerald-700 text-[20px]">savings</span>
+          </div>
+          <div>
+            <p id="kpi-profit" class="font-display text-2xl sm:text-3xl font-semibold text-emerald-700">$0 COP</p>
+            <p id="kpi-profit-sub" class="text-xs text-on-surface-variant mt-1">Registra costo en cada pedido</p>
           </div>
         </article>
 
@@ -396,6 +407,16 @@
             <div>
               <label class="block font-semibold mb-1 text-secondary">Saldo pendiente COP</label>
               <input id="mo-pending" type="number" min="0" step="100" placeholder="0" oninput="syncModalAmounts(&#39;pending&#39;)" class="w-full px-3 py-2 rounded border border-secondary/40 bg-secondary-container/20 font-semibold text-secondary">
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-end bg-emerald-50/60 border border-emerald-200/80 rounded-md p-3">
+            <div>
+              <label class="block font-semibold mb-1 text-emerald-950">Costo proveedor COP</label>
+              <input id="mo-provider-cost" type="number" min="0" step="100" placeholder="Ej: 160000" oninput="syncModalProfitPreview()" class="w-full px-3 py-2 rounded border border-emerald-300 bg-white font-semibold text-emerald-950">
+            </div>
+            <div class="flex flex-col justify-center sm:text-right">
+              <span class="text-[11px] font-semibold uppercase tracking-wider text-emerald-800">Ganancia calculada</span>
+              <p id="mo-profit-preview" class="font-display text-lg font-semibold text-emerald-700">Ingresa el costo del proveedor</p>
             </div>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -932,6 +953,17 @@
       const totalSales = orders.reduce((acc, o) => acc + (Number(o.total) || 0), 0);
       const collected = orders.reduce((acc, o) => acc + getOrderPaymentSnapshot(o).paid, 0);
       const pendingCod = orders.reduce((acc, o) => acc + getOrderPaymentSnapshot(o).pending, 0);
+      let totalProviderCost = 0;
+      let totalProfit = 0;
+      let profitOrdersCount = 0;
+      orders.forEach(o => {
+        const prov = Math.max(0, Number(o.providerCost) || 0);
+        if (prov > 0) {
+          totalProviderCost += prov;
+          totalProfit += ((Number(o.total) || 0) - prov);
+          profitOrdersCount += 1;
+        }
+      });
       const conv = analytics.counts.visits > 0
         ? ((analytics.counts.whatsapp / analytics.counts.visits) * 100).toFixed(1)
         : '0.0';
@@ -940,6 +972,17 @@
       document.getElementById('kpi-orders-count').textContent = `${orders.length} pedidos en seguimiento`;
       document.getElementById('kpi-collected').textContent = formatCOP(collected);
       document.getElementById('kpi-pending-cod').textContent = formatCOP(pendingCod);
+      const profitEl = document.getElementById('kpi-profit');
+      const profitSubEl = document.getElementById('kpi-profit-sub');
+      if (profitEl) {
+        profitEl.textContent = formatCOP(totalProfit);
+        profitEl.className = `font-display text-2xl sm:text-3xl font-semibold ${totalProfit < 0 ? 'text-secondary' : 'text-emerald-700'}`;
+      }
+      if (profitSubEl) {
+        profitSubEl.textContent = profitOrdersCount > 0
+          ? `Costo prov: ${formatCOP(totalProviderCost)} · ${profitOrdersCount} ped.`
+          : 'Registra costo en cada pedido';
+      }
       document.getElementById('kpi-conversion').textContent = `${conv}%`;
       document.getElementById('kpi-conversion-sub').textContent = `${analytics.counts.whatsapp} cierres de ${analytics.counts.visits} visitas`;
     }
@@ -1479,11 +1522,24 @@
               <div class="md:col-span-3 space-y-1 md:text-right">
                 ${(() => {
                   const snap = getOrderPaymentSnapshot(o);
+                  const provCost = Math.max(0, Number(o.providerCost) || 0);
+                  const profit = snap.total - provCost;
                   return `
                     <p class="font-display text-lg font-semibold text-on-surface">${formatCOP(snap.total)}</p>
                     <p class="text-[11px] text-on-surface-variant">${is50 ? 'Acuerdo interno (abono + saldo)' : '100% pago completo'} · ${o.method}</p>
                     <p class="text-[11px] font-mono text-primary">${is50 ? 'Abono recibido' : 'Pago recibido'}: ${formatCOP(snap.paid)}</p>
                     <p class="text-[11px] font-mono ${snap.pending > 0 ? 'text-secondary font-semibold' : 'text-emerald-700 font-semibold'}">Saldo pendiente: ${snap.pending > 0 ? formatCOP(snap.pending) : '$0 COP (Pagado)'}</p>
+                    ${provCost > 0 ? `
+                      <div class="pt-1 mt-1 border-t border-outline-variant/50 space-y-0.5">
+                        <p class="text-[11px] font-mono text-on-surface-variant">Costo proveedor: ${formatCOP(provCost)}</p>
+                        <p class="text-[11px] font-mono font-semibold ${profit >= 0 ? 'text-emerald-700' : 'text-secondary'}">Ganancia: ${formatCOP(profit)}</p>
+                      </div>
+                    ` : `
+                      <button type="button" onclick="editOrder('${o.id}', true)" class="mt-1 inline-flex items-center gap-1 px-2 py-0.5 rounded border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-[10px] font-semibold text-emerald-900 transition-colors">
+                        <span class="material-symbols-outlined text-[12px]">add</span>
+                        Costo proveedor
+                      </button>
+                    `}
                   `;
                 })()}
               </div>
@@ -1773,6 +1829,23 @@
       }
     }
 
+    function syncModalProfitPreview() {
+      const total = Math.max(0, Number(document.getElementById('mo-total')?.value) || 0);
+      const costRaw = (document.getElementById('mo-provider-cost')?.value || '').trim();
+      const previewEl = document.getElementById('mo-profit-preview');
+      if (!previewEl) return;
+      if (costRaw === '' || Number(costRaw) <= 0) {
+        previewEl.textContent = 'Ingresa el costo del proveedor';
+        previewEl.className = 'font-display text-sm font-semibold text-emerald-800/75';
+        return;
+      }
+      const cost = Math.max(0, Number(costRaw) || 0);
+      const profit = total - cost;
+      const marginPct = total > 0 ? Math.round((profit / total) * 100) : 0;
+      previewEl.textContent = `${formatCOP(profit)} (${marginPct}%)`;
+      previewEl.className = `font-display text-lg font-semibold ${profit >= 0 ? 'text-emerald-700' : 'text-secondary'}`;
+    }
+
     function syncModalAmounts(source) {
       const totalEl = document.getElementById('mo-total');
       const upfrontEl = document.getElementById('mo-upfront');
@@ -1791,6 +1864,7 @@
         pendingEl.value = pending;
         if (modeEl && pending > 0 && upfront > 0) modeEl.value = '50';
       }
+      syncModalProfitPreview();
     }
 
     function openNewOrderModal() {
@@ -1805,13 +1879,16 @@
       document.getElementById('mo-total').value = '81900';
       document.getElementById('mo-upfront').value = '0';
       document.getElementById('mo-pending').value = '81900';
+      const provEl = document.getElementById('mo-provider-cost');
+      if (provEl) provEl.value = '';
       document.getElementById('mo-stage').value = '1';
+      syncModalProfitPreview();
       const modal = document.getElementById('new-order-modal');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
     }
 
-    function editOrder(id) {
+    function editOrder(id, focusCost) {
       const o = getAllStoredOrders().find(x => x.id === id);
       if (!o) return;
       const snap = getOrderPaymentSnapshot(o);
@@ -1828,6 +1905,8 @@
       document.getElementById('mo-total').value = snap.total;
       document.getElementById('mo-upfront').value = snap.paid;
       document.getElementById('mo-pending').value = snap.pending;
+      const provEl = document.getElementById('mo-provider-cost');
+      if (provEl) provEl.value = Number(o.providerCost) > 0 ? Number(o.providerCost) : '';
       document.getElementById('mo-mode').value = o.mode || (snap.pending > 0 && snap.paid > 0 ? '50' : '100');
       document.getElementById('mo-method').value = o.method || 'Nequi / Llave Bre-B';
       document.getElementById('mo-localidad').value = o.localidad || 'Chapinero';
@@ -1836,9 +1915,13 @@
       document.getElementById('mo-building').value = o.building && o.building !== 'N/A' ? o.building : '';
       document.getElementById('mo-stage').value = String(o.stage || 1);
       document.getElementById('mo-notes').value = o.notes || '';
+      syncModalProfitPreview();
       const modal = document.getElementById('new-order-modal');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
+      if (focusCost && provEl) {
+        setTimeout(() => provEl.focus(), 60);
+      }
     }
 
     function closeNewOrderModal() {
@@ -1854,6 +1937,7 @@
       let mode = document.getElementById('mo-mode').value;
       const rawUpfront = document.getElementById('mo-upfront').value.trim();
       const rawPending = (document.getElementById('mo-pending')?.value || '').trim();
+      const providerCost = Math.max(0, Number(document.getElementById('mo-provider-cost')?.value) || 0);
       let upfront = 0;
       if (rawUpfront !== '') {
         upfront = Math.min(total, Math.max(0, Number(rawUpfront) || 0));
@@ -1890,6 +1974,7 @@
             ...(parsedImages.length ? { itemImages: parsedImages } : {}),
             ...(parsedDetails.length ? { itemDetails: parsedDetails } : {}),
             total,
+            providerCost,
             mode,
             method: document.getElementById('mo-method').value,
             upfront,
@@ -1918,6 +2003,7 @@
           itemImages: parsedImages,
           itemDetails: parsedDetails,
           total,
+          providerCost,
           mode,
           method: document.getElementById('mo-method').value,
           upfront,
