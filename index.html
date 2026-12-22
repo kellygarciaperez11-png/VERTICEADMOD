@@ -73,7 +73,15 @@
         </div>
       </a>
 
-      <div class="flex items-center gap-1.5 sm:gap-3 shrink-0">
+      <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+        <button id="cloud-sync-btn" type="button" onclick="openCloudSyncModal()" title="Conectar sincronización automática de pedidos en la nube" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded border border-amber-300 bg-amber-50 hover:bg-amber-100 text-xs font-semibold text-amber-900 transition-colors">
+          <span id="cloud-sync-dot" class="w-2 h-2 rounded-full bg-amber-500"></span>
+          <span id="cloud-sync-label" class="hidden sm:inline">Nube: Sin conectar</span>
+          <span class="sm:hidden">Nube</span>
+        </button>
+        <button id="cloud-sync-refresh-btn" type="button" onclick="syncOrdersFromCloud(false, this)" title="Sincronizar pedidos desde la nube ahora" class="hidden items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded border border-outline-variant bg-surface-container-lowest hover:bg-surface-container text-on-surface transition-colors">
+          <span class="material-symbols-outlined text-[17px]">sync</span>
+        </button>
         <button id="mode-toggle-btn" onclick="toggleRealOnlyMode()" title="Cambiar entre Base demo + Reales o Solo datos reales" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded border border-outline-variant bg-surface-container-lowest hover:bg-surface-container text-xs font-medium text-on-surface transition-colors">
           <span class="material-symbols-outlined text-[16px]">database</span>
           <span id="mode-toggle-label" class="hidden sm:inline">Base demo + Reales</span>
@@ -106,7 +114,7 @@
         <button id="tab-btn-difusion" type="button" onclick="switchDashboardTab(&#39;difusion&#39;)" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md text-xs font-semibold text-on-surface-variant hover:text-on-surface transition-colors">
           <span class="material-symbols-outlined text-[16px]">bolt</span>
           <span>Historias y Links Rápidos</span>
-          <span id="difusion-count-badge" class="ml-0.5 px-1.5 py-0.5 rounded-full text-[10px] font-mono bg-secondary text-on-secondary">62</span>
+          <span id="difusion-count-badge" class="ml-0.5 px-1.5 py-0.5 rounded-full text-[10px] font-mono bg-secondary text-on-secondary">57</span>
         </button>
       </div>
       <p class="text-[11px] text-on-surface-variant hidden sm:block">Copia en 1 clic el link directo <span class="font-mono text-primary">?ref=</span> y el texto listo para WhatsApp, Instagram o Facebook.</p>
@@ -260,8 +268,11 @@
         <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 pt-2 border-t border-outline-variant/60">
           <label for="catalog-base-url-input" class="text-xs font-semibold text-on-surface shrink-0">URL base de tu tienda:</label>
           <input id="catalog-base-url-input" type="url" placeholder="https://tu-tienda-vertice.com/CatalogoPrincipal.html" class="flex-1 px-3 py-2 rounded border border-outline-variant bg-surface font-mono text-xs text-on-surface focus:outline-none focus:border-primary" oninput="updateCatalogBaseUrl(this.value)">
-          <button type="button" onclick="resetCatalogBaseUrl()" class="px-3 py-2 rounded border border-outline-variant bg-surface hover:bg-surface-container text-xs font-medium text-on-surface-variant shrink-0">Auto-detectar</button>
+          <button type="button" onclick="resetCatalogBaseUrl()" class="px-3 py-2 rounded border border-outline-variant bg-surface hover:bg-surface-container text-xs font-medium text-on-surface-variant shrink-0">Restaurar URL pública</button>
         </div>
+        <p id="catalog-url-warning" class="hidden text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded px-3 py-1.5">
+          ⚠️ Estás viendo el <strong>Panel Admin</strong>. Escribe arriba el link público de tu <strong>Catálogo Principal</strong> (el que abren tus clientes, sin <code>VERTICEADMO</code> ni <code>DashboardTienda</code>).
+        </p>
       </div>
 
       <!-- Controles de formato, filtro y búsqueda -->
@@ -338,8 +349,21 @@
           <span class="material-symbols-outlined">close</span>
         </button>
       </div>
+      <div id="wa-import-box" class="bg-emerald-50/80 border border-emerald-200 rounded-md p-3 space-y-2 text-xs">
+        <div class="flex items-center justify-between gap-2">
+          <span class="font-semibold text-emerald-950 flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-[16px] text-emerald-700">content_paste_go</span>
+            Pegar mensaje de WhatsApp (auto-llena el pedido)
+          </span>
+          <button type="button" onclick="parseWaOrderText()" class="px-2.5 py-1 rounded bg-emerald-700 hover:bg-emerald-800 text-white text-[11px] font-semibold shrink-0">Extraer datos</button>
+        </div>
+        <textarea id="mo-wa-paste" rows="3" placeholder="Pega aquí el mensaje que te llegó al WhatsApp (nombre, piezas, REF, total, dirección)..." class="w-full px-2.5 py-1.5 rounded border border-emerald-300 bg-white text-[11px] font-body focus:outline-none focus:border-emerald-600"></textarea>
+        <p id="mo-wa-parse-status" class="hidden text-[11px] text-emerald-800 font-medium"></p>
+      </div>
       <form id="new-order-form" onsubmit="submitNewOrder(event)" class="space-y-3 text-xs">
         <input type="hidden" id="mo-edit-id" value>
+        <input type="hidden" id="mo-parsed-images" value>
+        <input type="hidden" id="mo-parsed-details" value>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="block font-semibold mb-1">Nombre del cliente *</label>
@@ -502,6 +526,58 @@
     </div>
   </div>
 
+  <!-- Modal Sincronización Automática en la Nube (Google Sheets / Apps Script) -->
+  <div id="cloud-sync-modal" class="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm hidden items-center justify-center p-4" onclick="if(event.target===this)closeCloudSyncModal()">
+    <div class="bg-surface-container-lowest border border-outline-variant rounded-lg max-w-xl w-full p-6 space-y-4 shadow-xl max-h-[921px] overflow-y-auto" data-stitch-vh="max-h-[921px]===max-h-[90vh]">
+      <div class="flex items-start justify-between gap-3 border-b border-outline-variant pb-3">
+        <div>
+          <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-primary/10 text-primary mb-1">100% Automático · Gratis</span>
+          <h3 class="font-display text-xl font-semibold text-on-surface">Sincronizar pedidos de clientes en tiempo real</h3>
+          <p class="text-xs text-on-surface-variant mt-0.5">Como tu página está en GitHub Pages, conecta tu propia Hoja de Google Drive para que cada pedido desde el celular de un cliente llegue solo aquí.</p>
+        </div>
+        <button type="button" onclick="closeCloudSyncModal()" class="text-on-surface-variant hover:text-on-surface">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+
+      <div class="space-y-3 text-xs text-on-surface">
+        <div class="p-3.5 rounded-md border border-outline-variant bg-surface-container-low space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-semibold text-primary">Paso 1 · Copia este código para Google Sheets</span>
+            <button type="button" onclick="copyAppsScriptCode(this)" class="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-primary text-on-primary text-[11px] font-semibold hover:bg-primary-container transition-colors">
+              <span class="material-symbols-outlined text-[14px]">content_copy</span>
+              <span>Copiar código</span>
+            </button>
+          </div>
+          <p class="text-[11px] text-on-surface-variant leading-relaxed">
+            1. Abre <span class="font-semibold text-on-surface">Google Drive</span> → Nueva Hoja de Cálculo.<br>
+            2. Ve al menú <span class="font-semibold text-on-surface">Extensiones → Apps Script</span>, borra lo que haya y pega el código.<br>
+            3. Pulsa <span class="font-semibold text-on-surface">Implementar → Nueva implementación → Aplicación web</span> (Ejecutar como: <em>Yo</em> · Quién tiene acceso: <em>Cualquier persona</em>) y copia la URL <span class="font-mono">/exec</span>.
+          </p>
+        </div>
+
+        <div class="space-y-1.5">
+          <label for="cloud-sync-url-input" class="block font-semibold text-on-surface">Paso 2 · Pega aquí tu URL de Aplicación web (Apps Script)</label>
+          <input id="cloud-sync-url-input" type="url" placeholder="https://script.google.com/macros/s/AKfycb.../exec" class="w-full px-3 py-2 rounded border border-outline-variant bg-surface font-mono text-[11px] text-on-surface focus:outline-none focus:border-primary">
+          <p class="text-[11px] text-on-surface-variant">Al guardar, todos los enlaces que copies en <strong>Historias y Links Rápidos</strong> llevarán esta conexión automática, y si nos compartes esa URL aquí en el chat también la dejamos fija en tu catálogo.</p>
+        </div>
+
+        <div id="cloud-sync-status-msg" class="hidden p-2.5 rounded border text-[11px]"></div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-outline-variant/60">
+        <button type="button" onclick="clearCloudSyncUrl()" class="px-3 py-2 rounded border border-outline-variant text-xs text-on-surface-variant hover:text-secondary hover:border-secondary/40">Desconectar</button>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="closeCloudSyncModal()" class="px-4 py-2 rounded border border-outline-variant text-xs text-on-surface hover:bg-surface-container">Cerrar</button>
+          <button type="button" onclick="saveAndTestCloudSync(this)" class="inline-flex items-center gap-1.5 px-4 py-2 rounded bg-primary hover:bg-primary-container text-on-primary text-xs font-semibold transition-colors">
+            <span class="material-symbols-outlined text-[16px]">cloud_done</span>
+            <span>Guardar y probar conexión</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script>
     const ANALYTICS_KEY = 'vertice_analytics_v1';
     const ORDERS_KEY = 'vertice_orders_v1';
@@ -599,6 +675,60 @@
         cod: 145550,
         codPaid: false,
         stage: 3
+      },
+      {
+        id: 'VRT-1002',
+        ts: Date.now() - 1000 * 60 * 30,
+        source: 'web',
+        customer: 'Sonia 3',
+        phone: 'Por definir',
+        localidad: 'Chapinero',
+        barrio: 'Por confirmar por WhatsApp',
+        address: 'Por confirmar por WhatsApp',
+        building: 'N/A',
+        notes: 'Pedido recibido por WhatsApp · Subtotal $265.700 · Beneficio Nivel Plus -$21.256 · Total $244.444 COP.',
+        items: '1x TOMMY HILFIGER CLASSIC POLAR TAN (TH-CLASSIC-TAN) | 1x TOMMY HILFIGER CLASSIC NOIR (TH-CLASSIC-NOIR) | 1x TOMMY HILFIGER ROSE PINK (TH-D05)',
+        itemImages: [
+          'https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYGARCIA-/main/2190-tommy-hilfiger-classic-polar-tan-foto-1.webp',
+          'https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYGARCIA-/main/2192-tommy-hilfiger-classic-noir-foto-1.webp',
+          'https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYGARCIA-/main/3309-tommy-hilfiger-rose-pink-ref-th-d05-foto-1.webp'
+        ],
+        itemDetails: [
+          {
+            name: 'TOMMY HILFIGER CLASSIC POLAR TAN',
+            ref: 'TH-CLASSIC-TAN',
+            qty: 1,
+            originalPrice: 91900,
+            salePrice: 84548,
+            hasDiscount: true,
+            image: 'https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYGARCIA-/main/2190-tommy-hilfiger-classic-polar-tan-foto-1.webp'
+          },
+          {
+            name: 'TOMMY HILFIGER CLASSIC NOIR',
+            ref: 'TH-CLASSIC-NOIR',
+            qty: 1,
+            originalPrice: 91900,
+            salePrice: 84548,
+            hasDiscount: true,
+            image: 'https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYGARCIA-/main/2192-tommy-hilfiger-classic-noir-foto-1.webp'
+          },
+          {
+            name: 'TOMMY HILFIGER ROSE PINK',
+            ref: 'TH-D05',
+            qty: 1,
+            originalPrice: 81900,
+            salePrice: 75348,
+            hasDiscount: true,
+            image: 'https://raw.githubusercontent.com/kellygarciaperez11-png/CATALOGORELOYGAFASKELLYGARCIA-/main/3309-tommy-hilfiger-rose-pink-ref-th-d05-foto-1.webp'
+          }
+        ],
+        total: 244444,
+        mode: '100',
+        method: 'Nequi / Llave Bre-B',
+        upfront: 244444,
+        cod: 0,
+        codPaid: false,
+        stage: 1
       }
     ];
 
@@ -625,6 +755,7 @@
       const MARCELA_ABONO_SYNC_KEY = 'vertice_seed_vrt1001_abono160_sync_v1';
       const GITHUB_IMGS_SYNC_KEY = 'vertice_seed_vrt1001_github_imgs_sync_v1';
       const MARCELA_ADDR_DETAILS_SYNC_KEY = 'vertice_seed_vrt1001_addr_details_sync_v1';
+      const SONIA_VRT1002_SYNC_KEY = 'vertice_seed_vrt1002_sonia_sync_v1';
       let list = [];
       try {
         const raw = localStorage.getItem(ORDERS_KEY);
@@ -634,8 +765,13 @@
             let cleaned = parsed.filter(o => o.source !== 'demo' && !DEMO_ORDER_IDS.includes(o.id));
             let changed = cleaned.length !== parsed.length;
             if (!localStorage.getItem(CONFIRMED_SEED_SYNC_KEY) && !cleaned.some(o => o.id === 'VRT-1001')) {
-              cleaned = [ ...SEED_ORDERS.map(o => ({ ...o })), ...cleaned ];
+              cleaned = [ { ...SEED_ORDERS[0] }, ...cleaned ];
               localStorage.setItem(CONFIRMED_SEED_SYNC_KEY, '1');
+              changed = true;
+            }
+            if (!localStorage.getItem(SONIA_VRT1002_SYNC_KEY) && !cleaned.some(o => o.id === 'VRT-1002')) {
+              if (SEED_ORDERS[1]) cleaned = [ { ...SEED_ORDERS[1] }, ...cleaned ];
+              localStorage.setItem(SONIA_VRT1002_SYNC_KEY, '1');
               changed = true;
             }
             if (!localStorage.getItem(TISSOT_VRT1001_SYNC_KEY)) {
@@ -1187,7 +1323,9 @@
         if (order.stage === 5) order.codPaid = true;
       }
 
+      order.updatedAt = Date.now();
       saveOrders(orders);
+      if (typeof pushOrderToCloud === 'function') pushOrderToCloud(order);
       renderAll();
       closeWaMessageModal();
 
@@ -1378,7 +1516,9 @@
         } else if (Number(orders[idx].cod) > 0) {
           orders[idx].codPaid = false;
         }
+        orders[idx].updatedAt = Date.now();
         saveOrders(orders);
+        if (typeof pushOrderToCloud === 'function') pushOrderToCloud(orders[idx]);
         renderAll();
       }
     }
@@ -1389,7 +1529,9 @@
       if (idx !== -1 && orders[idx].stage < 5) {
         orders[idx].stage = Number(orders[idx].stage) + 1;
         if (orders[idx].stage === 5) orders[idx].codPaid = true;
+        orders[idx].updatedAt = Date.now();
         saveOrders(orders);
+        if (typeof pushOrderToCloud === 'function') pushOrderToCloud(orders[idx]);
         renderAll();
       }
     }
@@ -1400,7 +1542,9 @@
       if (idx !== -1) {
         orders[idx].codPaid = true;
         orders[idx].stage = 5;
+        orders[idx].updatedAt = Date.now();
         saveOrders(orders);
+        if (typeof pushOrderToCloud === 'function') pushOrderToCloud(orders[idx]);
         renderAll();
       }
     }
@@ -1451,9 +1595,121 @@
       }
     }
 
+    function parseWaOrderText() {
+      const raw = (document.getElementById('mo-wa-paste').value || '').trim();
+      const statusEl = document.getElementById('mo-wa-parse-status');
+      if (!raw) {
+        if (statusEl) {
+          statusEl.textContent = 'Pega primero el texto del pedido de WhatsApp.';
+          statusEl.classList.remove('hidden');
+        }
+        return;
+      }
+
+      // 1. Nombre del cliente (ej: "[8:13 p. m., 21/12/2026] Sonia 3: Hola..." o "Nombre: ...")
+      let customer = '';
+      const waHeaderMatch = raw.match(/\]\s*([^:\n]{2,50}):\s*Hola/i);
+      if (waHeaderMatch) customer = waHeaderMatch[1].trim();
+      if (!customer) {
+        const nameLine = raw.match(/(?:Nombre|Cliente)\s*:\s*([^\n]+)/i);
+        if (nameLine) customer = nameLine[1].trim();
+      }
+      if (customer) document.getElementById('mo-name').value = customer;
+
+      // 2. Teléfono
+      const phoneMatch = raw.match(/(?:Tel[eé]fono|WhatsApp|Cel(?:ular)?)\s*:\s*([+\d\s-]{7,18})/i) || raw.match(/\b(3\d{2}[\s-]?\d{3}[\s-]?\d{4})\b/);
+      if (phoneMatch) document.getElementById('mo-phone').value = phoneMatch[1].trim();
+
+      // 3. Localidad / Barrio / Dirección
+      const locMatch = raw.match(/Localidad\s*:\s*([^\n]+)/i);
+      if (locMatch) {
+        const locSel = document.getElementById('mo-localidad');
+        const locVal = locMatch[1].trim().toLowerCase();
+        for (const opt of locSel.options) {
+          if (locVal.includes(opt.value.toLowerCase())) { locSel.value = opt.value; break; }
+        }
+      }
+      const barrioMatch = raw.match(/Barrio\s*:\s*([^\n]+)/i);
+      if (barrioMatch) document.getElementById('mo-barrio').value = barrioMatch[1].trim();
+      const addrMatch = raw.match(/Direcci[oó]n\s*:\s*([^\n]+)/i);
+      if (addrMatch) document.getElementById('mo-address').value = addrMatch[1].trim();
+
+      // 4. Piezas (- 1x NOMBRE (REF. XXX) — $91.900 COP) y Fotos
+      const lines = raw.split(/\r?\n/);
+      const itemStrings = [];
+      const itemDetails = [];
+      const itemImages = [];
+      let sumItems = 0;
+
+      for (let i = 0; i < lines.length; i++) {
+        const ln = lines[i].trim();
+        const itemMatch = ln.match(/^[-•*]?\s*(\d+)\s*x\s+(.+?)\s*\(REF\.?\s*([^)]+)\)\s*(?:[—–-]\s*\$?([\d.,]+))?/i);
+        if (itemMatch) {
+          const qty = Number(itemMatch[1]) || 1;
+          const name = itemMatch[2].trim();
+          const ref = itemMatch[3].trim();
+          const unitPrice = itemMatch[4] ? Number(itemMatch[4].replace(/[^\d]/g, '')) : 0;
+          let img = '';
+          for (let j = i + 1; j < Math.min(i + 3, lines.length); j++) {
+            const fotoM = lines[j].match(/Foto\s*:\s*(https?:\/\/\S+)/i);
+            if (fotoM) { img = fotoM[1].trim(); break; }
+          }
+          itemStrings.push(`${qty}x ${name} (${ref})`);
+          if (img) itemImages.push(img);
+          sumItems += unitPrice * qty;
+          itemDetails.push({
+            name,
+            ref,
+            qty,
+            originalPrice: unitPrice,
+            salePrice: unitPrice,
+            hasDiscount: false,
+            image: img
+          });
+        }
+      }
+
+      if (itemStrings.length) {
+        document.getElementById('mo-items').value = itemStrings.join(' | ');
+        document.getElementById('mo-parsed-images').value = JSON.stringify(itemImages);
+        document.getElementById('mo-parsed-details').value = JSON.stringify(itemDetails);
+      }
+
+      // 5. Total
+      const totalMatch = raw.match(/Total(?:\s*a\s*pagar)?\s*[:\-]?\s*\$?([\d.,]+)\s*COP/i);
+      const parsedTotal = totalMatch ? Number(totalMatch[1].replace(/[^\d]/g, '')) : sumItems;
+      if (parsedTotal > 0) {
+        document.getElementById('mo-total').value = parsedTotal;
+        document.getElementById('mo-upfront').value = parsedTotal;
+        document.getElementById('mo-mode').value = '100';
+      }
+
+      if (!document.getElementById('mo-barrio').value.trim()) {
+        document.getElementById('mo-barrio').value = 'Por confirmar por WhatsApp';
+      }
+      if (!document.getElementById('mo-address').value.trim()) {
+        document.getElementById('mo-address').value = 'Por confirmar por WhatsApp';
+      }
+      if (!document.getElementById('mo-phone').value.trim()) {
+        document.getElementById('mo-phone').value = 'Por definir';
+      }
+
+      if (statusEl) {
+        statusEl.textContent = itemStrings.length
+          ? `✅ Extraídos ${itemStrings.length} producto(s)${parsedTotal ? ` · Total ${formatCOP(parsedTotal)}` : ''}. Revisa y pulsa "Guardar pedido".`
+          : '⚠️ No se detectaron líneas con formato "- 1x NOMBRE (REF. XXX)". Puedes completar los campos manualmente.';
+        statusEl.classList.remove('hidden');
+      }
+    }
+
     function openNewOrderModal() {
       document.getElementById('modal-order-title').textContent = 'Registrar pedido manual';
       document.getElementById('mo-edit-id').value = '';
+      document.getElementById('mo-parsed-images').value = '';
+      document.getElementById('mo-parsed-details').value = '';
+      document.getElementById('mo-wa-paste').value = '';
+      const stEl = document.getElementById('mo-wa-parse-status');
+      if (stEl) stEl.classList.add('hidden');
       document.getElementById('new-order-form').reset();
       document.getElementById('mo-total').value = '81900';
       document.getElementById('mo-upfront').value = '';
@@ -1468,6 +1724,11 @@
       if (!o) return;
       document.getElementById('modal-order-title').textContent = `Editar pedido ${o.id}`;
       document.getElementById('mo-edit-id').value = o.id;
+      document.getElementById('mo-parsed-images').value = '';
+      document.getElementById('mo-parsed-details').value = '';
+      document.getElementById('mo-wa-paste').value = '';
+      const stEl = document.getElementById('mo-wa-parse-status');
+      if (stEl) stEl.classList.add('hidden');
       document.getElementById('mo-name').value = o.customer || '';
       document.getElementById('mo-phone').value = o.phone || '';
       document.getElementById('mo-items').value = o.items || '';
@@ -1503,13 +1764,19 @@
         : (mode === '100' ? total : Math.round(total / 2));
       const cod = Math.max(0, total - upfront);
       const stage = Number(document.getElementById('mo-stage').value) || 1;
+      let parsedImages = [];
+      let parsedDetails = [];
+      try { parsedImages = JSON.parse(document.getElementById('mo-parsed-images').value || '[]'); } catch (err) {}
+      try { parsedDetails = JSON.parse(document.getElementById('mo-parsed-details').value || '[]'); } catch (err) {}
 
       const orders = getAllStoredOrders();
+      let savedOrder = null;
       if (editId) {
         const idx = orders.findIndex(x => x.id === editId);
         if (idx !== -1) {
           orders[idx] = {
             ...orders[idx],
+            updatedAt: Date.now(),
             customer: document.getElementById('mo-name').value.trim(),
             phone: document.getElementById('mo-phone').value.trim(),
             localidad: document.getElementById('mo-localidad').value,
@@ -1518,6 +1785,8 @@
             building: document.getElementById('mo-building').value.trim() || 'N/A',
             notes: document.getElementById('mo-notes').value.trim() || 'Sin indicaciones adicionales',
             items: document.getElementById('mo-items').value.trim(),
+            ...(parsedImages.length ? { itemImages: parsedImages } : {}),
+            ...(parsedDetails.length ? { itemDetails: parsedDetails } : {}),
             total,
             mode,
             method: document.getElementById('mo-method').value,
@@ -1526,11 +1795,14 @@
             codPaid: stage === 5 || cod === 0 ? true : orders[idx].codPaid,
             stage
           };
+          savedOrder = orders[idx];
         }
       } else {
-        orders.unshift({
-          id: 'VRT-' + String(Date.now()).slice(-4),
-          ts: Date.now(),
+        const nowTs = Date.now();
+        savedOrder = {
+          id: 'VRT-' + String(nowTs).slice(-4),
+          ts: nowTs,
+          updatedAt: nowTs,
           source: 'manual',
           customer: document.getElementById('mo-name').value.trim(),
           phone: document.getElementById('mo-phone').value.trim(),
@@ -1540,6 +1812,8 @@
           building: document.getElementById('mo-building').value.trim() || 'N/A',
           notes: document.getElementById('mo-notes').value.trim() || 'Sin indicaciones adicionales',
           items: document.getElementById('mo-items').value.trim(),
+          itemImages: parsedImages,
+          itemDetails: parsedDetails,
           total,
           mode,
           method: document.getElementById('mo-method').value,
@@ -1547,9 +1821,11 @@
           cod,
           codPaid: stage === 5 || cod === 0,
           stage
-        });
+        };
+        orders.unshift(savedOrder);
       }
       saveOrders(orders);
+      if (savedOrder && typeof pushOrderToCloud === 'function') pushOrderToCloud(savedOrder);
       e.target.reset();
       closeNewOrderModal();
       renderAll();
@@ -1572,6 +1848,7 @@
     function confirmResetDashboard() {
       localStorage.setItem(ORDERS_KEY, JSON.stringify([]));
       localStorage.setItem('vertice_seed_vrt1001_synced_v1', '1');
+      localStorage.setItem('vertice_seed_vrt1002_sonia_sync_v1', '1');
       localStorage.setItem('vertice_seed_vrt1001_tissot_sync_v1', '1');
       localStorage.setItem('vertice_seed_vrt1001_marcela_sync_v1', '1');
       localStorage.setItem('vertice_seed_vrt1001_abono160_sync_v1', '1');
@@ -1646,11 +1923,11 @@
       { id: 's-04', kind: 'product', cat: 'gafas', title: 'Ray-Ban Aviador Gold Green', ref: 'RB-AVI-GLD', price: 41900, compare: 49900, colors: 2, imgBase: 'social_04_rayban' },
       { id: 's-05', kind: 'product', cat: 'gafas', title: 'Miu Miu Rimless Lilac', ref: 'MM-N02', price: 71900, compare: 0, colors: 4, imgBase: 'social_05_miumiu' },
       { id: 's-06', kind: 'product', cat: 'reloj', title: 'Casio G-Shock Royal Blue', ref: 'GS-N08', price: 81900, compare: 97900, colors: 4, imgBase: 'social_06_casio' },
-      { id: 's-07', kind: 'product', cat: 'gafas', title: 'Oakley Metal Prizm Ruby', ref: 'OK-15', price: 61900, compare: 0, colors: 3, imgBase: 'social_07_oakley' },
+      { id: 's-07', kind: 'product', cat: 'gafas', title: 'Oakley Metal Prizm', ref: 'OK-15', price: 61900, compare: 0, colors: 4, imgBase: 'social_07_oakley' },
       { id: 's-08', kind: 'product', cat: 'reloj', title: 'Invicta Bolt Zeus Gold', ref: 'IV-Z03', price: 141900, compare: 162900, colors: 2, imgBase: 'social_08_invicta' },
       { id: 's-09', kind: 'product', cat: 'reloj', title: 'Tommy Hilfiger Sky Gold', ref: 'TH-D02', price: 81900, compare: 97900, colors: 4, imgBase: 'social_09_tommy' },
       { id: 's-10', kind: 'product', cat: 'reloj', title: 'Tag Heuer Carrera Amarillo', ref: 'TH-C01-YEL', price: 101900, compare: 0, colors: 1, imgBase: 'social_10_otras' },
-      { id: 's-11', kind: 'product', cat: 'gafas', title: 'Cartier Panthère Ámbar', ref: 'CT-P01-AMB', price: 51900, compare: 59900, colors: 1, imgBase: 'social_11_cartier' },
+      { id: 's-11', kind: 'product', cat: 'gafas', title: 'Cartier Panthère Facet', ref: 'CT-P01-AMB', price: 51900, compare: 59900, colors: 2, imgBase: 'social_11_cartier' },
       { id: 's-12', kind: 'product', cat: 'reloj', title: 'Hublot Fusion Rose Gold', ref: 'HB-05', price: 91900, compare: 0, colors: 7, imgBase: 'social_12_hublot' },
       { id: 's-13', kind: 'product', cat: 'reloj', title: 'Swarovski Emerald Gold', ref: 'SW-D04', price: 71900, compare: 82900, colors: 6, imgBase: 'social_13_swarovski' },
       { id: 's-14', kind: 'product', cat: 'reloj', title: 'Tous Rose Blush', ref: 'TS-04', price: 71900, compare: 0, colors: 6, imgBase: 'social_14_tous' },
@@ -1664,9 +1941,8 @@
       { id: 's-22', kind: 'product', cat: 'reloj', title: 'Richard Mille X-Skeleton Racing Red', ref: 'RM-016', price: 111900, compare: 0, colors: 15, imgBase: 'social_22_richard_mille' },
       { id: 's-23', kind: 'product', cat: 'reloj', title: 'Diesel Four Time Bicolor Polar', ref: 'DS-02', price: 191900, compare: 229900, colors: 1, imgBase: 'social_23_diesel_four_time_bicolor_pol' },
       { id: 's-24', kind: 'product', cat: 'reloj', title: 'Invicta Crystal Signature Gold Champagne', ref: 'IV-CS02', price: 151900, compare: 174900, colors: 7, imgBase: 'social_24_invicta_crystal_signature' },
-      { id: 's-25', kind: 'product', cat: 'gafas', title: 'Miu Miu Cat Blue Crystal', ref: 'MM-14', price: 51900, compare: 0, colors: 7, imgBase: 'social_25_miu_miu_cat' },
+      { id: 's-25', kind: 'product', cat: 'gafas', title: 'Miu Miu Cat', ref: 'MM-14', price: 51900, compare: 0, colors: 7, imgBase: 'social_25_miu_miu_cat' },
       { id: 's-26', kind: 'product', cat: 'gafas', title: 'Miu Miu Rose Crystal', ref: 'MM-04', price: 61900, compare: 0, colors: 3, imgBase: 'social_26_miu_miu' },
-      { id: 's-27', kind: 'product', cat: 'gafas', title: 'Oakley Metal Prizm Blush', ref: 'OK-16', price: 61900, compare: 0, colors: 1, imgBase: 'social_27_oakley_metal_prizm' },
       { id: 's-28', kind: 'product', cat: 'gafas', title: 'Oakley Coast Green Mirror', ref: 'OK-11', price: 51900, compare: 59900, colors: 3, imgBase: 'social_28_oakley_coast' },
       { id: 's-29', kind: 'product', cat: 'gafas', title: 'Oakley Radar Black Shield', ref: 'OK-14', price: 41900, compare: 49900, colors: 1, imgBase: 'social_29_oakley_radar_black_shield' },
       { id: 's-30', kind: 'product', cat: 'gafas', title: 'Oakley Urban Pink Mirror', ref: 'OK-01', price: 41900, compare: 47900, colors: 1, imgBase: 'social_30_oakley_urban_pink_mirror' },
@@ -1686,22 +1962,15 @@
       { id: 's-44', kind: 'product', cat: 'gafas', title: 'Ray-Ban Clubmaster Round Green', ref: 'RB-CLUB-GRN', price: 41900, compare: 49900, colors: 1, imgBase: 'social_44_ray_ban_clubmaster' },
       { id: 's-45', kind: 'product', cat: 'gafas', title: 'Ray-Ban Angular Onyx', ref: 'RB-ANG-ONYX', price: 41900, compare: 49900, colors: 1, imgBase: 'social_45_ray_ban_angular_onyx' },
       { id: 's-46', kind: 'product', cat: 'gafas', title: 'Ray-Ban Round Forest', ref: 'RB-RND-FOR', price: 41900, compare: 49900, colors: 3, imgBase: 'social_46_ray_ban_round' },
-      { id: 's-47', kind: 'product', cat: 'gafas', title: 'Ray-Ban Imperial Octavia Ámbar', ref: 'RB-IMP-AMB', price: 61900, compare: 70900, colors: 1, imgBase: 'social_47_ray_ban_imperial_octavia_amb' },
-      { id: 's-48', kind: 'product', cat: 'gafas', title: 'Ray-Ban Imperial Octavia', ref: 'RB-IMP-OCT', price: 61900, compare: 73900, colors: 1, imgBase: 'social_48_ray_ban_imperial_octavia' },
-      { id: 's-49', kind: 'product', cat: 'gafas', title: 'Ray-Ban Heritage Crown Gold', ref: 'RB-HER-FOR', price: 51900, compare: 0, colors: 1, imgBase: 'social_49_ray_ban_heritage_crown_gold' },
-      { id: 's-50', kind: 'product', cat: 'gafas', title: 'Ray-Ban Heritage Crown Forest', ref: 'RB-HER-FOR', price: 51900, compare: 0, colors: 1, imgBase: 'social_50_ray_ban_heritage_crown_fores' },
-      { id: 's-51', kind: 'product', cat: 'gafas', title: 'Ray-Ban Oval Coast Amber', ref: 'RB-OV-AMB', price: 51900, compare: 0, colors: 1, imgBase: 'social_51_ray_ban_oval_coast_amber' },
-      { id: 's-52', kind: 'product', cat: 'gafas', title: 'Ray-Ban Oval Coast Noir', ref: 'RB-OV-NOIR', price: 51900, compare: 0, colors: 1, imgBase: 'social_52_ray_ban_oval_coast_noir' },
-      { id: 's-53', kind: 'product', cat: 'gafas', title: 'Ray-Ban Oval Coast Forest', ref: 'RB-OV-FOR', price: 51900, compare: 0, colors: 1, imgBase: 'social_53_ray_ban_oval_coast_forest' },
+      { id: 's-47', kind: 'product', cat: 'gafas', title: 'Ray-Ban Imperial Octavia', ref: 'RB-IMP-AMB', price: 61900, compare: 70900, colors: 2, imgBase: 'social_47_ray_ban_imperial_octavia_amb' },
+      { id: 's-49', kind: 'product', cat: 'gafas', title: 'Ray-Ban Heritage Crown', ref: 'RB-HER-FOR', price: 51900, compare: 0, colors: 2, imgBase: 'social_49_ray_ban_heritage_crown_gold' },
+      { id: 's-51', kind: 'product', cat: 'gafas', title: 'Ray-Ban Oval Coast', ref: 'RB-OV-AMB', price: 51900, compare: 0, colors: 4, imgBase: 'social_51_ray_ban_oval_coast_amber' },
       { id: 's-54', kind: 'product', cat: 'gafas', title: 'Ray-Ban Golden Round Forest', ref: 'RB-RND-FOR2', price: 51900, compare: 0, colors: 1, imgBase: 'social_54_ray_ban_golden_round_forest' },
-      { id: 's-55', kind: 'product', cat: 'gafas', title: 'Ray-Ban Oval Coast Smoke', ref: 'RB-OV-SMK', price: 51900, compare: 0, colors: 1, imgBase: 'social_55_ray_ban_oval_coast_smoke' },
       { id: 's-56', kind: 'product', cat: 'gafas', title: 'Ray-Ban Everyday Crystal', ref: 'RB-EV-CRY', price: 51900, compare: 0, colors: 1, imgBase: 'social_56_ray_ban_everyday_crystal' },
       { id: 's-57', kind: 'product', cat: 'gafas', title: 'Ray-Ban Icons Optical', ref: 'RB-IC-OPT', price: 41900, compare: 49900, colors: 1, imgBase: 'social_57_ray_ban_icons_optical' },
       { id: 's-58', kind: 'product', cat: 'reloj', title: 'Saint Lumière Original', ref: 'DIC-9704', price: 111900, compare: 0, colors: 3, imgBase: 'social_58_saint_lumiere' },
       { id: 's-59', kind: 'product', cat: 'reloj', title: 'Saint Mini Digital Original', ref: 'DIC-9707', price: 111900, compare: 0, colors: 3, imgBase: 'social_59_saint_mini_digital' },
-      { id: 's-60', kind: 'product', cat: 'gafas', title: 'Miu Miu Cat Bordeaux Crystal', ref: 'MM-N08', price: 51900, compare: 0, colors: 8, imgBase: 'social_60_miu_miu_bordeaux' },
-      { id: 's-61', kind: 'product', cat: 'reloj', title: 'Tissot T-Race Dama Fuchsia', ref: 'TT-D03', price: 91900, compare: 0, colors: 4, imgBase: 'social_61_tissot_t_race_dama' },
-      { id: 's-62', kind: 'product', cat: 'gafas', title: 'Miu Miu Cat Smoke Crystal', ref: 'MM-N07', price: 51900, compare: 0, colors: 8, imgBase: 'social_62_miu_miu_smoke_crystal' }
+      { id: 's-61', kind: 'product', cat: 'reloj', title: 'Tissot T-Race Dama Fuchsia', ref: 'TT-D03', price: 91900, compare: 0, colors: 4, imgBase: 'social_61_tissot_t_race_dama' }
     ];
 
     let activeDashboardTab = 'operacion';
@@ -1709,25 +1978,46 @@
     let activeStoryCategory = 'all';
     let storySearchQuery = '';
 
+    function isAdminUrl(url) {
+      return /verticeadmo|dashboardtienda|dashboard-tienda/i.test(String(url || ''));
+    }
+
     function getDefaultCatalogBaseUrl() {
       try {
         if (window.location.protocol.startsWith('http')) {
-          return window.location.href
-            .replace(/#.*$/, '')
-            .replace(/\?.*$/, '')
-            .replace(/dashboard-tienda\/DashboardTienda\.html$/i, 'catalogo-principal/CatalogoPrincipal.html');
+          const href = window.location.href.replace(/#.*$/, '').replace(/\?.*$/, '');
+          if (/dashboard-tienda\/DashboardTienda\.html$/i.test(href)) {
+            return href.replace(/dashboard-tienda\/DashboardTienda\.html$/i, 'catalogo-principal/CatalogoPrincipal.html');
+          }
+          if (!isAdminUrl(href)) {
+            return href;
+          }
         }
       } catch (e) {}
       return 'https://verticebogota.com';
     }
 
+    function updateCatalogUrlWarning(url) {
+      const warn = document.getElementById('catalog-url-warning');
+      if (!warn) return;
+      if (isAdminUrl(url) || isAdminUrl(window.location.href)) {
+        warn.classList.remove('hidden');
+      } else {
+        warn.classList.add('hidden');
+      }
+    }
+
     function getCatalogBaseUrl() {
       const saved = (localStorage.getItem(CATALOG_URL_KEY) || '').trim();
-      return (saved || getDefaultCatalogBaseUrl()).replace(/\/+$/, '');
+      const effective = (saved && !isAdminUrl(saved)) ? saved : getDefaultCatalogBaseUrl();
+      return effective.replace(/\/+$/, '');
     }
 
     function updateCatalogBaseUrl(val) {
-      localStorage.setItem(CATALOG_URL_KEY, (val || '').trim());
+      const clean = (val || '').trim();
+      updateCatalogUrlWarning(clean);
+      if (isAdminUrl(clean)) return;
+      localStorage.setItem(CATALOG_URL_KEY, clean);
       renderStoriesGrid();
     }
 
@@ -1735,6 +2025,7 @@
       localStorage.removeItem(CATALOG_URL_KEY);
       const inp = document.getElementById('catalog-base-url-input');
       if (inp) inp.value = getCatalogBaseUrl();
+      updateCatalogUrlWarning(getCatalogBaseUrl());
       renderStoriesGrid();
     }
 
@@ -1762,10 +2053,17 @@
     }
 
     function buildStoryLink(item) {
-      const base = getCatalogBaseUrl();
-      if (!item.ref) return base;
-      const sep = base.includes('?') ? '&' : '?';
-      return `${base}${sep}ref=${encodeURIComponent(item.ref)}`;
+      let base = getCatalogBaseUrl();
+      const syncUrl = typeof getCloudSyncUrl === 'function' ? getCloudSyncUrl() : '';
+      if (item.ref) {
+        const sep = base.includes('?') ? '&' : '?';
+        base = `${base}${sep}ref=${encodeURIComponent(item.ref)}`;
+      }
+      if (syncUrl) {
+        const sep2 = base.includes('?') ? '&' : '?';
+        base = `${base}${sep2}sync=${encodeURIComponent(syncUrl)}`;
+      }
+      return base;
     }
 
     function buildStoryCaption(item) {
@@ -1990,12 +2288,14 @@
     }
 
     async function downloadStoryImage(id, btn) {
-      const item = SOCIAL_STORIES_KIT.find(x => x.id === id);
+      const itemIdx = SOCIAL_STORIES_KIT.findIndex(x => x.id === id);
+      const item = itemIdx !== -1 ? SOCIAL_STORIES_KIT[itemIdx] : null;
       if (!item) return;
       const origHtml = btn ? btn.innerHTML : '';
       if (btn) btn.innerHTML = `<span class="material-symbols-outlined text-[14px] animate-spin">progress_activity</span><span>...</span>`;
       try {
-        const filename = `VERTICE_${(item.ref || item.id)}_${activeStoryFormat}.jpg`;
+        const seqPrefix = String(itemIdx + 1).padStart(3, '0');
+        const filename = `${seqPrefix}_VERTICE_${(item.ref || item.id)}_${activeStoryFormat}.jpg`;
         let blobUrl = null;
         if (!IS_GITHUB_PAGES) {
           const candidates = [getStoryImagePath(item), `images/${getStoryFilename(item)}`];
@@ -2170,10 +2470,13 @@
     }
 
     function renderDifusionView() {
+      const badgeEl = document.getElementById('difusion-count-badge');
+      if (badgeEl) badgeEl.textContent = String(SOCIAL_STORIES_KIT.length);
       const urlInp = document.getElementById('catalog-base-url-input');
-      if (urlInp && !urlInp.value) {
+      if (urlInp && (!urlInp.value || isAdminUrl(urlInp.value))) {
         urlInp.value = getCatalogBaseUrl();
       }
+      updateCatalogUrlWarning(urlInp ? urlInp.value : getCatalogBaseUrl());
       const postedMap = getPostedTodayMap();
       const postedCount = Object.keys(postedMap).length;
       const counterEl = document.getElementById('posted-today-counter');
@@ -2314,8 +2617,207 @@
       }
     }
 
+    // === SINCRONIZACIÓN AUTOMÁTICA EN LA NUBE (GOOGLE SHEETS / APPS SCRIPT) ===
+    const CLOUD_SYNC_KEY = 'vertice_cloud_sync_url_v1';
+    const DEFAULT_CLOUD_SYNC_URL = '';
+    const APPS_SCRIPT_TEMPLATE = `function getSheet_() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sh = ss.getSheetByName('Pedidos');
+  if (!sh) {
+    sh = ss.insertSheet('Pedidos');
+    sh.appendRow(['id', 'updatedAt', 'customer', 'phone', 'total', 'stage', 'json']);
+  }
+  return sh;
+}
+
+function doGet(e) {
+  var sh = getSheet_();
+  var rows = sh.getDataRange().getValues();
+  var orders = [];
+  for (var i = 1; i < rows.length; i++) {
+    try {
+      if (rows[i][6]) orders.push(JSON.parse(rows[i][6]));
+    } catch (err) {}
+  }
+  return ContentService.createTextOutput(JSON.stringify({ ok: true, orders: orders }))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
+  var body = JSON.parse((e && e.postData && e.postData.contents) || '{}');
+  var order = body.order;
+  if (!order || !order.id) {
+    return ContentService.createTextOutput(JSON.stringify({ ok: false }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+  var sh = getSheet_();
+  var rows = sh.getDataRange().getValues();
+  var foundRow = -1;
+  for (var i = 1; i < rows.length; i++) {
+    if (String(rows[i][0]) === String(order.id)) { foundRow = i + 1; break; }
+  }
+  var vals = [order.id, order.updatedAt || order.ts || Date.now(), order.customer || '', order.phone || '', order.total || 0, order.stage || 1, JSON.stringify(order)];
+  if (foundRow > 0) sh.getRange(foundRow, 1, 1, vals.length).setValues([vals]);
+  else sh.appendRow(vals);
+  return ContentService.createTextOutput(JSON.stringify({ ok: true, id: order.id }))
+    .setMimeType(ContentService.MimeType.JSON);
+}`;
+
+    function getCloudSyncUrl() {
+      try {
+        const saved = (localStorage.getItem(CLOUD_SYNC_KEY) || '').trim();
+        return saved || DEFAULT_CLOUD_SYNC_URL;
+      } catch (e) {
+        return DEFAULT_CLOUD_SYNC_URL;
+      }
+    }
+
+    function updateCloudSyncBadge() {
+      const url = getCloudSyncUrl();
+      const btn = document.getElementById('cloud-sync-btn');
+      const dot = document.getElementById('cloud-sync-dot');
+      const label = document.getElementById('cloud-sync-label');
+      const refreshBtn = document.getElementById('cloud-sync-refresh-btn');
+      if (!btn || !dot || !label) return;
+      if (url) {
+        btn.className = 'inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-xs font-semibold text-emerald-900 transition-colors';
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-500 animate-pulse';
+        label.textContent = 'Nube: Conectada';
+        if (refreshBtn) { refreshBtn.classList.remove('hidden'); refreshBtn.classList.add('inline-flex'); }
+      } else {
+        btn.className = 'inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded border border-amber-300 bg-amber-50 hover:bg-amber-100 text-xs font-semibold text-amber-900 transition-colors';
+        dot.className = 'w-2 h-2 rounded-full bg-amber-500';
+        label.textContent = 'Nube: Sin conectar';
+        if (refreshBtn) { refreshBtn.classList.add('hidden'); refreshBtn.classList.remove('inline-flex'); }
+      }
+    }
+
+    function openCloudSyncModal() {
+      const inp = document.getElementById('cloud-sync-url-input');
+      const msg = document.getElementById('cloud-sync-status-msg');
+      if (inp) inp.value = getCloudSyncUrl();
+      if (msg) msg.classList.add('hidden');
+      const modal = document.getElementById('cloud-sync-modal');
+      if (modal) { modal.classList.remove('hidden'); modal.classList.add('flex'); }
+    }
+
+    function closeCloudSyncModal() {
+      const modal = document.getElementById('cloud-sync-modal');
+      if (modal) { modal.classList.add('hidden'); modal.classList.remove('flex'); }
+    }
+
+    function copyAppsScriptCode(btn) {
+      copyTextFast(APPS_SCRIPT_TEMPLATE, btn, '¡Código copiado!');
+    }
+
+    function clearCloudSyncUrl() {
+      localStorage.removeItem(CLOUD_SYNC_KEY);
+      const inp = document.getElementById('cloud-sync-url-input');
+      if (inp) inp.value = '';
+      updateCloudSyncBadge();
+      renderStoriesGrid();
+      const msg = document.getElementById('cloud-sync-status-msg');
+      if (msg) {
+        msg.className = 'p-2.5 rounded border border-outline-variant bg-surface-container-low text-[11px] text-on-surface';
+        msg.textContent = 'Conexión en la nube desconectada de este navegador.';
+        msg.classList.remove('hidden');
+      }
+    }
+
+    async function saveAndTestCloudSync(btn) {
+      const inp = document.getElementById('cloud-sync-url-input');
+      const msg = document.getElementById('cloud-sync-status-msg');
+      const url = (inp?.value || '').trim();
+      if (!url || !/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec/i.test(url)) {
+        if (msg) {
+          msg.className = 'p-2.5 rounded border border-secondary/40 bg-secondary-container/40 text-[11px] text-secondary font-medium';
+          msg.textContent = 'Pega una URL válida de Google Apps Script terminada en /exec.';
+          msg.classList.remove('hidden');
+        }
+        return;
+      }
+      localStorage.setItem(CLOUD_SYNC_KEY, url);
+      updateCloudSyncBadge();
+      renderStoriesGrid();
+      const orig = btn ? btn.innerHTML : '';
+      if (btn) { btn.disabled = true; btn.innerHTML = '<span>Probando...</span>'; }
+      const ok = await syncOrdersFromCloud(false);
+      if (btn) { btn.disabled = false; btn.innerHTML = orig; }
+      if (msg) {
+        if (ok) {
+          msg.className = 'p-2.5 rounded border border-emerald-300 bg-emerald-50 text-[11px] text-emerald-900 font-medium';
+          msg.textContent = '✅ ¡Conexión exitosa! Todos los pedidos que entren desde tus links con nube aparecerán aquí automáticamente.';
+        } else {
+          msg.className = 'p-2.5 rounded border border-amber-300 bg-amber-50 text-[11px] text-amber-900';
+          msg.textContent = '⚠️ URL guardada, pero no respondió aún. Verifica que en Apps Script hayas elegido "Quién tiene acceso: Cualquier persona".';
+        }
+        msg.classList.remove('hidden');
+      }
+    }
+
+    function pushOrderToCloud(order) {
+      const url = getCloudSyncUrl();
+      if (!url || !order || !order.id) return;
+      try {
+        fetch(url, {
+          method: 'POST',
+          mode: 'no-cors',
+          keepalive: true,
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'upsertOrder', order })
+        }).catch(() => {});
+      } catch (e) {}
+    }
+
+    async function syncOrdersFromCloud(silent, btn) {
+      const url = getCloudSyncUrl();
+      if (!url) return false;
+      const iconEl = btn ? btn.querySelector('.material-symbols-outlined') : null;
+      if (iconEl) iconEl.classList.add('animate-spin');
+      try {
+        const sep = url.includes('?') ? '&' : '?';
+        const res = await fetch(`${url}${sep}action=listOrders&t=${Date.now()}`, { method: 'GET' });
+        const data = await res.json();
+        if (data && data.ok && Array.isArray(data.orders)) {
+          const local = getAllStoredOrders();
+          const map = new Map();
+          local.forEach(o => { if (o && o.id) map.set(o.id, o); });
+          let changed = false;
+          data.orders.forEach(remote => {
+            if (!remote || !remote.id) return;
+            const prev = map.get(remote.id);
+            if (!prev) {
+              map.set(remote.id, remote);
+              changed = true;
+            } else {
+              const rUpd = Number(remote.updatedAt || remote.ts || 0);
+              const lUpd = Number(prev.updatedAt || prev.ts || 0);
+              if (rUpd > lUpd || Number(remote.stage || 1) > Number(prev.stage || 1)) {
+                map.set(remote.id, { ...prev, ...remote });
+                changed = true;
+              }
+            }
+          });
+          if (changed) {
+            const merged = Array.from(map.values()).sort((a, b) => (Number(b.ts) || 0) - (Number(a.ts) || 0));
+            saveOrders(merged);
+            renderAll();
+          }
+          if (iconEl) iconEl.classList.remove('animate-spin');
+          return true;
+        }
+      } catch (e) {
+        if (!silent) console.warn('Cloud sync error', e);
+      }
+      if (iconEl) iconEl.classList.remove('animate-spin');
+      return false;
+    }
+
     window.addEventListener('storage', renderAll);
+    updateCloudSyncBadge();
     renderAll();
+    syncOrdersFromCloud(true);
+    setInterval(() => syncOrdersFromCloud(true), 20000);
   </script>
 
 
