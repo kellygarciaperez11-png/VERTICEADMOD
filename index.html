@@ -622,6 +622,28 @@
   <script>
     const ANALYTICS_KEY = 'vertice_analytics_v1';
     const ORDERS_KEY = 'vertice_orders_v1';
+    const DELETED_ORDERS_KEY = 'vertice_deleted_orders_v1';
+    const PERMANENTLY_PURGED_IDS = ['VRT-8816'];
+
+    function getDeletedOrderIds() {
+      try {
+        const raw = localStorage.getItem(DELETED_ORDERS_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        const list = Array.isArray(parsed) ? parsed : [];
+        return Array.from(new Set([...PERMANENTLY_PURGED_IDS, ...list]));
+      } catch (e) {
+        return [...PERMANENTLY_PURGED_IDS];
+      }
+    }
+
+    function markOrderDeleted(id) {
+      if (!id) return;
+      try {
+        const list = getDeletedOrderIds();
+        if (!list.includes(id)) list.push(id);
+        localStorage.setItem(DELETED_ORDERS_KEY, JSON.stringify(list));
+      } catch (e) {}
+    }
 
     const STAGES = [
       { id: 1, short: '1. Disponibilidad', label: '1. Por confirmar disponibilidad', badgeClass: 'bg-tertiary-container text-on-tertiary-container border-tertiary/30', icon: 'inventory_2', nextLabel: 'Confirmar stock y pedir soporte' },
@@ -803,7 +825,8 @@
         if (raw !== null) {
           const parsed = JSON.parse(raw);
           if (Array.isArray(parsed)) {
-            let cleaned = parsed.filter(o => o.source !== 'demo' && !DEMO_ORDER_IDS.includes(o.id));
+            const deletedIds = getDeletedOrderIds();
+            let cleaned = parsed.filter(o => o && o.source !== 'demo' && !DEMO_ORDER_IDS.includes(o.id) && !o.deleted && !deletedIds.includes(o.id));
             let changed = cleaned.length !== parsed.length;
             if (!localStorage.getItem(CONFIRMED_SEED_SYNC_KEY) && !cleaned.some(o => o.id === 'VRT-1001')) {
               cleaned = [ { ...SEED_ORDERS[0] }, ...cleaned ];
@@ -1615,7 +1638,13 @@
     function getAllStoredOrders() {
       try {
         const raw = localStorage.getItem(ORDERS_KEY);
-        if (raw) return JSON.parse(raw);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            const deletedIds = getDeletedOrderIds();
+            return parsed.filter(o => o && !o.deleted && !deletedIds.includes(o.id));
+          }
+        }
       } catch (e) {}
       return getOrders();
     }
@@ -1661,8 +1690,20 @@
     }
 
     function deleteOrder(id) {
+      markOrderDeleted(id);
       const orders = getAllStoredOrders().filter(o => o.id !== id);
       saveOrders(orders);
+      if (typeof pushOrderToCloud === 'function') {
+        pushOrderToCloud({
+          id,
+          deleted: true,
+          updatedAt: Date.now(),
+          customer: '[ELIMINADO]',
+          phone: '',
+          total: 0,
+          stage: 1
+        });
+      }
       renderAll();
     }
 
@@ -3028,12 +3069,21 @@ function doPost(e) {
         const res = await fetch(`${url}${sep}action=listOrders&t=${Date.now()}`, { method: 'GET' });
         const data = await res.json();
         if (data && data.ok && Array.isArray(data.orders)) {
+          const deletedIds = getDeletedOrderIds();
           const local = getAllStoredOrders();
           const map = new Map();
-          local.forEach(o => { if (o && o.id) map.set(o.id, o); });
+          local.forEach(o => { if (o && o.id && !o.deleted && !deletedIds.includes(o.id)) map.set(o.id, o); });
           let changed = false;
           data.orders.forEach(remote => {
             if (!remote || !remote.id) return;
+            if (remote.deleted || deletedIds.includes(remote.id)) {
+              if (remote.deleted) markOrderDeleted(remote.id);
+              if (map.has(remote.id)) {
+                map.delete(remote.id);
+                changed = true;
+              }
+              return;
+            }
             const prev = map.get(remote.id);
             if (!prev) {
               map.set(remote.id, remote);
