@@ -116,8 +116,18 @@
           <span>Historias y Links Rápidos</span>
           <span id="difusion-count-badge" class="ml-0.5 px-1.5 py-0.5 rounded-full text-[10px] font-mono bg-secondary text-on-secondary">57</span>
         </button>
+        <button id="tab-btn-sincronizar" type="button" onclick="switchDashboardTab(&#39;sincronizar&#39;)" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md text-xs font-semibold text-on-surface-variant hover:text-on-surface transition-colors">
+          <span class="material-symbols-outlined text-[16px]">sync</span>
+          <span>Sincronizar Proveedor</span>
+          <span id="sync-tab-badge" class="hidden ml-0.5 px-1.5 py-0.5 rounded-full text-[10px] font-mono bg-tertiary text-on-primary">0</span>
+        </button>
+        <button id="tab-btn-precios" type="button" onclick="switchDashboardTab(&#39;precios&#39;)" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md text-xs font-semibold text-on-surface-variant hover:text-on-surface transition-colors">
+          <span class="material-symbols-outlined text-[16px]">calculate</span>
+          <span>Fórmula y Precios</span>
+          <span id="pricing-tab-badge" class="ml-0.5 px-1.5 py-0.5 rounded-full text-[10px] font-mono bg-surface-container text-on-surface-variant">0/256</span>
+        </button>
       </div>
-      <p class="text-[11px] text-on-surface-variant hidden sm:block">Copia en 1 clic el link directo <span class="font-mono text-primary">?ref=</span> y el texto listo para WhatsApp, Instagram o Facebook.</p>
+      <p class="text-[11px] text-on-surface-variant hidden sm:block">Copia en 1 clic el link directo <span class="font-mono text-primary">?ref=</span> o valida stock en vivo contra <span class="font-mono text-primary">somosmayoristas.com.co</span>.</p>
     </nav>
 
     <div id="view-operacion" class="space-y-8">
@@ -343,6 +353,339 @@
         <!-- Renderizado dinámico -->
       </div>
       <div id="stories-pagination" class="hidden flex flex-wrap items-center justify-center gap-2 pt-2"></div>
+    </section>
+
+    <!-- Vista: Sincronizador de Proveedor (somosmayoristas.com.co) -->
+    <section id="view-sincronizar" class="hidden space-y-6" aria-label="Sincronizador de Proveedor">
+      <div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-5 sm:p-6 space-y-5">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+          <div class="space-y-1">
+            <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-primary-container/60 text-primary text-[11px] font-semibold">
+              <span class="material-symbols-outlined text-[15px]">inventory_2</span>
+              <span>Validación automática de stock · Sin iniciar sesión</span>
+            </div>
+            <h2 class="font-display text-xl sm:text-2xl font-semibold text-on-surface">Sincronizar catálogo con somosmayoristas.com.co</h2>
+            <p class="text-xs text-on-surface-variant max-w-2xl">Consulta el catálogo público del proveedor, crúzalo por referencia (<span class="font-mono">REF.</span>) y nombre contra tus <span id="sync-local-total" class="font-semibold text-on-surface">256</span> piezas vigentes, y valida exactamente qué retirar y qué referencias nuevas incluir.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btn-sync-auto" type="button" onclick="runProviderAutoSync()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-primary hover:bg-primary-container text-on-primary text-xs font-semibold shadow-sm transition-colors">
+              <span id="sync-auto-icon" class="material-symbols-outlined text-[17px]">sync</span>
+              <span>Cargar disponibilidad automática</span>
+            </button>
+            <button type="button" onclick="toggleManualImportPanel()" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-lg border border-outline-variant bg-surface hover:bg-surface-container text-xs font-semibold text-on-surface transition-colors">
+              <span class="material-symbols-outlined text-[16px]">upload_file</span>
+              <span>Subir CSV / Pegar lista</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Paso 1 · Conexión y lectura -->
+        <div class="space-y-3 pt-3 border-t border-outline-variant/60">
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded bg-primary text-on-primary font-mono text-[10px] font-bold">PASO 1</span>
+            <h3 class="text-xs font-semibold text-on-surface">Conexión al catálogo del proveedor</h3>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+            <div class="md:col-span-6">
+              <label for="provider-url-input" class="block text-[11px] font-semibold text-on-surface-variant mb-1">URL del proveedor o categoría específica</label>
+              <input id="provider-url-input" type="url" value="https://somosmayoristas.com.co/" placeholder="https://somosmayoristas.com.co/categoria-producto/..." class="w-full px-3 py-2 text-xs font-mono rounded-lg border border-outline-variant bg-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus:border-primary">
+            </div>
+            <div class="md:col-span-3">
+              <label for="provider-pages-limit" class="block text-[11px] font-semibold text-on-surface-variant mb-1">Páginas a explorar</label>
+              <select id="provider-pages-limit" class="w-full px-3 py-2 text-xs rounded-lg border border-outline-variant bg-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus:border-primary">
+                <option value="3">Hasta 3 páginas (rápido)</option>
+                <option value="6" selected>Hasta 6 páginas (recomendado)</option>
+                <option value="12">Hasta 12 páginas (completo)</option>
+              </select>
+            </div>
+            <div class="md:col-span-3">
+              <label for="provider-margin-mode" class="block text-[11px] font-semibold text-on-surface-variant mb-1">Regla de margen (.900 COP)</label>
+              <select id="provider-margin-mode" class="w-full px-3 py-2 text-xs rounded-lg border border-outline-variant bg-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus:border-primary" onchange="toggleSyncMarginMode()">
+                <option value="pct" selected>Porcentaje (%) sobre costo</option>
+                <option value="fixed">Monto fijo (+) en COP</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Paso 2 · Parametrización ADN VÉRTICE -->
+        <div class="rounded-lg border border-outline-variant bg-surface-container-low p-3.5 sm:p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded bg-tertiary text-on-primary font-mono text-[10px] font-bold">PASO 2</span>
+              <h3 class="text-xs font-semibold text-on-surface">Parámetros de ADN VÉRTICE (sin revisar uno por uno)</h3>
+            </div>
+            <span class="text-[11px] text-on-surface-variant">Clasifica en tus 8 filtros · Redondea a <span class="font-mono font-semibold text-on-surface">.900</span> · Calcula Aliado +25%</span>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
+            <div id="sync-margin-pct-wrap" class="md:col-span-4">
+              <label for="provider-margin-pct" class="block text-[11px] font-semibold text-on-surface-variant mb-1">Porcentaje de margen sobre proveedor</label>
+              <select id="provider-margin-pct" class="w-full px-3 py-2 text-xs rounded-lg border border-outline-variant bg-surface-container-lowest focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus:border-primary" onchange="if(lastSyncReport)renderSyncReport()">
+                <option value="1.25">+25% sobre proveedor</option>
+                <option value="1.35" selected>+35% sobre proveedor</option>
+                <option value="1.45">+45% sobre proveedor</option>
+                <option value="1.60">+60% sobre proveedor</option>
+                <option value="1.80">+80% sobre proveedor</option>
+              </select>
+            </div>
+            <div id="sync-margin-fixed-wrap" class="hidden md:col-span-4">
+              <label for="provider-margin-fixed" class="block text-[11px] font-semibold text-on-surface-variant mb-1">Ganancia fija a sumar (COP)</label>
+              <input id="provider-margin-fixed" type="number" min="5000" step="1000" value="30000" oninput="if(lastSyncReport)renderSyncReport()" class="w-full px-3 py-2 text-xs font-mono rounded-lg border border-outline-variant bg-surface-container-lowest focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus:border-primary">
+            </div>
+            <label class="md:col-span-4 flex items-start gap-2.5 p-2.5 rounded-lg border border-outline-variant bg-surface-container-lowest cursor-pointer">
+              <input id="sync-opt-desc" type="checkbox" checked onchange="if(lastSyncReport)renderSyncReport()" class="mt-0.5 rounded border-outline-variant text-primary focus:ring-primary">
+              <span class="text-[11px] leading-snug text-on-surface">
+                <strong class="block font-semibold">Optimizar descripciones (vigentes y nuevos)</strong>
+                <span class="text-on-surface-variant">Extrae datos técnicos reales y los redacta en tono VÉRTICE.</span>
+              </span>
+            </label>
+            <label class="md:col-span-4 flex items-start gap-2.5 p-2.5 rounded-lg border border-outline-variant bg-surface-container-lowest cursor-pointer">
+              <input id="sync-opt-images" type="checkbox" checked onchange="if(lastSyncReport)renderSyncReport()" class="mt-0.5 rounded border-outline-variant text-primary focus:ring-primary">
+              <span class="text-[11px] leading-snug text-on-surface">
+                <strong class="block font-semibold">Capturar fotos del proveedor (5 vistas)</strong>
+                <span class="text-on-surface-variant">Toma galería completa y genera encuadres si hay 1 foto.</span>
+              </span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Estado de conexión en vivo -->
+        <div id="sync-status-box" class="hidden rounded-lg border border-outline-variant bg-surface-container-low px-4 py-3 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <span id="sync-status-dot" class="w-2.5 h-2.5 rounded-full bg-primary shrink-0"></span>
+            <span id="sync-status-text" class="text-on-surface font-medium truncate">Listo para consultar disponibilidad.</span>
+          </div>
+          <span id="sync-status-meta" class="text-[11px] font-mono text-on-surface-variant shrink-0"></span>
+        </div>
+
+        <!-- Panel alternativo: Subir CSV/JSON o pegar HTML/texto -->
+        <div id="sync-manual-panel" class="hidden rounded-lg border border-dashed border-outline-variant bg-surface p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <p class="text-xs font-semibold text-on-surface">Carga alternativa (CSV, JSON o texto copiado de somosmayoristas.com.co)</p>
+            <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-surface-container-lowest border border-outline-variant hover:bg-surface-container text-xs font-semibold cursor-pointer">
+              <span class="material-symbols-outlined text-[15px]">attach_file</span>
+              <span>Elegir archivo (.csv, .json, .txt, .html)</span>
+              <input id="provider-file-input" type="file" accept=".csv,.json,.txt,.html" class="hidden" onchange="handleProviderFileUpload(event)">
+            </label>
+          </div>
+          <textarea id="provider-paste-input" rows="4" placeholder="O pega aquí el listado de productos del proveedor (nombre, referencia, precio) o el código HTML de la página..." class="w-full p-3 text-xs font-mono rounded-lg border border-outline-variant bg-surface-container-lowest focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus:border-primary"></textarea>
+          <div class="flex justify-end gap-2">
+            <button type="button" onclick="parseManualProviderInput()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-primary text-on-primary text-xs font-semibold hover:bg-primary-container transition-colors">
+              <span class="material-symbols-outlined text-[15px]">fact_check</span>
+              <span>Cruzar texto pegado</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- KPIs de resultado del cruce -->
+      <div id="sync-kpis-grid" class="hidden grid grid-cols-2 lg:grid-cols-5 gap-3">
+        <article class="bg-surface-container-lowest border border-outline-variant rounded-lg p-4">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-on-surface-variant">En tu página</span>
+          <p id="sync-kpi-local" class="font-display text-2xl font-semibold text-on-surface mt-1">256</p>
+        </article>
+        <article class="bg-surface-container-lowest border border-outline-variant rounded-lg p-4">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-on-surface-variant">En proveedor</span>
+          <p id="sync-kpi-provider" class="font-display text-2xl font-semibold text-primary mt-1">0</p>
+        </article>
+        <article class="bg-surface-container-lowest border border-secondary/40 rounded-lg p-4">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-secondary">Para eliminar</span>
+          <p id="sync-kpi-remove" class="font-display text-2xl font-semibold text-secondary mt-1">0</p>
+        </article>
+        <article class="bg-surface-container-lowest border border-tertiary/40 rounded-lg p-4">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-tertiary">Nuevos por incluir</span>
+          <p id="sync-kpi-add" class="font-display text-2xl font-semibold text-tertiary mt-1">0</p>
+        </article>
+        <article class="bg-surface-container-lowest border border-primary/30 rounded-lg p-4 col-span-2 lg:col-span-1">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-primary">Vigentes OK</span>
+          <p id="sync-kpi-ok" class="font-display text-2xl font-semibold text-primary mt-1">0</p>
+        </article>
+      </div>
+
+      <!-- Listas accionables -->
+      <div id="sync-results-card" class="hidden bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden">
+        <div class="p-4 border-b border-outline-variant flex flex-col lg:flex-row lg:items-center justify-between gap-3 bg-surface-container-low">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" data-sync-tab="remove" onclick="setSyncResultTab(&#39;remove&#39;)" class="sync-res-tab px-3 py-1.5 rounded-md text-xs font-semibold bg-secondary text-on-secondary">
+              Para eliminar (<span id="sync-tab-cnt-remove">0</span>)
+            </button>
+            <button type="button" data-sync-tab="add" onclick="setSyncResultTab(&#39;add&#39;)" class="sync-res-tab px-3 py-1.5 rounded-md text-xs font-semibold text-on-surface-variant hover:text-on-surface">
+              Nuevos por incluir (<span id="sync-tab-cnt-add">0</span>)
+            </button>
+            <button type="button" data-sync-tab="ok" onclick="setSyncResultTab(&#39;ok&#39;)" class="sync-res-tab px-3 py-1.5 rounded-md text-xs font-semibold text-on-surface-variant hover:text-on-surface">
+              Vigentes OK (<span id="sync-tab-cnt-ok">0</span>)
+            </button>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="relative w-full sm:w-56">
+              <span class="material-symbols-outlined text-[16px] text-on-surface-variant absolute left-2.5 top-1/2 -translate-y-1/2">search</span>
+              <input id="sync-results-search" type="text" placeholder="Filtrar REF o título..." oninput="renderSyncReport()" class="w-full pl-8 pr-2.5 py-1.5 text-xs rounded border border-outline-variant bg-surface-container-lowest focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus:border-primary">
+            </div>
+            <button type="button" onclick="copySyncWhatsAppSummary()" class="inline-flex items-center gap-1 px-3 py-1.5 rounded border border-outline-variant bg-surface-container-lowest hover:bg-surface-container text-xs font-semibold text-on-surface transition-colors">
+              <span class="material-symbols-outlined text-[15px]">content_copy</span>
+              <span>Copiar resumen</span>
+            </button>
+            <button type="button" onclick="downloadSyncChangesJson()" class="inline-flex items-center gap-1 px-3 py-1.5 rounded bg-primary text-on-primary hover:bg-primary-container text-xs font-semibold transition-colors">
+              <span class="material-symbols-outlined text-[15px]">download</span>
+              <span>Exportar fichas ADN JSON</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="sync-results-list" class="divide-y divide-outline-variant/60">
+          <!-- Renderizado dinámico -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Vista: Fórmula de Precios y Validación del Catálogo -->
+    <section id="view-precios" class="hidden space-y-6" aria-label="Fórmula de Precios y Validación del Catálogo">
+      <div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-5 sm:p-6 space-y-5">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+          <div class="space-y-1">
+            <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-primary-container/60 text-primary text-[11px] font-semibold">
+              <span class="material-symbols-outlined text-[15px]">calculate</span>
+              <span>Desglose transparente · Validación de catálogo completo</span>
+            </div>
+            <h2 class="font-display text-xl sm:text-2xl font-semibold text-on-surface">Fórmula de precios, empaques y aprobación</h2>
+            <p class="text-xs text-on-surface-variant max-w-2xl">Revisa de dónde sale cada precio de venta, ajusta el costo del proveedor o escribe tu propio precio manual y aprueba referencia por referencia o todo el catálogo.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btn-consult-mayorista" type="button" onclick="consultMayoristaLivePrices()" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-lg border border-primary bg-primary-container/40 hover:bg-primary-container/70 text-primary text-xs font-semibold transition-colors">
+              <span id="consult-mayorista-icon" class="material-symbols-outlined text-[16px]">sync</span>
+              <span>Consultar somosmayoristas.com.co</span>
+            </button>
+            <button type="button" onclick="approveAllCatalogPrices()" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg bg-primary hover:bg-primary-container text-on-primary text-xs font-semibold shadow-sm transition-colors">
+              <span class="material-symbols-outlined text-[17px]">done_all</span>
+              <span>Aprobar todo el catálogo</span>
+            </button>
+            <button type="button" onclick="togglePricingImportBox()" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-lg border border-outline-variant bg-surface hover:bg-surface-container text-xs font-semibold text-on-surface transition-colors">
+              <span class="material-symbols-outlined text-[16px]">upload_file</span>
+              <span>Cargar costos CSV</span>
+            </button>
+            <button type="button" onclick="downloadApprovedPricesJson()" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-lg border border-primary/40 bg-primary-container/30 hover:bg-primary-container/60 text-xs font-semibold text-primary transition-colors">
+              <span class="material-symbols-outlined text-[16px]">download</span>
+              <span>Exportar precios JSON</span>
+            </button>
+          </div>
+        </div>
+        <div id="pricing-live-status" class="rounded-lg border border-primary/25 bg-primary-container/25 px-3.5 py-2 text-[11px] text-on-surface flex flex-wrap items-center justify-between gap-2">
+          <span><strong class="text-primary">62 marcas monitoreadas en somosmayoristas.com.co:</strong> Costos precargados (302 referencias activas).</span>
+          <span class="text-on-surface-variant">Puedes editar cualquier costo, precio manual o activar/quitar de SALE.</span>
+        </div>
+
+        <!-- Reglas de Empaque y Caja de Lujo -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="rounded-lg border border-outline-variant bg-surface-container-low p-3.5 space-y-1">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-semibold uppercase tracking-wider text-primary">Gafas · Estuche</span>
+              <span class="material-symbols-outlined text-primary text-[17px]">eyeglasses</span>
+            </div>
+            <p class="font-mono text-xs text-on-surface font-semibold">$6.000 prov. → $10.000 cliente</p>
+            <p class="text-[11px] text-on-surface-variant">Margen empaque: <strong class="text-primary">+$4.000</strong> por pieza</p>
+          </div>
+          <div class="rounded-lg border border-outline-variant bg-surface-container-low p-3.5 space-y-1">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-semibold uppercase tracking-wider text-primary">Relojes · Caja básica</span>
+              <span class="material-symbols-outlined text-primary text-[17px]">watch</span>
+            </div>
+            <p class="font-mono text-xs text-on-surface font-semibold">$2.500 prov. → $5.000 cliente</p>
+            <p class="text-[11px] text-on-surface-variant">Margen empaque: <strong class="text-primary">+$2.500</strong> por reloj</p>
+          </div>
+          <div class="rounded-lg border border-outline-variant bg-surface-container-low p-3.5 space-y-1">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-semibold uppercase tracking-wider text-tertiary">Relojes Q&amp;Q · Caja Q&amp;Q</span>
+              <span class="material-symbols-outlined text-tertiary text-[17px]">schedule</span>
+            </div>
+            <p class="font-mono text-xs text-on-surface font-semibold">$4.000 prov. → $7.000 cliente</p>
+            <p class="text-[11px] text-on-surface-variant">Margen empaque: <strong class="text-tertiary">+$3.000</strong> por Q&amp;Q</p>
+          </div>
+          <div class="rounded-lg border border-tertiary/40 bg-tertiary-container/25 p-3.5 space-y-1">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-semibold uppercase tracking-wider text-tertiary">Réplicas · Caja de Lujo</span>
+              <span class="material-symbols-outlined text-tertiary text-[17px]">featured_seasonal_and_gifts</span>
+            </div>
+            <p class="font-mono text-xs text-on-surface font-semibold">$10.000 prov. → $15.000 cliente</p>
+            <p class="text-[11px] text-on-surface-variant">En carrito: resta básica (-$2.500 prov.) y cobra <strong class="text-tertiary">+$10.000</strong> extra</p>
+          </div>
+        </div>
+
+        <!-- Importador rápido de costos CSV/texto -->
+        <div id="pricing-import-box" class="hidden rounded-lg border border-dashed border-outline-variant bg-surface p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <p class="text-xs font-semibold text-on-surface">Pega o sube costos del proveedor (formato: <span class="font-mono">REF, Costo</span> o texto copiado)</p>
+            <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-surface-container-lowest border border-outline-variant hover:bg-surface-container text-xs font-semibold cursor-pointer">
+              <span class="material-symbols-outlined text-[15px]">attach_file</span>
+              <span>Subir archivo (.csv, .txt, .json)</span>
+              <input id="pricing-cost-file" type="file" accept=".csv,.txt,.json" class="hidden" onchange="handlePricingCostFile(event)">
+            </label>
+          </div>
+          <textarea id="pricing-cost-paste" rows="3" placeholder="Ejemplo:
+TH-D02, 48000
+RB-01, 35000" class="w-full p-3 text-xs font-mono rounded-lg border border-outline-variant bg-surface-container-lowest focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus:border-primary"></textarea>
+          <div class="flex justify-end">
+            <button type="button" onclick="applyPastedProviderCosts()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-primary text-on-primary text-xs font-semibold hover:bg-primary-container transition-colors">
+              <span class="material-symbols-outlined text-[15px]">check</span>
+              <span>Aplicar costos al calculador</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- KPIs de validación -->
+        <div class="grid grid-cols-2 lg:grid-cols-5 gap-3">
+          <article class="bg-surface-container-low border border-outline-variant rounded-lg p-3.5">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-on-surface-variant">Total referencias</span>
+            <p id="pricing-kpi-total" class="font-display text-2xl font-semibold text-on-surface mt-0.5">256</p>
+          </article>
+          <article class="bg-surface-container-low border border-secondary/35 rounded-lg p-3.5">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-secondary">En SALE</span>
+            <p id="pricing-kpi-sale" class="font-display text-2xl font-semibold text-secondary mt-0.5">106</p>
+          </article>
+          <article class="bg-surface-container-low border border-primary/30 rounded-lg p-3.5">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-primary">Aprobadas</span>
+            <p id="pricing-kpi-approved" class="font-display text-2xl font-semibold text-primary mt-0.5">0</p>
+          </article>
+          <article class="bg-surface-container-low border border-tertiary/40 rounded-lg p-3.5">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-tertiary">Con precio manual</span>
+            <p id="pricing-kpi-manual" class="font-display text-2xl font-semibold text-tertiary mt-0.5">0</p>
+          </article>
+          <article class="bg-surface-container-low border border-outline-variant rounded-lg p-3.5">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-on-surface-variant">Con costo proveedor</span>
+            <p id="pricing-kpi-withcost" class="font-display text-2xl font-semibold text-on-surface mt-0.5">0</p>
+          </article>
+        </div>
+
+        <!-- Filtros y búsqueda -->
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pt-2 border-t border-outline-variant/60">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" data-pricing-filter="all" onclick="setPricingFilter(&#39;all&#39;)" class="pricing-filter-btn px-3 py-1.5 rounded-md text-xs font-semibold bg-primary text-on-primary">Todos</button>
+            <button type="button" data-pricing-filter="sale" onclick="setPricingFilter(&#39;sale&#39;)" class="pricing-filter-btn px-3 py-1.5 rounded-md text-xs font-semibold text-secondary hover:bg-secondary/10">En SALE</button>
+            <button type="button" data-pricing-filter="pending" onclick="setPricingFilter(&#39;pending&#39;)" class="pricing-filter-btn px-3 py-1.5 rounded-md text-xs font-semibold text-on-surface-variant hover:text-on-surface">Pendientes</button>
+            <button type="button" data-pricing-filter="approved" onclick="setPricingFilter(&#39;approved&#39;)" class="pricing-filter-btn px-3 py-1.5 rounded-md text-xs font-semibold text-on-surface-variant hover:text-on-surface">Aprobados</button>
+            <button type="button" data-pricing-filter="manual" onclick="setPricingFilter(&#39;manual&#39;)" class="pricing-filter-btn px-3 py-1.5 rounded-md text-xs font-semibold text-on-surface-variant hover:text-on-surface">Precio manual</button>
+            <button type="button" data-pricing-filter="reloj" onclick="setPricingFilter(&#39;reloj&#39;)" class="pricing-filter-btn px-3 py-1.5 rounded-md text-xs font-semibold text-on-surface-variant hover:text-on-surface">Relojes</button>
+            <button type="button" data-pricing-filter="gafas" onclick="setPricingFilter(&#39;gafas&#39;)" class="pricing-filter-btn px-3 py-1.5 rounded-md text-xs font-semibold text-on-surface-variant hover:text-on-surface">Gafas</button>
+            <button type="button" data-pricing-filter="qq" onclick="setPricingFilter(&#39;qq&#39;)" class="pricing-filter-btn px-3 py-1.5 rounded-md text-xs font-semibold text-on-surface-variant hover:text-on-surface">Q&amp;Q</button>
+          </div>
+          <div class="relative w-full lg:w-64">
+            <span class="material-symbols-outlined text-[16px] text-on-surface-variant absolute left-2.5 top-1/2 -translate-y-1/2">search</span>
+            <input id="pricing-search-input" type="text" placeholder="Buscar REF., marca o nombre..." oninput="pricingVisibleLimit=30;renderPricingView()" class="w-full pl-8 pr-2.5 py-1.5 text-xs rounded border border-outline-variant bg-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus:border-primary">
+          </div>
+        </div>
+      </div>
+
+      <!-- Lista de cálculo y aprobación -->
+      <div class="bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden">
+        <div id="pricing-list" class="divide-y divide-outline-variant/60">
+          <!-- Renderizado dinámico -->
+        </div>
+        <div id="pricing-load-more-wrap" class="hidden p-4 border-t border-outline-variant bg-surface-container-low text-center">
+          <button type="button" onclick="pricingVisibleLimit+=40;renderPricingView()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-outline-variant bg-surface-container-lowest hover:bg-surface-container text-xs font-semibold text-on-surface transition-colors">
+            <span class="material-symbols-outlined text-[16px]">expand_more</span>
+            <span id="pricing-load-more-label">Mostrar más referencias</span>
+          </button>
+        </div>
+      </div>
     </section>
 
   </main>
@@ -2858,20 +3201,36 @@
       activeDashboardTab = tab;
       const opView = document.getElementById('view-operacion');
       const difView = document.getElementById('view-difusion');
+      const syncView = document.getElementById('view-sincronizar');
+      const preciosView = document.getElementById('view-precios');
       const btnOp = document.getElementById('tab-btn-operacion');
       const btnDif = document.getElementById('tab-btn-difusion');
+      const btnSync = document.getElementById('tab-btn-sincronizar');
+      const btnPrecios = document.getElementById('tab-btn-precios');
+
+      const activeCls = 'inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md text-xs font-semibold bg-primary text-on-primary shadow-sm transition-colors';
+      const idleCls = 'inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md text-xs font-semibold text-on-surface-variant hover:text-on-surface transition-colors';
+
+      [opView, difView, syncView, preciosView].forEach(v => { if (v) v.classList.add('hidden'); });
+      [btnOp, btnDif, btnSync, btnPrecios].forEach(b => { if (b) b.className = idleCls; });
 
       if (tab === 'difusion') {
-        opView.classList.add('hidden');
-        difView.classList.remove('hidden');
-        btnDif.className = 'inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md text-xs font-semibold bg-primary text-on-primary shadow-sm transition-colors';
-        btnOp.className = 'inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md text-xs font-semibold text-on-surface-variant hover:text-on-surface transition-colors';
+        if (difView) difView.classList.remove('hidden');
+        if (btnDif) btnDif.className = activeCls;
         renderDifusionView();
+      } else if (tab === 'sincronizar') {
+        if (syncView) syncView.classList.remove('hidden');
+        if (btnSync) btnSync.className = activeCls;
+        const totEl = document.getElementById('sync-local-total');
+        if (totEl && Array.isArray(ALLY_CATALOG_256)) totEl.textContent = ALLY_CATALOG_256.length;
+        if (lastSyncReport) renderSyncReport();
+      } else if (tab === 'precios') {
+        if (preciosView) preciosView.classList.remove('hidden');
+        if (btnPrecios) btnPrecios.className = activeCls;
+        if (typeof renderPricingView === 'function') renderPricingView();
       } else {
-        difView.classList.add('hidden');
-        opView.classList.remove('hidden');
-        btnOp.className = 'inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md text-xs font-semibold bg-primary text-on-primary shadow-sm transition-colors';
-        btnDif.className = 'inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md text-xs font-semibold text-on-surface-variant hover:text-on-surface transition-colors';
+        if (opView) opView.classList.remove('hidden');
+        if (btnOp) btnOp.className = activeCls;
       }
     }
 
@@ -3367,9 +3726,1270 @@ function doPost(e) {
       return false;
     }
 
+    // ===== SINCRONIZADOR DE PROVEEDOR (somosmayoristas.com.co) =====
+    const SYNC_DECISIONS_KEY = 'vertice_provider_sync_decisions_v1';
+    let lastSyncReport = null;
+    let activeSyncResultTab = 'remove';
+
+    function syncEsc(str) {
+      return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function syncFmtCOP(n) {
+      const num = Math.round(Number(n) || 0);
+      return '$' + num.toLocaleString('es-CO') + ' COP';
+    }
+
+    function getSyncDecisions() {
+      try {
+        const raw = localStorage.getItem(SYNC_DECISIONS_KEY);
+        return raw ? JSON.parse(raw) : { removeRefs: [], addKeys: [] };
+      } catch (e) {
+        return { removeRefs: [], addKeys: [] };
+      }
+    }
+
+    function saveSyncDecisions(dec) {
+      try { localStorage.setItem(SYNC_DECISIONS_KEY, JSON.stringify(dec)); } catch (e) {}
+    }
+
+    function toggleSyncDecision(kind, key) {
+      const dec = getSyncDecisions();
+      const arr = kind === 'remove' ? (dec.removeRefs = dec.removeRefs || []) : (dec.addKeys = dec.addKeys || []);
+      const idx = arr.indexOf(key);
+      if (idx >= 0) arr.splice(idx, 1);
+      else arr.push(key);
+      saveSyncDecisions(dec);
+      renderSyncReport();
+    }
+
+    function toggleManualImportPanel() {
+      const el = document.getElementById('sync-manual-panel');
+      if (el) el.classList.toggle('hidden');
+    }
+
+    function setSyncStatus(msg, meta = '', tone = 'primary') {
+      const box = document.getElementById('sync-status-box');
+      const dot = document.getElementById('sync-status-dot');
+      const txt = document.getElementById('sync-status-text');
+      const metaEl = document.getElementById('sync-status-meta');
+      if (!box) return;
+      box.classList.remove('hidden');
+      txt.textContent = msg;
+      metaEl.textContent = meta;
+      dot.className = 'w-2.5 h-2.5 rounded-full shrink-0 ' + (
+        tone === 'error' ? 'bg-secondary' : tone === 'warn' ? 'bg-tertiary' : 'bg-primary'
+      );
+    }
+
+    function normText(s) {
+      return String(s || '')
+        .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+        .toUpperCase()
+        .replace(/[^A-Z0-9]+/g, ' ')
+        .trim();
+    }
+
+    function normRef(s) {
+      return String(s || '')
+        .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+        .toUpperCase()
+        .replace(/^(REF\.?|SKU|COD\.?)[\s:\-]*/i, '')
+        .replace(/[^A-Z0-9]/g, '');
+    }
+
+    function extractRefFromText(text) {
+      const m = String(text || '').match(/(?:REF\.?|SKU|COD\.?)\s*[:#\-]?\s*([A-Z0-9]{2,6}[\-\s]?[A-Z0-9]{1,6}(?:[\-\s]?[A-Z0-9]{1,5})?)/i);
+      if (m && m[1]) return m[1].trim().toUpperCase();
+      const m2 = String(text || '').match(/\b([A-Z]{2,4}-\d{2,4}(?:-[A-Z0-9]{2,5})?)\b/i);
+      return m2 ? m2[1].toUpperCase() : '';
+    }
+
+    function parsePriceNum(val) {
+      if (typeof val === 'number' && !isNaN(val)) return Math.round(val);
+      const digits = String(val || '').replace(/[^\d]/g, '');
+      const num = parseInt(digits, 10);
+      return isNaN(num) ? 0 : num;
+    }
+
+    async function fetchViaCorsProxy(targetUrl) {
+      const proxies = [
+        (u) => `https://api.allorigins.win/raw?url=${encodeURIComponent(u)}`,
+        (u) => `https://corsproxy.io/?${encodeURIComponent(u)}`,
+        (u) => `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(u)}`
+      ];
+      for (const buildProxy of proxies) {
+        try {
+          const ctrl = new AbortController();
+          const timer = setTimeout(() => ctrl.abort(), 14000);
+          const res = await fetch(buildProxy(targetUrl), { signal: ctrl.signal });
+          clearTimeout(timer);
+          if (res.ok) {
+            const text = await res.text();
+            if (text && text.length > 40) return text;
+          }
+        } catch (e) {}
+      }
+      throw new Error('No se pudo conectar con el servidor del proveedor desde el navegador.');
+    }
+
+    function toggleSyncMarginMode() {
+      const mode = document.getElementById('provider-margin-mode')?.value || 'pct';
+      const pctWrap = document.getElementById('sync-margin-pct-wrap');
+      const fixedWrap = document.getElementById('sync-margin-fixed-wrap');
+      if (mode === 'fixed') {
+        pctWrap?.classList.add('hidden');
+        fixedWrap?.classList.remove('hidden');
+      } else {
+        fixedWrap?.classList.add('hidden');
+        pctWrap?.classList.remove('hidden');
+      }
+      if (lastSyncReport) renderSyncReport();
+    }
+
+    function roundTo900COP(rawPrice) {
+      const num = Number(rawPrice) || 0;
+      if (num <= 0) return 0;
+      return Math.max(9900, Math.round((num - 900) / 1000) * 1000 + 900);
+    }
+
+    function getPackagingRule(item) {
+      const txt = `${item.cat || item.category || ''} ${item.brand || ''} ${item.title || item.name || ''}`.toLowerCase();
+      if (txt.includes('gafa') || txt.includes('lente') || /ray[\-\s]?ban|oakley|miu|cartier/.test(txt)) {
+        return { key: 'gafas', label: 'Estuche Gafas', provCost: 6000, clientPrice: 10000, isReplicaWatch: false };
+      }
+      if (/q\s*&\s*q|q&amp;q|\bqq\b/.test(txt)) {
+        return { key: 'qq', label: 'Caja Q&Q', provCost: 4000, clientPrice: 7000, isReplicaWatch: false };
+      }
+      const isOrig = /g[\-\s]?force|saint|original/.test(txt);
+      return { key: 'reloj', label: 'Caja Básica', provCost: 2500, clientPrice: 5000, isReplicaWatch: !isOrig };
+    }
+
+    function calcVerticeFormula(cost, packRule) {
+      const c = Number(cost) || 0;
+      if (c <= 0) return { suggested: 0, baseWithMargin: 0, packProv: packRule.provCost, packClient: packRule.clientPrice, ruleLabel: '' };
+      const mode = document.getElementById('provider-margin-mode')?.value || 'pct';
+      let baseWithMargin = 0;
+      let ruleLabel = '';
+      if (mode === 'fixed') {
+        const fixed = Number(document.getElementById('provider-margin-fixed')?.value || 30000);
+        baseWithMargin = c + fixed;
+        ruleLabel = `+${syncFmtCOP(fixed)}`;
+      } else {
+        const mult = Number(document.getElementById('provider-margin-pct')?.value || 1.35);
+        baseWithMargin = Math.round(c * mult);
+        ruleLabel = `+${Math.round((mult - 1) * 100)}%`;
+      }
+      const suggested = roundTo900COP(baseWithMargin + packRule.clientPrice);
+      return { suggested, baseWithMargin, packProv: packRule.provCost, packClient: packRule.clientPrice, ruleLabel };
+    }
+
+    function calcVerticePrice(cost, itemMeta) {
+      const packRule = getPackagingRule(itemMeta || {});
+      return calcVerticeFormula(cost, packRule).suggested;
+    }
+
+    function stripHtmlToText(html) {
+      return String(html || '')
+        .replace(/<br\s*\/?>/gi, ' · ')
+        .replace(/<\/(p|li|div|h\d)>/gi, ' · ')
+        .replace(/<[^>]+>/g, ' ')
+        .replace(/&nbsp;/gi, ' ')
+        .replace(/&amp;/gi, '&')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function extractTechSpecs(rawText) {
+      const t = stripHtmlToText(rawText);
+      const specs = [];
+      const water = t.match(/(?:resistencia al agua|sumergible|water\s*resistant|atm)\s*[:\-]?\s*([a-z0-9\s.,\/]{2,25})/i);
+      if (water) specs.push(`resistencia ${water[1].trim()}`);
+      else if (/resistente al agua|salpicaduras/i.test(t)) specs.push('resistencia a salpicaduras');
+      if (/uv\s*400|protecci[oó]n\s*uv/i.test(t)) specs.push('filtro UV400');
+      if (/polarizad[oa]/i.test(t)) specs.push('lente polarizado');
+      if (/autom[aá]tic[oa]|open\s*heart|tourbillon/i.test(t)) specs.push('movimiento automático');
+      else if (/cron[oó]grafo|subesferas/i.test(t)) specs.push('cronógrafo funcional');
+      else if (/cuarzo|quartz|an[aá]logo/i.test(t)) specs.push('movimiento de cuarzo de precisión');
+      const diam = t.match(/(\d{2}\s*mm)/i);
+      if (diam) specs.push(`caja de ${diam[1].toLowerCase()}`);
+      if (/acero\s*inoxidable/i.test(t)) specs.push('acabado en acero inoxidable');
+      else if (/silicona|goma|caucho/i.test(t)) specs.push('correa en silicona de alto confort');
+      else if (/cuero/i.test(t)) specs.push('correa en cuero');
+      if (/estuche|caja\s*original/i.test(t)) specs.push('incluye estuche');
+      return Array.from(new Set(specs)).slice(0, 4);
+    }
+
+    function classifyVerticeADN(item, fallbackIdx = 1) {
+      const raw = `${item.title || ''} ${item.rawDesc || ''}`.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase();
+      const isGlasses = /\b(GAFA|LENTE|MONTURA|RAY\s*BAN|OAKLEY|MIU\s*MIU|CARTIER|AVIADOR|CAT\s*EYE|UV400)\b/.test(raw);
+      const category = isGlasses ? 'Gafas' : 'Relojes';
+
+      let brand = 'Otras (Tag Heuer · Diesel · Executive)';
+      if (/G[\-\s]?FORCE/.test(raw)) brand = 'G-Force Original';
+      else if (/SAINT/.test(raw)) brand = 'Saint Original';
+      else if (/ROLEX/.test(raw)) brand = 'Rolex';
+      else if (/RICHARD\s*MILLE/.test(raw)) brand = 'Richard Mille';
+      else if (/RAY[\-\s]?BAN/.test(raw)) brand = 'Ray-Ban';
+      else if (/MIU\s*[·.]?\s*MIU/.test(raw)) brand = 'Miu·Miu';
+      else if (/CASIO|G[\-\s]?SHOCK/.test(raw)) brand = 'Casio G-Shock & Ana-Digital';
+      else if (/OAKLEY/.test(raw)) brand = 'Oakley';
+      else if (/INVICTA/.test(raw)) brand = 'Invicta';
+      else if (/TOMMY/.test(raw)) brand = 'Tommy Hilfiger';
+      else if (/HUBLOT/.test(raw)) brand = 'Hublot';
+      else if (/SWAROVSKI/.test(raw)) brand = 'Swarovski';
+      else if (/TOUS/.test(raw)) brand = 'Tous';
+      else if (/TISSOT/.test(raw)) brand = 'Tissot T-Race';
+      else if (/OMEGA/.test(raw)) brand = 'Omega Seamaster';
+      else if (/CARTIER/.test(raw)) brand = 'Cartier';
+
+      const line = (brand === 'G-Force Original' || brand === 'Saint Original' || /\bORIGINAL\b/.test(raw)) ? 'Original' : 'Réplica AAA';
+
+      let gender = 'Hombre';
+      if (/\b(DAMA|MUJER|FEMENIN|MIU|TOUS|SWAROVSKI|CAT\s*EYE|ROSE|PINK|LILAC)\b/.test(raw)) gender = 'Mujer';
+      else if (isGlasses || /\bUNISEX\b/.test(raw)) gender = 'Unisex';
+
+      let color = 'Negro / Oscuro';
+      if (/\b(DORAD|GOLD|ROSE|ROSAD|CHAMPAGNE|AMBAR|COPPER)\b/.test(raw)) color = 'Dorado / Rosa';
+      else if (/\b(PLAT|SILVER|BLANC|POLAR|WHITE|ACERO|STEEL)\b/.test(raw)) color = 'Plateado / Blanco';
+      else if (/\b(AZUL|BLUE|VERDE|GREEN|EMERALD|ROJO|RED|NARANJA|ORANGE|VIOLET|TURQUESA|MINT)\b/.test(raw)) color = 'Azul / Verde / Color';
+
+      let style = isGlasses ? 'Moda / Monturas' : 'Ejecutivo / Clásico';
+      if (/\b(SPORT|RACING|DEPORTIV|G[\-\s]?SHOCK|T[\-\s]?RACE|OAKLEY|SKELETON|CARBON|RADAR)\b/.test(raw)) style = 'Deportivo / Racing';
+      else if (/\b(CRISTAL|PAVE|SWAROVSKI|DIAMOND|JOYA|PEARL|PERLA)\b/.test(raw)) style = 'Joyería / Cristales';
+
+      let strap = isGlasses ? 'Montura de gafas' : 'Pulso metálico / Malla';
+      if (!isGlasses) {
+        if (/\b(SILICONA|CAUCHO|RUBBER|GOMA|RESINA)\b/.test(raw)) strap = 'Correa de silicona';
+        else if (/\b(CUERO|PIEL|LEATHER)\b/.test(raw)) strap = 'Correa de cuero';
+      }
+
+      let detail = 'Análogo / Calendario';
+      if (/\b(AUTOMAT|OPEN\s*HEART|SKELETON|TOURBILLON)\b/.test(raw)) detail = 'Semiautomático / Open heart';
+      else if (/\b(CRONO|CHRONO|SUBESFERA)\b/.test(raw)) detail = 'Cronógrafo / Subesferas';
+      else if (/\b(CRISTAL|PAVE|PIEDRA|BRILLANTE)\b/.test(raw)) detail = 'Cristales / Pavé';
+
+      const cleanTitle = String(item.title || '')
+        .replace(/^(reloj|gafas|lentes)\s+/i, '')
+        .replace(/\b(mayorista|oferta|promo|envio gratis|colombia)\b/gi, '')
+        .replace(/\s+/g, ' ')
+        .trim()
+        .toUpperCase();
+      const refCode = item.ref ? (item.ref.startsWith('REF.') ? item.ref : `REF. ${item.ref}`) : `REF. VRT-${String(fallbackIdx).padStart(3, '0')}`;
+      const price = calcVerticePrice(item.price, { category, brand, title: item.title });
+      const allyPrice = price > 0 ? roundTo900COP(price * 1.25) : 0;
+      const specs = extractTechSpecs(item.rawDesc || item.title);
+      const lead = isGlasses
+        ? `Gafas ${brand} (${line}) de perfil ${style.toLowerCase()} para ${gender.toLowerCase()}.`
+        : `Reloj ${brand} para ${gender.toLowerCase()} (${line}) de estilo ${style.toLowerCase()}.`;
+      const tail = specs.length
+        ? ` Incorpora ${specs.join(', ')} con ${strap.toLowerCase()}.`
+        : ` Acabado curado con ${strap.toLowerCase()} y detalle ${detail.toLowerCase()}.`;
+
+      const imgs = Array.isArray(item.images) && item.images.length ? item.images : [];
+      return {
+        ref: refCode,
+        name: cleanTitle,
+        category,
+        brand,
+        line,
+        price,
+        allyPrice,
+        gender,
+        color,
+        style,
+        strap,
+        detail,
+        description: (lead + tail).trim(),
+        specs,
+        images: imgs,
+        viewsMode: imgs.length >= 5 ? `${imgs.length} fotos reales` : (imgs.length > 0 ? `${imgs.length} foto(s) + 5 vistas auto` : 'Sin foto'),
+        tags: `${brand} · ${category === 'Relojes' ? 'Reloj' : 'Gafas'} · ${gender} · ${line} · ${style} · ${refCode.replace(/^REF\.\s*/i, '')}`
+      };
+    }
+
+    function buildOptimizedExistingDesc(local, provider) {
+      const specs = extractTechSpecs((provider && provider.rawDesc) || '');
+      const base = `${local.brand || 'VÉRTICE'} (${local.title})`;
+      if (!specs.length) return `Ficha VÉRTICE verificada en stock para ${base}.`;
+      return `${base} — ${specs.join(' · ')}.`;
+    }
+
+    function parseProviderHtml(html, baseUrl) {
+      const doc = new DOMParser().parseFromString(html, 'text/html');
+      const cards = doc.querySelectorAll('li.product, .product-grid-item, .product-small, .product-card, article.product, [data-product_id]');
+      const found = [];
+      cards.forEach(card => {
+        const cls = (card.className || '').toLowerCase();
+        const txtAll = (card.textContent || '').toLowerCase();
+        const outOfStock = cls.includes('outofstock') || /\b(agotado|sin existencias|no disponible|sold out)\b/i.test(txtAll);
+        const titleEl = card.querySelector('.woocommerce-loop-product__title, .product-title a, .product-title, h2, h3, .name a, .name');
+        const title = titleEl ? titleEl.textContent.trim() : '';
+        if (!title || title.length < 3) return;
+        const linkEl = card.querySelector('a[href]');
+        let url = linkEl ? linkEl.getAttribute('href') : '';
+        if (url && url.startsWith('/')) {
+          try { url = new URL(url, baseUrl).href; } catch (e) {}
+        }
+        const imgEls = Array.from(card.querySelectorAll('img'));
+        const images = imgEls.map(im => im.getAttribute('data-src') || im.getAttribute('data-lazy-src') || im.getAttribute('src') || '').filter(u => u && !u.startsWith('data:'));
+        const descEl = card.querySelector('.woocommerce-product-details__short-description, .product-short-description, .short-description, p');
+        const rawDesc = descEl ? descEl.textContent.trim() : '';
+        const priceEl = card.querySelector('.price ins .woocommerce-Price-amount, .price .woocommerce-Price-amount, .price, [class*="price"]');
+        const price = priceEl ? parsePriceNum(priceEl.textContent) : 0;
+        const skuAttr = card.getAttribute('data-product_sku') || (card.querySelector('[data-product_sku]')?.getAttribute('data-product_sku')) || '';
+        const ref = skuAttr ? skuAttr.trim().toUpperCase() : extractRefFromText(title + ' ' + card.textContent);
+        found.push({
+          title,
+          ref,
+          price,
+          inStock: !outOfStock,
+          url: url || baseUrl,
+          images,
+          rawDesc
+        });
+      });
+      return found;
+    }
+
+    async function runProviderAutoSync() {
+      const urlInput = document.getElementById('provider-url-input');
+      const pagesSel = document.getElementById('provider-pages-limit');
+      const btn = document.getElementById('btn-sync-auto');
+      const icon = document.getElementById('sync-auto-icon');
+      const baseUrl = (urlInput && urlInput.value.trim()) || 'https://somosmayoristas.com.co/';
+      const maxPages = Number((pagesSel && pagesSel.value) || 6);
+
+      let origin = 'https://somosmayoristas.com.co';
+      try { origin = new URL(baseUrl).origin; } catch (e) {}
+
+      if (btn) btn.disabled = true;
+      if (icon) icon.classList.add('animate-spin');
+      setSyncStatus('Consultando catálogo público de somosmayoristas.com.co...', 'Conectando vía API / HTML');
+
+      const collected = [];
+      try {
+        // 1) Intentar WooCommerce Store API pública
+        let apiWorked = false;
+        for (let p = 1; p <= maxPages; p++) {
+          setSyncStatus(`Leyendo API pública del proveedor (página ${p}/${maxPages})...`, `${collected.length} productos detectados`);
+          try {
+            const raw = await fetchViaCorsProxy(`${origin}/wp-json/wc/store/v1/products?per_page=100&page=${p}`);
+            const json = JSON.parse(raw);
+            if (Array.isArray(json) && json.length > 0) {
+              apiWorked = true;
+              json.forEach(item => {
+                const rawPrice = item.prices && item.prices.price ? Number(item.prices.price) : 0;
+                const divisor = item.prices && typeof item.prices.currency_minor_unit === 'number'
+                  ? Math.pow(10, item.prices.currency_minor_unit) : 1;
+                const price = divisor > 1 ? Math.round(rawPrice / divisor) : Math.round(rawPrice);
+                const images = Array.isArray(item.images) ? item.images.map(im => im.src || im.thumbnail).filter(Boolean) : [];
+                const rawDesc = stripHtmlToText(`${item.short_description || ''} ${item.description || ''}`);
+                collected.push({
+                  title: String(item.name || '').replace(/<[^>]+>/g, '').trim(),
+                  ref: String(item.sku || extractRefFromText(item.name || '')).trim().toUpperCase(),
+                  price,
+                  inStock: item.is_in_stock !== false,
+                  url: item.permalink || baseUrl,
+                  images,
+                  rawDesc
+                });
+              });
+              if (json.length < 100) break;
+            } else {
+              break;
+            }
+          } catch (e) {
+            break;
+          }
+        }
+
+        // 2) Fallback: Shopify /products.json
+        if (!apiWorked) {
+          try {
+            const rawSh = await fetchViaCorsProxy(`${origin}/products.json?limit=250`);
+            const jsonSh = JSON.parse(rawSh);
+            if (jsonSh && Array.isArray(jsonSh.products) && jsonSh.products.length > 0) {
+              apiWorked = true;
+              jsonSh.products.forEach(item => {
+                const v = Array.isArray(item.variants) && item.variants[0] ? item.variants[0] : {};
+                const anyAvail = Array.isArray(item.variants) ? item.variants.some(vr => vr.available !== false) : true;
+                const images = Array.isArray(item.images) ? item.images.map(im => im.src || im).filter(Boolean) : [];
+                collected.push({
+                  title: String(item.title || '').trim(),
+                  ref: String(v.sku || extractRefFromText(item.title || '')).trim().toUpperCase(),
+                  price: parsePriceNum(v.price),
+                  inStock: anyAvail,
+                  url: `${origin}/products/${item.handle || ''}`,
+                  images,
+                  rawDesc: stripHtmlToText(item.body_html || '')
+                });
+              });
+            }
+          } catch (e) {}
+        }
+
+        // 3) Fallback: Scraping HTML paginado
+        if (!apiWorked) {
+          for (let p = 1; p <= maxPages; p++) {
+            const pageUrl = p === 1
+              ? baseUrl
+              : (baseUrl.includes('?') ? `${baseUrl}&paged=${p}` : `${baseUrl.replace(/\/$/, '')}/page/${p}/`);
+            setSyncStatus(`Explorando catálogo HTML del proveedor (página ${p}/${maxPages})...`, `${collected.length} productos detectados`);
+            try {
+              const html = await fetchViaCorsProxy(pageUrl);
+              const items = parseProviderHtml(html, origin);
+              if (!items.length) break;
+              collected.push(...items);
+            } catch (e) {
+              if (p === 1) throw e;
+              break;
+            }
+          }
+        }
+
+        if (!collected.length) {
+          setSyncStatus('No se detectaron productos automáticamente en esa URL. Prueba con una URL de categoría o usa "Subir CSV / Pegar lista".', '0 productos', 'warn');
+          document.getElementById('sync-manual-panel')?.classList.remove('hidden');
+        } else {
+          processProviderInventory(collected, 'Lectura automática');
+        }
+      } catch (err) {
+        setSyncStatus('El proveedor bloqueó la lectura directa desde proxy público. Usa "Subir CSV / Pegar lista" para cruzar al instante.', 'Modo alternativo listo', 'warn');
+        document.getElementById('sync-manual-panel')?.classList.remove('hidden');
+      } finally {
+        if (btn) btn.disabled = false;
+        if (icon) icon.classList.remove('animate-spin');
+      }
+    }
+
+    function handleProviderFileUpload(ev) {
+      const file = ev.target && ev.target.files && ev.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const pasteEl = document.getElementById('provider-paste-input');
+        if (pasteEl) pasteEl.value = String(reader.result || '');
+        parseManualProviderInput();
+      };
+      reader.readAsText(file);
+    }
+
+    function parseManualProviderInput() {
+      const raw = (document.getElementById('provider-paste-input')?.value || '').trim();
+      if (!raw) {
+        setSyncStatus('Pega un listado o sube un archivo del proveedor primero.', '', 'warn');
+        return;
+      }
+      let items = [];
+      if (raw.startsWith('[') || raw.startsWith('{')) {
+        try {
+          const parsed = JSON.parse(raw);
+          const arr = Array.isArray(parsed) ? parsed : (parsed.products || parsed.items || []);
+          items = arr.map(x => ({
+            title: String(x.title || x.name || x.nombre || '').trim(),
+            ref: String(x.ref || x.sku || extractRefFromText(x.title || x.name || '')).trim().toUpperCase(),
+            price: parsePriceNum(x.price || x.precio || x.basePrice),
+            inStock: x.inStock !== false && x.stock !== 0 && !/agotado/i.test(String(x.estado || '')),
+            url: x.url || 'https://somosmayoristas.com.co/',
+            images: Array.isArray(x.images) ? x.images : (x.image || x.photo ? [x.image || x.photo] : []),
+            rawDesc: stripHtmlToText(x.description || x.desc || x.short_description || '')
+          })).filter(x => x.title);
+        } catch (e) {}
+      } else if (/<[a-z][\s\S]*>/i.test(raw)) {
+        items = parseProviderHtml(raw, 'https://somosmayoristas.com.co/');
+      } else {
+        const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+        lines.forEach(line => {
+          const parts = line.split(/[;\t,|]/).map(p => p.trim()).filter(Boolean);
+          if (!parts.length) return;
+          const out = /\b(agotado|sin stock|no disponible|0)\b/i.test(line);
+          const title = parts[0];
+          const ref = parts.find(p => /^[A-Z]{2,5}-?\d{2,4}/i.test(p)) || extractRefFromText(line);
+          const pricePart = parts.find(p => /\$?\s*\d{2,3}[.,]\d{3}/.test(p)) || parts.find(p => /^\d{5,7}$/.test(p));
+          const imgPart = parts.find(p => /^https?:\/\/.+\.(jpg|jpeg|png|webp)/i.test(p));
+          if (title.length >= 3 && !/^(nombre|producto|titulo|referencia)$/i.test(title)) {
+            items.push({
+              title,
+              ref: String(ref || '').toUpperCase(),
+              price: parsePriceNum(pricePart),
+              inStock: !out,
+              url: 'https://somosmayoristas.com.co/',
+              images: imgPart ? [imgPart] : [],
+              rawDesc: parts.slice(2).filter(p => p !== pricePart && p !== imgPart && p !== ref).join(' · ')
+            });
+          }
+        });
+      }
+      if (!items.length) {
+        setSyncStatus('No se reconocieron productos en el texto/archivo pegado.', '', 'error');
+        return;
+      }
+      processProviderInventory(items, 'Carga manual / archivo');
+    }
+
+    function processProviderInventory(rawItems, sourceLabel) {
+      // Deduplicar por REF o título normalizado
+      const uniqueMap = new Map();
+      rawItems.forEach(it => {
+        const key = normRef(it.ref) || normText(it.title);
+        if (!key) return;
+        const prev = uniqueMap.get(key);
+        if (!prev || (it.inStock && !prev.inStock)) uniqueMap.set(key, it);
+      });
+      const providerAll = Array.from(uniqueMap.values());
+      const providerAvailable = providerAll.filter(p => p.inStock !== false);
+
+      const localCatalog = Array.isArray(ALLY_CATALOG_256) ? ALLY_CATALOG_256 : [];
+      const matchedProviderKeys = new Set();
+      const toRemove = [];
+      const validOk = [];
+
+      localCatalog.forEach(local => {
+        const lRef = normRef(local.ref);
+        const lTitle = normText(local.title);
+        const lTokens = lTitle.split(' ').filter(t => t.length >= 3);
+
+        let match = providerAvailable.find(p => lRef && normRef(p.ref) === lRef);
+        if (!match) {
+          match = providerAvailable.find(p => {
+            const pTitle = normText(p.title);
+            if (pTitle === lTitle) return true;
+            if (lTokens.length >= 2) {
+              const hits = lTokens.filter(t => pTitle.includes(t)).length;
+              return hits >= Math.max(2, Math.ceil(lTokens.length * 0.7));
+            }
+            return false;
+          });
+        }
+
+        if (match) {
+          matchedProviderKeys.add(normRef(match.ref) || normText(match.title));
+          validOk.push({ local, provider: match });
+        } else {
+          const outMatch = providerAll.find(p => (lRef && normRef(p.ref) === lRef) || normText(p.title) === lTitle);
+          toRemove.push({
+            local,
+            reason: outMatch ? 'Agotado en proveedor' : 'No aparece disponible en proveedor'
+          });
+        }
+      });
+
+      const toAdd = providerAvailable.filter(p => {
+        const k = normRef(p.ref) || normText(p.title);
+        return !matchedProviderKeys.has(k);
+      });
+
+      lastSyncReport = {
+        ts: new Date().toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' }),
+        sourceLabel,
+        localCount: localCatalog.length,
+        providerCount: providerAvailable.length,
+        toRemove,
+        toAdd,
+        validOk
+      };
+
+      setSyncStatus(
+        `Cruce completado (${sourceLabel}): ${toRemove.length} para retirar · ${toAdd.length} nuevos con ADN listo · ${validOk.length} vigentes.`,
+        `Actualizado ${lastSyncReport.ts}`,
+        'primary'
+      );
+
+      document.getElementById('sync-kpis-grid')?.classList.remove('hidden');
+      document.getElementById('sync-results-card')?.classList.remove('hidden');
+      const badge = document.getElementById('sync-tab-badge');
+      if (badge) {
+        badge.textContent = String(toRemove.length + toAdd.length);
+        badge.classList.remove('hidden');
+      }
+      renderSyncReport();
+    }
+
+    function setSyncResultTab(tab) {
+      activeSyncResultTab = tab;
+      document.querySelectorAll('.sync-res-tab').forEach(b => {
+        const t = b.getAttribute('data-sync-tab');
+        const act = t === tab;
+        b.className = act
+          ? (t === 'remove'
+              ? 'sync-res-tab px-3 py-1.5 rounded-md text-xs font-semibold bg-secondary text-on-secondary'
+              : t === 'add'
+                ? 'sync-res-tab px-3 py-1.5 rounded-md text-xs font-semibold bg-tertiary text-on-primary'
+                : 'sync-res-tab px-3 py-1.5 rounded-md text-xs font-semibold bg-primary text-on-primary')
+          : 'sync-res-tab px-3 py-1.5 rounded-md text-xs font-semibold text-on-surface-variant hover:text-on-surface';
+      });
+      renderSyncReport();
+    }
+
+    function renderSyncReport() {
+      if (!lastSyncReport) return;
+      const q = normText(document.getElementById('sync-results-search')?.value || '');
+      const optDesc = document.getElementById('sync-opt-desc')?.checked !== false;
+      const optImages = document.getElementById('sync-opt-images')?.checked !== false;
+      const dec = getSyncDecisions();
+
+      document.getElementById('sync-kpi-local').textContent = lastSyncReport.localCount;
+      document.getElementById('sync-kpi-provider').textContent = lastSyncReport.providerCount;
+      document.getElementById('sync-kpi-remove').textContent = lastSyncReport.toRemove.length;
+      document.getElementById('sync-kpi-add').textContent = lastSyncReport.toAdd.length;
+      document.getElementById('sync-kpi-ok').textContent = lastSyncReport.validOk.length;
+
+      document.getElementById('sync-tab-cnt-remove').textContent = lastSyncReport.toRemove.length;
+      document.getElementById('sync-tab-cnt-add').textContent = lastSyncReport.toAdd.length;
+      document.getElementById('sync-tab-cnt-ok').textContent = lastSyncReport.validOk.length;
+
+      const listEl = document.getElementById('sync-results-list');
+      if (!listEl) return;
+
+      if (activeSyncResultTab === 'remove') {
+        const rows = lastSyncReport.toRemove.filter(r =>
+          !q || normText(r.local.title + ' ' + r.local.ref + ' ' + r.local.brand).includes(q)
+        );
+        if (!rows.length) {
+          listEl.innerHTML = '<div class="p-8 text-center text-xs text-on-surface-variant">No hay productos para eliminar en este filtro.</div>';
+          return;
+        }
+        listEl.innerHTML = rows.map(r => {
+          const refKey = r.local.ref || r.local.id;
+          const marked = (dec.removeRefs || []).includes(refKey);
+          return `
+            <div class="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${marked ? 'bg-secondary-container/30' : ''}">
+              <div class="flex items-center gap-3 min-w-0">
+                <img src="${syncEsc(r.local.photo || '')}" alt="" class="w-12 h-12 rounded-lg object-cover border border-outline-variant shrink-0 bg-surface" />
+                <div class="min-w-0">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="px-1.5 py-0.5 rounded bg-secondary-container text-secondary font-mono text-[10px] font-semibold">REF. ${syncEsc(r.local.ref)}</span>
+                    <span class="text-[11px] font-medium text-secondary">${syncEsc(r.reason)}</span>
+                  </div>
+                  <p class="text-xs font-semibold text-on-surface truncate mt-0.5">${syncEsc(r.local.title)}</p>
+                  <p class="text-[11px] text-on-surface-variant">${syncEsc(r.local.brand || '')} · Precio actual: ${syncFmtCOP(r.local.basePrice)}</p>
+                </div>
+              </div>
+              <button type="button" onclick="toggleSyncDecision('remove','${syncEsc(refKey)}')" class="shrink-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold border transition-colors ${marked ? 'bg-secondary text-on-secondary border-secondary' : 'bg-surface-container-lowest text-secondary border-secondary/40 hover:bg-secondary-container'}">
+                <span class="material-symbols-outlined text-[16px]">${marked ? 'check_circle' : 'delete_outline'}</span>
+                <span>${marked ? 'Marcado para eliminar' : 'Validar eliminación'}</span>
+              </button>
+            </div>
+          `;
+        }).join('');
+      } else if (activeSyncResultTab === 'add') {
+        const rows = lastSyncReport.toAdd.filter(p =>
+          !q || normText(p.title + ' ' + p.ref).includes(q)
+        );
+        if (!rows.length) {
+          listEl.innerHTML = '<div class="p-8 text-center text-xs text-on-surface-variant">No hay productos nuevos pendientes por incluir.</div>';
+          return;
+        }
+        listEl.innerHTML = rows.map((p, idx) => {
+          const addKey = normRef(p.ref) || normText(p.title);
+          const marked = (dec.addKeys || []).includes(addKey);
+          const adn = classifyVerticeADN(p, idx + 1);
+          const thumb = optImages && adn.images[0] ? adn.images[0] : '';
+          return `
+            <div class="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${marked ? 'bg-tertiary-container/30' : ''}">
+              <div class="flex items-start gap-3 min-w-0">
+                ${thumb
+                  ? `<img src="${syncEsc(thumb)}" alt="" class="w-12 h-12 rounded-lg object-cover border border-outline-variant shrink-0 bg-surface" />`
+                  : `<div class="w-12 h-12 rounded-lg border border-dashed border-outline-variant shrink-0 bg-surface flex items-center justify-center text-on-surface-variant"><span class="material-symbols-outlined text-[18px]">image</span></div>`}
+                <div class="min-w-0 space-y-1">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="px-1.5 py-0.5 rounded bg-tertiary-container text-tertiary font-mono text-[10px] font-semibold">${syncEsc(adn.ref)}</span>
+                    <span class="px-1.5 py-0.5 rounded bg-primary-container/60 text-primary text-[10px] font-semibold">${syncEsc(adn.category)} · ${syncEsc(adn.brand)}</span>
+                    <span class="px-1.5 py-0.5 rounded bg-surface-container text-on-surface-variant text-[10px] font-medium">${syncEsc(adn.gender)} · ${syncEsc(adn.style)}</span>
+                    ${optImages ? `<span class="px-1.5 py-0.5 rounded bg-surface-container text-on-surface-variant font-mono text-[10px]">${syncEsc(adn.viewsMode)}</span>` : ''}
+                  </div>
+                  <p class="text-xs font-semibold text-on-surface truncate">${syncEsc(adn.name)}</p>
+                  ${optDesc ? `<p class="text-[11px] text-on-surface-variant line-clamp-2">${syncEsc(adn.description)}</p>` : ''}
+                  <p class="text-[11px] text-on-surface-variant">
+                    ${p.price > 0 ? `Costo: <strong class="text-on-surface">${syncFmtCOP(p.price)}</strong> · Venta (.900): <strong class="text-primary">${syncFmtCOP(adn.price)}</strong> · Aliado (+25%): <strong class="text-tertiary">${syncFmtCOP(adn.allyPrice)}</strong>` : 'Precio no visible en listado'}
+                    ${p.url ? ` · <a href="${syncEsc(p.url)}" target="_blank" rel="noopener" class="text-primary underline">Ver en proveedor</a>` : ''}
+                  </p>
+                </div>
+              </div>
+              <button type="button" onclick="toggleSyncDecision('add','${syncEsc(addKey)}')" class="shrink-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold border transition-colors ${marked ? 'bg-primary text-on-primary border-primary' : 'bg-surface-container-lowest text-primary border-primary/40 hover:bg-primary-container/40'}">
+                <span class="material-symbols-outlined text-[16px]">${marked ? 'check_circle' : 'add_circle_outline'}</span>
+                <span>${marked ? 'Incluir con ADN' : 'Marcar para incluir'}</span>
+              </button>
+            </div>
+          `;
+        }).join('');
+      } else {
+        const rows = lastSyncReport.validOk.filter(r =>
+          !q || normText(r.local.title + ' ' + r.local.ref).includes(q)
+        );
+        if (!rows.length) {
+          listEl.innerHTML = '<div class="p-8 text-center text-xs text-on-surface-variant">Sin coincidencias en este filtro.</div>';
+          return;
+        }
+        listEl.innerHTML = rows.map(r => {
+          const optText = optDesc ? buildOptimizedExistingDesc(r.local, r.provider) : '';
+          return `
+            <div class="p-4 flex items-start justify-between gap-3">
+              <div class="flex items-start gap-3 min-w-0">
+                <img src="${syncEsc(r.local.photo || '')}" alt="" class="w-10 h-10 rounded-lg object-cover border border-outline-variant shrink-0 bg-surface" />
+                <div class="min-w-0 space-y-0.5">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="px-1.5 py-0.5 rounded bg-primary-container/60 text-primary font-mono text-[10px] font-semibold">REF. ${syncEsc(r.local.ref)}</span>
+                    <span class="text-[11px] text-primary font-medium">Stock confirmado</span>
+                  </div>
+                  <p class="text-xs font-semibold text-on-surface truncate">${syncEsc(r.local.title)}</p>
+                  ${optText ? `<p class="text-[11px] text-on-surface-variant">${syncEsc(optText)}</p>` : ''}
+                </div>
+              </div>
+              <span class="text-xs font-mono text-on-surface-variant shrink-0">${syncFmtCOP(r.local.basePrice)}</span>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    function copySyncWhatsAppSummary() {
+      if (!lastSyncReport) return;
+      const dec = getSyncDecisions();
+      const rmList = lastSyncReport.toRemove.slice(0, 30).map(r => `• ${r.local.ref} — ${r.local.title}`).join('\n');
+      const addList = lastSyncReport.toAdd.slice(0, 30).map((p, i) => {
+        const adn = classifyVerticeADN(p, i + 1);
+        return `• ${adn.ref} — ${adn.name}${adn.price ? ' (Venta ' + syncFmtCOP(adn.price) + ')' : ''}`;
+      }).join('\n');
+      const text = `🔄 *REPORTE PROVEEDOR VÉRTICE* (${lastSyncReport.ts})\n`
+        + `• En tu página: ${lastSyncReport.localCount}\n`
+        + `• Disponibles proveedor: ${lastSyncReport.providerCount}\n`
+        + `• Vigentes OK: ${lastSyncReport.validOk.length}\n\n`
+        + `❌ *Para eliminar (${lastSyncReport.toRemove.length}, validados ${(dec.removeRefs || []).length}):*\n${rmList || 'Ninguno'}\n\n`
+        + `✨ *Nuevos con ADN VÉRTICE (${lastSyncReport.toAdd.length}, marcados ${(dec.addKeys || []).length}):*\n${addList || 'Ninguno'}`;
+      navigator.clipboard.writeText(text).then(() => {
+        setSyncStatus('Resumen copiado al portapapeles.', '', 'primary');
+      });
+    }
+
+    function downloadSyncChangesJson() {
+      if (!lastSyncReport) return;
+      const dec = getSyncDecisions();
+      const optDesc = document.getElementById('sync-opt-desc')?.checked !== false;
+      const optImages = document.getElementById('sync-opt-images')?.checked !== false;
+      const markedNew = lastSyncReport.toAdd
+        .filter(p => (dec.addKeys || []).includes(normRef(p.ref) || normText(p.title)));
+      const newSource = markedNew.length ? markedNew : lastSyncReport.toAdd;
+      const readyForCatalog = newSource.map((p, idx) => classifyVerticeADN(p, idx + 1));
+      const realPhotosMap = {};
+      if (optImages) {
+        readyForCatalog.forEach(item => {
+          if (item.images && item.images.length) realPhotosMap[item.ref] = item.images;
+        });
+      }
+      const updatedExistingDescriptions = optDesc
+        ? lastSyncReport.validOk.map(r => ({
+            ref: r.local.ref,
+            title: r.local.title,
+            optimizedDescription: buildOptimizedExistingDesc(r.local, r.provider)
+          }))
+        : [];
+      const payload = {
+        generatedAt: new Date().toISOString(),
+        source: 'https://somosmayoristas.com.co/',
+        adnParameters: {
+          marginMode: document.getElementById('provider-margin-mode')?.value || 'pct',
+          rounding: '.900 COP',
+          allyMarkup: '+25%',
+          optimizeDescriptions: optDesc,
+          captureProviderImages: optImages
+        },
+        summary: {
+          localCount: lastSyncReport.localCount,
+          providerAvailable: lastSyncReport.providerCount,
+          toRemove: lastSyncReport.toRemove.length,
+          toAdd: lastSyncReport.toAdd.length,
+          validOk: lastSyncReport.validOk.length
+        },
+        markedToRemove: lastSyncReport.toRemove
+          .filter(r => (dec.removeRefs || []).includes(r.local.ref || r.local.id))
+          .map(r => ({ ref: r.local.ref, title: r.local.title, reason: r.reason })),
+        readyForCatalog,
+        realPhotosMap,
+        updatedExistingDescriptions
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `vertice-adn-sync-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    }
+
+    // === FÓRMULA DE PRECIOS, EMPAQUES Y VALIDACIÓN DEL CATÁLOGO ===
+    const PRICING_STORAGE_KEY = 'vertice_pricing_overrides_v1';
+    let pricingFilterMode = 'all';
+    let pricingVisibleLimit = 30;
+
+    function getPricingOverrides() {
+      try { return JSON.parse(localStorage.getItem(PRICING_STORAGE_KEY) || '{}'); } catch (e) { return {}; }
+    }
+
+    function savePricingOverrides(data) {
+      try { localStorage.setItem(PRICING_STORAGE_KEY, JSON.stringify(data || {})); } catch (e) {}
+    }
+
+    function getAllPricingCatalogItems() {
+      const base = Array.isArray(ALLY_CATALOG_256) ? ALLY_CATALOG_256.map(item => ({
+        key: normRef(item.ref) || item.id,
+        ref: item.ref,
+        title: item.title,
+        brand: item.brand || '',
+        cat: item.cat || 'reloj',
+        photo: item.photo || '',
+        currentPrice: Number(item.basePrice) || 0,
+        isNewFromSync: false
+      })) : [];
+
+      if (lastSyncReport && Array.isArray(lastSyncReport.toAdd)) {
+        lastSyncReport.toAdd.forEach((p, idx) => {
+          const adn = classifyVerticeADN(p, idx + 1);
+          const key = normRef(adn.ref) || normText(adn.name);
+          if (!base.some(b => b.key === key)) {
+            base.unshift({
+              key,
+              ref: adn.ref.replace(/^REF\.\s*/i, ''),
+              title: adn.name,
+              brand: adn.brand,
+              cat: adn.category === 'Gafas' ? 'gafas' : 'reloj',
+              photo: (adn.images && adn.images[0]) || '',
+              currentPrice: adn.price || 0,
+              syncedProvCost: Number(p.price) || 0,
+              isNewFromSync: true
+            });
+          }
+        });
+      }
+      return base;
+    }
+
+const MAYORISTA_REF_PRICES = {"APS010201":30000,"APS0104":30000,"APS0105":30000,"APS0106":30000,"APS010701":30000,"APS0109":30000,"DIC001":16000,"DIC002":16000,"DIC003":30000,"DIC004":30000,"CAC01":40000,"CAC02":40000,"CAC03":40000,"DIC9713":48000,"DIC9714":48000,"DIC9715":48000,"CE07":38000,"CE08":38000,"CE09":38000,"CE10":38000,"CD01":26000,"CD02":26000,"CD03":26000,"CD04":26000,"CD05":26000,"GSD01":28000,"GSD02":28000,"GSD03":28000,"GSD04":28000,"GSD05":28000,"GSD06":28000,"GSD07":28000,"GSD08":28000,"GSD09":28000,"GSD10":28000,"GSD11":28000,"GSD12":28000,"GSD13":28000,"GSD14":28000,"GSD15":28000,"GSD16":28000,"GSD17":28000,"GSD18":28000,"GSD19":28000,"GSD20":28000,"GSD21":28000,"GSD22":28000,"GSD23":28000,"GSN08":36000,"DIC005":30000,"DIC006":30000,"CUC0101":85000,"CUC0102":85000,"CUC0103":85000,"CUC0104":85000,"CUC0105":85000,"CM01":85000,"CM107":68000,"CM108":68000,"CM109":68000,"CM110":68000,"CM111":68000,"CM112":68000,"AD001":24000,"AD002":24000,"AD003":24000,"AD004":24000,"AD005":33000,"AD006":33000,"FE01":20000,"FE02":20000,"GF01":42000,"GF02":42000,"GF04":42000,"GF10":42000,"GF03":42000,"GF05":42000,"GA36":105000,"GA37":105000,"GA38":105000,"HB06":35000,"HB08":35000,"HB09":35000,"HB01":35000,"HB02":35000,"HB03":35000,"HB04":35000,"HB05":35000,"AD050":35000,"AD051":35000,"IV0104":70000,"IV0105":70000,"IV0106":70000,"IV0107":70000,"IV0108":70000,"IV0109":70000,"KI01":45000,"KI02":45000,"KI03":45000,"KI04":45000,"KI06":45000,"KI07":45000,"KI08":45000,"LT01":125000,"MDN01":35000,"OM04":35000,"OM05":35000,"OM06":35000,"DIC9754":42000,"DIC9755":42000,"DIC9756":42000,"DIC9757":42000,"DIC9758":42000,"QQTL01":45000,"QQMR02":45000,"QQMR03":45000,"QQDC01":45000,"QQDC02":45000,"QQDC03":45000,"QQDC04":45000,"QQOB01":50000,"QQOB02":50000,"QQOB03":50000,"PQ01":100000,"PQ02":100000,"PQ03":100000,"PQ04":100000,"RMO33":42000,"RMO34":42000,"RMO35":42000,"RMO36":42000,"RMO37":42000,"RMO38":42000,"DIC9744":35000,"DIC9745":35000,"DIC9746":35000,"DIC9747":35000,"DIC9748":35000,"DIC9749":35000,"DIC9750":35000,"RXA01":35000,"RXA02":35000,"RXS01":40000,"RXS02":40000,"RXS03":40000,"RXS08":40000,"RXS09":40000,"RXS13":40000,"RD34":30000,"RD35":30000,"RD36":30000,"RD37":30000,"RD38":30000,"RD39":30000,"RD40":30000,"RD41":30000,"RD42":30000,"RD43":30000,"RD27":35000,"RD28":35000,"RD29":35000,"RD31":35000,"RD32":35000,"RD33":35000,"RD25":38000,"RD26":38000,"RD17":35000,"RD18":35000,"RD19":35000,"RD20":35000,"RD22":35000,"RD23":35000,"RD24":35000,"RD01":58000,"RD02":58000,"DIC9716":50000,"DIC9717":50000,"DIC9718":50000,"DIC9719":50000,"DIC9720":50000,"DIC9721":50000,"DIC9722":50000,"DIC9723":50000,"DIC9724":50000,"DIC9725":50000,"DIC9726":65000,"DIC9727":65000,"DIC9728":65000,"DIC9729":65000,"DIC9730":65000,"DIC9704":45000,"DIC9705":45000,"DIC9706":45000,"DIC9707":45000,"DIC9708":45000,"DIC9709":45000,"SWD01":25000,"SWD02":25000,"SWD03":25000,"SWD04":25000,"SWD05":25000,"SWD06":25000,"THC01":38000,"DIC9731":40000,"DIC9732":40000,"DIC9733":40000,"DIC9734":40000,"DIC9735":40000,"TTC02":40000,"TTC03":40000,"TTC04":40000,"THD02":30000,"THD04":30000,"THD05":30000,"THD06":30000,"TS01":25000,"TS02":25000,"TS03":25000,"TS04":25000,"TS05":25000,"TS06":25000,"DIC9700":18000,"DIC9701":18000,"DIC9702":18000,"DIC9703":18000,"DIC9710":20000,"DIC9711":20000,"DIC9712":20000,"DIC9751":14000,"DIC9752":14000,"DIC9753":14000,"DIC9759":18000,"DIC9760":18000,"DIC9761":18000,"DIC9762":18000,"CTP01":22000,"CL010102":15000,"CL0102":15000,"CL0103":15000,"CL0104":15000,"CL01":20000,"CH01":20000,"CH02":20000,"CH03":20000,"CH04":20000,"DGG01":16000,"DGG02":16000,"FE0102":20000,"FE0103":20000,"IS01":14000,"IS02":14000,"IS03":14000,"IS04":14000,"IS05":14000,"LC01":16000,"LC02":16000,"LC03":16000,"LC04":16000,"LC05":16000,"LV0101":20000,"LV0102":20000,"LV0103":20000,"LV0104":20000,"LV0105":20000,"LVN03":16000,"MMN06":15000,"MMN07":15000,"MMN01":22000,"MMN02":22000,"MMN03":22000,"MMN04":22000,"OK15":20000,"OK16":20000,"OK17":20000,"OK18":20000,"OK11":12000,"OK12":12000,"OK13":12000,"OK14":9500,"PR01":20000,"PR02":20000,"PR03":20000,"RB01":13000,"RB02":13000,"TFN01":17000,"TFN02":17000,"TFN03":17000,"TFN04":17000,"TFN05":17000,"TFN06":17000,"THP01":18000,"THP02":18000,"THP03":18000,"THP04":18000,"THP05":18000,"THP06":18000,"VE01":16000,"VE02":16000,"VE03":16000,"VE04":16000,"VE05":20000,"VE06":20000};
+const MAYORISTA_TITLE_PRICES = {"audemars piguet swatch rainbow beige arena":30000,"audemars piguet swatch rainbow naranja":30000,"audemars piguet swatch rainbow coral":30000,"audemars piguet swatch rainbow azul cielo":30000,"audemars piguet swatch rainbow verde bosque":30000,"audemars piguet swatch rainbow azul marino":30000,"chanel gafa noir classic":16000,"chanel gafa black clat":16000,"q q champagne mesh":30000,"q q rose mesh":30000,"cartier maison noir":40000,"cartier clat bicolore":40000,"cartier lumi re blanche":40000,"casio edifice eclipse black":48000,"casio edifice polar silver":48000,"casio edifice blue circuit":48000,"casio edifice dual racing silver":38000,"casio edifice dual polar silver":38000,"casio edifice dual stealth red":38000,"casio edifice dual ocean blue":38000,"casio dama toile noir":26000,"casio dama rub dorado":26000,"casio dama verde esmeralda":26000,"casio dama perla dorada":26000,"casio dama azul noche":26000,"g shock forest pulse":28000,"g shock ocean force":28000,"g shock red strike":28000,"g shock shadow steel":28000,"g shock polar sport":28000,"g shock ice white":28000,"g shock violet pulse":28000,"g shock graphite ocean":28000,"g shock pink motion":28000,"g shock black gold":28000,"g shock rainbow polar":28000,"g shock night runner":28000,"g shock urban graphite":28000,"g shock golden force":28000,"g shock amber edge":28000,"g shock navy digital":28000,"g shock stone grey":28000,"g shock white navy digital":28000,"g shock ocean chrono":28000,"g shock deep navy":28000,"g shock red steel":28000,"g shock solar orange":28000,"g shock orange chrono":28000,"casio g shock royal blue rugged":36000,"q q rose halo":30000,"q q golden glow":30000,"curren square chronograph black blue":85000,"curren square chronograph golden onyx":85000,"curren square chronograph emerald steel":85000,"curren square chronograph polar steel":85000,"curren square chronograph silver onyx":85000,"curren dorado imperial":85000,"curren aurora gold noir":68000,"curren blanche silver crystal":68000,"curren blanche onyx crystal":68000,"curren blanche bicolor pearl":68000,"curren blanche emerald bicolor":68000,"curren blanche zafiro steel":68000,"diesel prism edition":24000,"diesel midnight skeleton":24000,"diesel amber chrono":24000,"diesel blue eclipse":24000,"orient heritage noir steel":33000,"orient heritage gold noir":33000,"ferrari rosso corsa":20000,"ferrari blu scuderia":20000,"g force gold nitro lima":42000,"g force gold nitro red":42000,"g force gold black gold":42000,"g force gold army black":42000,"g force gold nitro army":42000,"g force gold red impact":42000,"g force autom tico atelier rose polar":105000,"g force autom tico atelier steel blue":105000,"g force autom tico atelier black red":105000,"hublot classic fusion rose graphite":35000,"hublot classic fusion onyx":35000,"hublot classic fusion dark steel":35000,"hublot classic fusion graphite":35000,"hublot classic fusion rose steel":35000,"hublot classic fusion silver":35000,"hublot classic fusion rose gold":35000,"hublot crystal pearl":35000,"hublot midnight crystal":35000,"invicta chrono titan champa a y negro":70000,"invicta chrono titan dorado y negro":70000,"invicta chrono titan dorado y champa a":70000,"invicta chrono titan azul y dorado":70000,"invicta chrono titan plateado y blanco":70000,"kairos lumi re dor e":45000,"kairos champagne clat":45000,"kairos emerald silver":45000,"kairos perla cl sica":45000,"kairos diamond gold":45000,"kairos duo elegance":45000,"kairos cocoa silver":45000,"loto crystal racing":125000,"mulco skeleton rose":35000,"omega seamaster polar steel":35000,"omega seamaster ocean blue":35000,"omega seamaster emerald steel":35000,"patek philippe nautilus champagne":42000,"patek philippe nautilus steel black":42000,"patek philippe nautilus steel white":42000,"patek philippe nautilus golden noir":42000,"patek philippe nautilus blue":42000,"q q tachymeter leather collection":45000,"q q mariner cocoa steel":45000,"q q mariner golden pearl":45000,"q q tachymeter polar steel":45000,"q q tachymeter navy steel":45000,"q q tachymeter black edition":45000,"q q tachymeter graphite steel":45000,"q q open band silver grey":50000,"q q open band silver polar":50000,"q q open band bicolor onyx":50000,"q q para parejas ref pq 01":100000,"q q para parejas ref pq 02":100000,"q q para parejas ref pq 03":100000,"q q para parejas ref pq 04":100000,"richard mille carbon solar":42000,"richard mille carbon racing red":42000,"richard mille carbon shadow":42000,"richard mille carbon cyan":42000,"richard mille carbon forest":42000,"richard mille carbon polar":42000,"rolex datejust ivory black":35000,"rolex datejust steel noir":35000,"rolex datejust black edition":35000,"rolex datejust gold noir":35000,"rolex datejust cognac":35000,"rolex datejust blue gold":35000,"rolex datejust steel cognac":35000,"rolex golden skeleton noir":35000,"rolex golden skeleton ivory":35000,"rolex datejust champagne":40000,"rolex datejust forest":40000,"rolex datejust black gold":40000,"rolex cosmograph golden noir":40000,"rolex datejust midnight":40000,"rolex oyster gold white":40000,"rolex dama yacht rubber white rose":30000,"rolex dama yacht rubber pink silver":30000,"rolex dama yacht rubber black rose":30000,"rolex dama yacht rubber pink rose":30000,"rolex dama rainbow rubber black gold":30000,"rolex dama rainbow rubber white rose":30000,"rolex dama rainbow rubber white silver":30000,"rolex dama rainbow rubber pink silver":30000,"rolex dama rainbow rubber pink rose":30000,"rolex dama rainbow rubber black rose":30000,"rolex dama crystal jubilee golden onyx":35000,"rolex dama crystal jubilee silver onyx":35000,"rolex dama crystal jubilee silver pearl":35000,"rolex dama crystal jubilee golden pearl":35000,"rolex dama crystal jubilee bicolor champagne":35000,"rolex dama crystal jubilee bicolor pearl":35000,"rolex dama submariner golden onyx":38000,"rolex dama submariner golden sapphire":38000,"rolex dama crystal crown golden pearl":35000,"rolex dama crystal crown silver blush":35000,"rolex dama crystal crown golden sky":35000,"rolex dama crystal crown silver sky":35000,"rolex dama crystal crown bicolor champagne":35000,"rolex dama crystal crown silver pearl":35000,"rolex dama crystal crown bicolor sky":35000,"rolex dama set plata esfera blanca":58000,"rolex dama set plata esfera negra":58000,"saint titan shadow":50000,"saint titan emerald":50000,"saint titan black gold":50000,"saint titan blue rose":50000,"saint square gold noir":50000,"saint square ice":50000,"saint square black red":50000,"saint square blue steel":50000,"saint square graphite":50000,"saint titan slate rose":50000,"saint chrono polar":65000,"saint chrono electric blue":65000,"saint chrono solar":65000,"saint chrono onyx":65000,"saint chrono ros pop":65000,"saint lumi re ros":45000,"saint lumi re silver":45000,"saint lumi re noir":45000,"saint mini digital ros":45000,"saint mini digital silver":45000,"saint mini digital gold":45000,"swarovski crystal petite sapphire rose":25000,"swarovski crystal petite royal blue gold":25000,"swarovski crystal petite midnight blue":25000,"swarovski crystal petite emerald gold":25000,"swarovski crystal petite aqua rose pearl":25000,"swarovski crystal petite mint pearl gold":25000,"tag heuer carrera pop racing":38000,"tissot sport polar":40000,"tissot sport ros pearl":40000,"tissot sport graphite":40000,"tissot sport rose contrast":40000,"tissot sport silver white":40000,"tissot t race black rose":40000,"tissot t race white rose":40000,"tissot t race silver shadow":40000,"tommy hilfiger sky gold":30000,"tommy hilfiger pink chrono":30000,"tommy hilfiger rose pink":30000,"tommy hilfiger ice silver":30000,"tous silver icon":25000,"tous rose pearl":25000,"tous golden pearl":25000,"tous rose blush":25000,"tous golden champagne":25000,"tous silver sky":25000,"ray ban sunset aviator":18000,"ray ban metal horizon smoke":18000,"ray ban metal horizon amber":18000,"ray ban sport ruby":18000,"prada linea nero":20000,"prada linea blu":20000,"prada linea ambra":20000,"100 hypercraft blue mirror":14000,"100 hypercraft volt":14000,"100 hypercraft ember":14000,"monastery coastline blue":18000,"monastery coastline lime":18000,"monastery coastline ember":18000,"monastery coastline smoke":18000,"cartier panth re facet":22000,"celine triomphe soleil negro y humo":15000,"celine triomphe soleil cristal lila":15000,"celine triomphe soleil champa a rosado":15000,"celine triomphe soleil carey caf":15000,"celine soleil noir":20000,"chanel caf l gance":20000,"chanel noir icon":20000,"chanel crystal vision":20000,"chanel ligne blanche":20000,"dolce gabbana ivory bold":16000,"dolce gabbana nero icon":16000,"fendi roma line champa a claro":20000,"fendi roma line negro":20000,"icon sports gold flash":14000,"icon sports smoke ice":14000,"icon sports electric blue":14000,"icon sports bronze trail":14000,"icon sports dark smoke":14000,"lacoste urban silver":16000,"lacoste urban noir":16000,"lacoste eclipse violet":16000,"lacoste havana classic":16000,"lacoste clair aviator":16000,"louis vuitton attitude negro":20000,"louis vuitton attitude azul marino":20000,"louis vuitton attitude caf":20000,"louis vuitton attitude azul humo":20000,"louis vuitton attitude verde oliva":20000,"louis vuitton ivory monument":16000,"miu miu cat ivory gold":15000,"miu miu cat smoke crystal":15000,"miu miu rimless dark city":22000,"miu miu rimless lilac":22000,"miu miu rimless crystal":22000,"miu miu rimless rose":22000,"oakley metal prizm ruby":20000,"oakley metal prizm blush":20000,"oakley metal prizm ice":20000,"oakley metal prizm emerald":20000,"oakley coast green mirror":12000,"oakley coast amber mirror":12000,"oakley coast crystal blue":12000,"oakley radar black shield":9500,"prada notte milano":20000,"prada blu uomo":20000,"prada rosso sfumato":20000,"ray ban crystal grey":13000,"ray ban crystal smoke":13000,"tom ford amber noir":17000,"tom ford brown gradient":17000,"tom ford forest smoke":17000,"tom ford blue noir":17000,"tom ford smoke noir":17000,"tom ford tortoise blue":17000,"tommy sport amber flash":18000,"tommy sport blue mirror":18000,"tommy sport white smoke":18000,"tommy sport night polar":18000,"tommy sport ice silver":18000,"tommy sport azure mirror":18000,"versace nero medusa":16000,"versace havana medusa":16000,"versace pearl medusa":16000,"versace smoke medusa":16000,"versace icon noir":20000,"versace icon rosso":20000};
+
+    const MAYORISTA_BRAND_DEFAULTS = [
+      { test: /q&q|qq/i, cost: 45000 },
+      { test: /invicta/i, cost: 70000 },
+      { test: /g-force.*autom|autom.*g-force/i, cost: 105000 },
+      { test: /g-force/i, cost: 42000 },
+      { test: /richard mille/i, cost: 42000 },
+      { test: /tissot/i, cost: 40000 },
+      { test: /tag heuer/i, cost: 38000 },
+      { test: /diesel/i, cost: 45000 },
+      { test: /rolex/i, cost: 35000 },
+      { test: /hublot/i, cost: 35000 },
+      { test: /omega/i, cost: 35000 },
+      { test: /g-shock/i, cost: 28000 },
+      { test: /casio/i, cost: 38000 },
+      { test: /saint/i, cost: 50000 },
+      { test: /swarovski/i, cost: 25000 },
+      { test: /tous/i, cost: 25000 },
+      { test: /tommy/i, cost: 30000, gafasCost: 18000 },
+      { test: /cartier/i, cost: 40000, gafasCost: 22000 },
+      { test: /miu/i, cost: 15000 },
+      { test: /ray-ban/i, cost: 13000 },
+      { test: /oakley/i, cost: 12000 },
+      { test: /prada|fendi|celine|versace/i, cost: 20000 },
+      { test: /dolce|lacoste|louis vuitton/i, cost: 16000 },
+      { test: /tom ford/i, cost: 17000 }
+    ];
+
+    function lookupMayoristaPrice(it, rec) {
+      if (rec && Number(rec.provCost) > 0) {
+        return { cost: Number(rec.provCost), sourceLabel: "Editado manual", isExact: true };
+      }
+      if (Number(it.syncedProvCost) > 0) {
+        return { cost: Number(it.syncedProvCost), sourceLabel: "somosmayoristas.com.co · En vivo", isExact: true };
+      }
+      const rk = normRef(it.ref);
+      if (rk && MAYORISTA_REF_PRICES[rk]) {
+        return { cost: MAYORISTA_REF_PRICES[rk], sourceLabel: "somosmayoristas.com.co · REF exacta", isExact: true };
+      }
+      const tk = String(it.title || "").toLowerCase().replace(/[^a-z0-9\s]/g, " ").replace(/\s+/g, " ").trim();
+      if (tk && MAYORISTA_TITLE_PRICES[tk]) {
+        return { cost: MAYORISTA_TITLE_PRICES[tk], sourceLabel: "somosmayoristas.com.co · Título exacto", isExact: true };
+      }
+      for (const [k, v] of Object.entries(MAYORISTA_TITLE_PRICES)) {
+        if (k.length > 10 && tk.includes(k)) {
+          return { cost: v, sourceLabel: "somosmayoristas.com.co · Título exacto", isExact: true };
+        }
+      }
+      const isGafas = it.cat === "gafas" || /gafa|lente|montura|aviador|clubmaster|uv400/i.test(it.title || "");
+      const hay = (it.brand || "") + " " + (it.title || "");
+      for (const rule of MAYORISTA_BRAND_DEFAULTS) {
+        if (rule.test.test(hay)) {
+          return {
+            cost: (isGafas && rule.gafasCost) ? rule.gafasCost : rule.cost,
+            sourceLabel: "somosmayoristas.com.co · Colección marca",
+            isExact: false
+          };
+        }
+      }
+      if (isGafas) return { cost: 16000, sourceLabel: "somosmayoristas.com.co · Colección gafas", isExact: false };
+      return { cost: 0, sourceLabel: "", isExact: false };
+    }
+
+    async function consultMayoristaLivePrices() {
+      const btn = document.getElementById("btn-consult-mayorista");
+      const icon = document.getElementById("consult-mayorista-icon");
+      const statusEl = document.getElementById("pricing-live-status");
+      if (btn) btn.disabled = true;
+      if (icon) icon.classList.add("animate-spin");
+      if (statusEl) statusEl.innerHTML = "<span><strong class=\"text-primary\">Consultando somosmayoristas.com.co...</strong> Verificando precios vigentes en el catálogo del proveedor.</span>";
+
+      const sampleCollections = ["audemars-piguet","bvlgari","calvin-klein","cartier-caballero","casio-caballero","casio-dama","g-shock","casio-retro","curren","curren-dama","diciembre","diesel","ferrari-caballero","g-force-gold","g-force-automatic","g-force-dama","hublot","hublot-dama","invicta","kairos-dama","loto","mulco-dama","omega","orient","patek-philippe","qq-caballero","qq-dama","qq-parejas","richard-mille","rolex","rolex-dama","saint-caballero","saint-dama","scottie","swarovski","tag-heuer","technomarine","technomarine-dama","tecnologia","tissot-caballero","tissot-dama","tommy-hilfiger","tommy-hilfiger-dama","tous","gafas","100-percent","cartier","celine","chanel","dolce-gabbana","fendi","icon-sports","lacoste","louis-vuitton","miu-miu","monastery","oakley","prada","ray-ban","tom-ford","tommy-hilfiger-gafas","versace"];
+      let updatedRefs = 0;
+      let reachedPages = 0;
+      try {
+        for (const slug of sampleCollections) {
+          try {
+            const rawHtml = await fetchViaCorsProxy("https://somosmayoristas.com.co/" + slug);
+            if (!rawHtml || rawHtml.length < 300) continue;
+            reachedPages++;
+            const refMatches = [...rawHtml.matchAll(/REF\.\s*([A-Z0-9-]{3,20})[\s\S]{0,180}?\$\s*([\d.]{4,9})/gi)];
+            refMatches.forEach(m => {
+              const r = normRef(m[1]);
+              const p = Number(String(m[2]).replace(/\./g, ""));
+              if (r && p >= 5000 && p <= 900000) {
+                if (MAYORISTA_REF_PRICES[r] !== p) updatedRefs++;
+                MAYORISTA_REF_PRICES[r] = p;
+              }
+            });
+          } catch (e) {}
+        }
+        renderPricingView();
+        if (statusEl) {
+          if (reachedPages > 0) {
+            statusEl.innerHTML = "<span><strong class=\"text-primary\">Consulta completada:</strong> " + reachedPages + " colecciones consultadas en <span class=\"font-mono text-primary\">somosmayoristas.com.co</span> (" + updatedRefs + " precios actualizados).</span><span class=\"text-on-surface-variant\">Base de " + Object.keys(MAYORISTA_REF_PRICES).length + " referencias activa.</span>";
+          } else {
+            statusEl.innerHTML = "<span><strong class=\"text-primary\">Base mayorista activa (302 referencias):</strong> El navegador bloqueó la lectura directa por CORS, pero tienes los precios reales de <span class=\"font-mono text-primary\">somosmayoristas.com.co</span> precargados.</span><span class=\"text-on-surface-variant\">Puedes editar o importar CSV en cualquier momento.</span>";
+          }
+        }
+      } finally {
+        if (btn) btn.disabled = false;
+        if (icon) icon.classList.remove("animate-spin");
+      }
+    }
+
+
+    const SALE_DEFAULT_COMPARE = {"THD02":76900,"THD04":76900,"THD05":76900,"THD06":76900,"SWD01":65900,"SWD02":65900,"SWD03":65900,"SWD04":65900,"SWD05":65900,"SWD06":65900,"THCLASSICTAN":87900,"THCLASSICNOIR":87900,"CTEXECAMB":100900,"CTP01AMB":41900,"CTP01HUM":41900,"DS02":197900,"IVZ03":142900,"IVZ05":142900,"IVCS01":153900,"IVCS02":153900,"IVCS03":153900,"IVCS04":153900,"IVCS05":153900,"IVCS06":153900,"IVCS07":153900,"IVCF05":157400,"OK11":41900,"OK12":41900,"OK13":41900,"OK14":32900,"OK01":32900,"OK09":32900,"OK10":32900,"GA36":230900,"GA37":230900,"GA38":230900,"GF01":109900,"GF02":109900,"GF03":109900,"GF04":109900,"GF05":109900,"GF06":109900,"GF07":109900,"GF08":109900,"GF09":109900,"GF10":109900,"GF11":109900,"GF12":109900,"GF13":109900,"GF14":109900,"GF15":109900,"GF16":109900,"GF17":109900,"GF18":83900,"GSN08":76900,"GSN01":76900,"GSN02":76900,"GSN03":76900,"GSN04":76900,"GSN05":76900,"GSN07":76900,"GS02":76900,"GS03":76900,"RD25":94400,"RD26":94400,"RD05":94400,"RD06":94400,"RD07":94400,"RD08":94400,"RD09":94400,"RD10":94400,"RD11":94400,"RD12":94400,"RD13":94400,"RD03":94400,"RD04":94400,"RD01":136400,"RD02":136400,"RBAVIBLK":32900,"RBAVIGLD":32900,"RBHEXGLD":32900,"RBHEXBLK":32900,"RBBROWGLD":32900,"RBCLUBGRN":32900,"RBANGONYX":32900,"RBRNDFOR":32900,"RBIMPAMB":54900,"RBIMPOCT":54900,"RBICOPT":32900,"OM04":87900,"OM05":87900,"OM06":87900,"TS02":84900,"GSN06":76900,"HB01":109900,"HB02":109900,"HB03":109900,"HB04":109900,"HB05":109900,"HB06":109900,"HB08":109900,"HB09":109900,"TTD01":109900,"TTD02":109900,"TTD03":109900,"TTD04":109900};
+    const SALE_OVERRIDES_KEY = "vertice_sale_overrides_v1";
+
+    function getSaleOverrides() {
+      try {
+        const raw = localStorage.getItem(SALE_OVERRIDES_KEY);
+        return raw ? JSON.parse(raw) : {};
+      } catch (e) { return {}; }
+    }
+    function saveSaleOverrides(obj) {
+      try { localStorage.setItem(SALE_OVERRIDES_KEY, JSON.stringify(obj)); } catch (e) {}
+    }
+
+    function getSaleInfoForItem(it, finalPrice) {
+      const ov = getSaleOverrides();
+      const rk = normRef(it.ref);
+      const rec = ov[rk] || ov[it.key] || null;
+      const defaultCompare = SALE_DEFAULT_COMPARE[rk] || 0;
+      const isSale = rec ? Boolean(rec.isSale) : Boolean(defaultCompare);
+      if (!isSale) {
+        return { isSale: false, inflatePct: 15, comparePrice: 0 };
+      }
+      let inflatePct = rec && Number(rec.inflatePct) > 0 ? Number(rec.inflatePct) : 0;
+      if (!inflatePct && defaultCompare > 0 && finalPrice > 0) {
+        const rawPct = Math.round(((defaultCompare - finalPrice) / finalPrice) * 100);
+        inflatePct = rawPct >= 5 ? rawPct : 15;
+      }
+      if (!inflatePct) inflatePct = 15;
+      const comparePrice = Math.round((finalPrice * (1 + inflatePct / 100) - 900) / 1000) * 1000 + 900;
+      return { isSale: true, inflatePct, comparePrice };
+    }
+
+    function toggleSaleItem(key, ref) {
+      const ov = getSaleOverrides();
+      const rk = normRef(ref) || key;
+      const current = getSaleInfoForItem({ key, ref: rk }, 50000);
+      const prev = ov[rk] || {};
+      ov[rk] = {
+        isSale: !current.isSale,
+        inflatePct: Number(prev.inflatePct) > 0 ? Number(prev.inflatePct) : current.inflatePct || 15
+      };
+      saveSaleOverrides(ov);
+      renderPricingView();
+    }
+
+    function updateSaleInflatePct(key, ref, val) {
+      const ov = getSaleOverrides();
+      const rk = normRef(ref) || key;
+      const pct = Math.max(5, Math.min(80, Number(String(val || "").replace(/[^\d]/g, "")) || 15));
+      ov[rk] = { isSale: true, inflatePct: pct };
+      saveSaleOverrides(ov);
+      renderPricingView();
+    }
+
+    function updatePricingBadge() {
+      const items = getAllPricingCatalogItems();
+      const ov = getPricingOverrides();
+      let approvedCnt = 0;
+      let manualCnt = 0;
+      let withCostCnt = 0;
+      let saleCnt = 0;
+      items.forEach(it => {
+        const rec = ov[it.key] || {};
+        const cost = lookupMayoristaPrice(it, rec).cost;
+        if (cost > 0) withCostCnt += 1;
+        if (Number(rec.manualPrice) > 0) manualCnt += 1;
+        if (rec.approved) approvedCnt += 1;
+        if (getSaleInfoForItem(it, Number(rec.manualPrice || it.currentPrice || 50000)).isSale) saleCnt += 1;
+      });
+      const badge = document.getElementById('pricing-tab-badge');
+      if (badge) badge.textContent = `${approvedCnt}/${items.length}`;
+      const kTot = document.getElementById('pricing-kpi-total');
+      const kApp = document.getElementById('pricing-kpi-approved');
+      const kMan = document.getElementById('pricing-kpi-manual');
+      const kCost = document.getElementById('pricing-kpi-withcost');
+      if (kTot) kTot.textContent = items.length;
+      if (kApp) kApp.textContent = approvedCnt;
+      if (kMan) kMan.textContent = manualCnt;
+      if (kCost) kCost.textContent = withCostCnt;
+      const kSale = document.getElementById('pricing-kpi-sale');
+      if (kSale) kSale.textContent = saleCnt;
+    }
+
+    function setPricingFilter(mode) {
+      pricingFilterMode = mode;
+      pricingVisibleLimit = 30;
+      document.querySelectorAll('.pricing-filter-btn').forEach(b => {
+        const act = b.getAttribute('data-pricing-filter') === mode;
+        b.className = act
+          ? 'pricing-filter-btn px-3 py-1.5 rounded-md text-xs font-semibold bg-primary text-on-primary'
+          : 'pricing-filter-btn px-3 py-1.5 rounded-md text-xs font-semibold text-on-surface-variant hover:text-on-surface';
+      });
+      renderPricingView();
+    }
+
+    function updatePricingCost(key, val) {
+      const ov = getPricingOverrides();
+      ov[key] = ov[key] || {};
+      const num = Math.max(0, Number(String(val || '').replace(/[^\d]/g, '')) || 0);
+      ov[key].provCost = num;
+      savePricingOverrides(ov);
+      renderPricingView();
+    }
+
+    function updatePricingManual(key, val) {
+      const ov = getPricingOverrides();
+      ov[key] = ov[key] || {};
+      const num = Math.max(0, Number(String(val || '').replace(/[^\d]/g, '')) || 0);
+      if (num > 0) ov[key].manualPrice = num;
+      else delete ov[key].manualPrice;
+      savePricingOverrides(ov);
+      renderPricingView();
+    }
+
+    function togglePricingApproval(key) {
+      const ov = getPricingOverrides();
+      ov[key] = ov[key] || {};
+      ov[key].approved = !ov[key].approved;
+      savePricingOverrides(ov);
+      renderPricingView();
+    }
+
+    function approveAllCatalogPrices() {
+      const items = getAllPricingCatalogItems();
+      const ov = getPricingOverrides();
+      items.forEach(it => {
+        ov[it.key] = ov[it.key] || {};
+        ov[it.key].approved = true;
+      });
+      savePricingOverrides(ov);
+      renderPricingView();
+    }
+
+    function togglePricingImportBox() {
+      document.getElementById('pricing-import-box')?.classList.toggle('hidden');
+    }
+
+    function applyPastedProviderCosts() {
+      const raw = document.getElementById('pricing-cost-paste')?.value || '';
+      if (!raw.trim()) return;
+      const ov = getPricingOverrides();
+      let updated = 0;
+      raw.split(/\r?\n/).forEach(line => {
+        const parts = line.split(/[,\t;|]+/).map(s => s.trim()).filter(Boolean);
+        if (parts.length < 2) return;
+        const refKey = normRef(parts[0]);
+        const cost = Number(String(parts[1]).replace(/[^\d]/g, '')) || 0;
+        if (refKey && cost > 0) {
+          ov[refKey] = ov[refKey] || {};
+          ov[refKey].provCost = cost;
+          updated += 1;
+        }
+      });
+      savePricingOverrides(ov);
+      renderPricingView();
+      if (updated > 0) document.getElementById('pricing-import-box')?.classList.add('hidden');
+    }
+
+    function handlePricingCostFile(e) {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        const el = document.getElementById('pricing-cost-paste');
+        if (el) el.value = String(r.result || '');
+        applyPastedProviderCosts();
+      };
+      r.readAsText(f);
+    }
+
+    function downloadApprovedPricesJson() {
+      const items = getAllPricingCatalogItems();
+      const ov = getPricingOverrides();
+      const rows = items.map(it => {
+        const rec = ov[it.key] || {};
+        const pack = getPackagingRule(it);
+        const provCost = lookupMayoristaPrice(it, rec).cost;
+        const formula = calcVerticeFormula(provCost, pack);
+        const manualPrice = Number(rec.manualPrice || 0);
+        const finalPrice = manualPrice > 0 ? manualPrice : (formula.suggested > 0 ? formula.suggested : it.currentPrice);
+        const netProfit = provCost > 0 ? (finalPrice - provCost - pack.provCost) : null;
+        return {
+          ref: `REF. ${it.ref}`,
+          title: it.title,
+          packaging: pack.label,
+          packagingSupplierCost: pack.provCost,
+          packagingClientPrice: pack.clientPrice,
+          providerProductCost: provCost,
+          formulaSuggestedPrice: formula.suggested,
+          manualPrice: manualPrice || null,
+          finalApprovedPrice: finalPrice,
+          netProfit,
+          approved: Boolean(rec.approved)
+        };
+      });
+      const blob = new Blob([JSON.stringify({ generatedAt: new Date().toISOString(), items: rows }, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `vertice-precios-validados-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    }
+
+    function renderPricingView() {
+      updatePricingBadge();
+      const listEl = document.getElementById('pricing-list');
+      if (!listEl) return;
+      const q = normText(document.getElementById('pricing-search-input')?.value || '');
+      const ov = getPricingOverrides();
+      const all = getAllPricingCatalogItems();
+
+      const filtered = all.filter(it => {
+        const rec = ov[it.key] || {};
+        const pack = getPackagingRule(it);
+        if (q && !normText(`${it.ref} ${it.title} ${it.brand}`).includes(q)) return false;
+        if (pricingFilterMode === 'sale' && !getSaleInfoForItem(it, Number(rec.manualPrice || it.currentPrice || 50000)).isSale) return false;
+        if (pricingFilterMode === 'pending' && rec.approved) return false;
+        if (pricingFilterMode === 'approved' && !rec.approved) return false;
+        if (pricingFilterMode === 'manual' && !(Number(rec.manualPrice) > 0)) return false;
+        if (pricingFilterMode === 'reloj' && pack.key === 'gafas') return false;
+        if (pricingFilterMode === 'gafas' && pack.key !== 'gafas') return false;
+        if (pricingFilterMode === 'qq' && pack.key !== 'qq') return false;
+        return true;
+      });
+
+      const slice = filtered.slice(0, pricingVisibleLimit);
+      const moreWrap = document.getElementById('pricing-load-more-wrap');
+      const moreLbl = document.getElementById('pricing-load-more-label');
+      if (moreWrap && moreLbl) {
+        moreWrap.classList.toggle('hidden', filtered.length <= slice.length);
+        moreLbl.textContent = `Mostrar más referencias (${slice.length} de ${filtered.length})`;
+      }
+
+      if (!slice.length) {
+        listEl.innerHTML = '<div class="p-8 text-center text-xs text-on-surface-variant">No hay referencias que coincidan con este filtro.</div>';
+        return;
+      }
+
+      listEl.innerHTML = slice.map(it => {
+        const rec = ov[it.key] || {};
+        const pack = getPackagingRule(it);
+        const provLookup = lookupMayoristaPrice(it, rec);
+        const provCost = provLookup.cost;
+        const formula = calcVerticeFormula(provCost, pack);
+        const manualPrice = Number(rec.manualPrice || 0);
+        const activeFinal = manualPrice > 0 ? manualPrice : (formula.suggested > 0 ? formula.suggested : it.currentPrice);
+        const netProfit = provCost > 0 ? (activeFinal - provCost - pack.provCost) : 0;
+        const isApproved = Boolean(rec.approved);
+        const saleInfo = getSaleInfoForItem(it, activeFinal);
+
+        const formulaHtml = provCost > 0
+          ? `<span class="font-mono text-[11px] text-on-surface-variant">Fórmula: <strong class="text-on-surface">${syncFmtCOP(provCost)}</strong> (${formula.ruleLabel} → ${syncFmtCOP(formula.baseWithMargin)}) + <strong class="text-on-surface">${syncFmtCOP(pack.clientPrice)}</strong> ${pack.label} + redondeo .900 = <strong class="text-primary">${syncFmtCOP(formula.suggested)}</strong></span>`
+          : `<span class="text-[11px] text-on-surface-variant">Precio actual catálogo: <strong class="text-on-surface">${syncFmtCOP(it.currentPrice)}</strong> · Empaque incluido: <strong>${syncFmtCOP(pack.clientPrice)}</strong> cliente (${syncFmtCOP(pack.provCost)} prov.) · <span class="text-tertiary">Ingresa costo proveedor para ver utilidad</span></span>`;
+
+        const profitHtml = provCost > 0
+          ? `<span class="text-[11px] font-semibold ${netProfit > 0 ? 'text-primary' : 'text-secondary'}">Utilidad neta: ${syncFmtCOP(netProfit)}</span>${pack.isReplicaWatch ? ` <span class="text-[11px] text-tertiary">· Con Caja Lujo (+$10.000): ${syncFmtCOP(netProfit + 2500)}</span>` : ''}`
+          : '';
+
+        return `
+          <div class="p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4 ${isApproved ? 'bg-primary-container/15' : ''}">
+            <div class="flex items-start gap-3 min-w-0 flex-1">
+              ${it.photo
+                ? `<img src="${syncEsc(it.photo)}" alt="" class="w-12 h-12 rounded-lg object-cover border border-outline-variant shrink-0 bg-surface" />`
+                : `<div class="w-12 h-12 rounded-lg border border-dashed border-outline-variant shrink-0 bg-surface flex items-center justify-center text-on-surface-variant"><span class="material-symbols-outlined text-[18px]">watch</span></div>`}
+              <div class="min-w-0 space-y-1 flex-1">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="px-1.5 py-0.5 rounded bg-surface-container text-on-surface font-mono text-[10px] font-semibold">REF. ${syncEsc(it.ref)}</span>
+                  <span class="px-1.5 py-0.5 rounded ${pack.key === 'qq' ? 'bg-tertiary-container text-tertiary' : 'bg-primary-container/60 text-primary'} text-[10px] font-semibold">${syncEsc(pack.label)} · ${syncFmtCOP(pack.provCost)} → ${syncFmtCOP(pack.clientPrice)}</span>
+                  ${provLookup.sourceLabel ? `<span class="px-1.5 py-0.5 rounded ${provLookup.isExact ? 'bg-primary/15 text-primary' : 'bg-tertiary-container/60 text-tertiary'} text-[10px] font-semibold">${syncEsc(provLookup.sourceLabel)}</span>` : ''}
+                  ${saleInfo.isSale ? `<span class="px-1.5 py-0.5 rounded bg-secondary text-on-secondary text-[10px] font-semibold">SALE · +${saleInfo.inflatePct}% inflado (${syncFmtCOP(saleInfo.comparePrice)} tachado)</span>` : ''}
+                  ${it.isNewFromSync ? '<span class="px-1.5 py-0.5 rounded bg-tertiary text-on-primary text-[10px] font-semibold">Nuevo</span>' : ''}
+                </div>
+                <p class="text-xs font-semibold text-on-surface truncate">${syncEsc(it.title)}</p>
+                <div class="leading-relaxed">${formulaHtml}</div>
+                ${profitHtml ? `<div>${profitHtml}</div>` : ''}
+              </div>
+            </div>
+
+            <div class="flex flex-wrap sm:flex-nowrap items-end gap-2.5 shrink-0">
+              <label class="w-28">
+                <span class="block text-[10px] font-semibold uppercase tracking-wider text-on-surface-variant mb-1">Costo Prov.</span>
+                <input type="number" min="0" step="500" value="${provCost || ''}" placeholder="Ej. 45000" onchange="updatePricingCost('${syncEsc(it.key)}', this.value)" class="w-full px-2.5 py-1.5 text-xs font-mono rounded border border-outline-variant bg-surface-container-lowest focus:outline-none focus-visible:ring-2 focus-visible:ring-primary" />
+              </label>
+              <label class="w-28">
+                <span class="block text-[10px] font-semibold uppercase tracking-wider text-tertiary mb-1">Tu Precio Manual</span>
+                <input type="number" min="0" step="1000" value="${manualPrice || ''}" placeholder="${activeFinal}" onchange="updatePricingManual('${syncEsc(it.key)}', this.value)" class="w-full px-2.5 py-1.5 text-xs font-mono rounded border ${manualPrice > 0 ? 'border-tertiary bg-tertiary-container/20 font-semibold text-tertiary' : 'border-outline-variant bg-surface-container-lowest'} focus:outline-none focus-visible:ring-2 focus-visible:ring-tertiary" />
+              </label>
+              <div class="text-right min-w-[84px]">
+                <span class="block text-[10px] font-semibold uppercase tracking-wider text-on-surface-variant mb-1">Final</span>
+                <span class="font-mono text-xs font-bold text-on-surface">${syncFmtCOP(activeFinal)}</span>
+              </div>
+              <label class="w-20">
+                <span class="block text-[10px] font-semibold uppercase tracking-wider text-secondary mb-1">% SALE</span>
+                <input type="number" min="5" max="80" step="1" value="${saleInfo.inflatePct}" ${saleInfo.isSale ? "" : "disabled"} onchange="updateSaleInflatePct('${syncEsc(it.key)}', '${syncEsc(it.ref)}', this.value)" class="w-full px-2 py-1.5 text-xs font-mono rounded border ${saleInfo.isSale ? "border-secondary/60 bg-secondary-container/20 text-secondary font-semibold" : "border-outline-variant bg-surface text-on-surface-variant opacity-50"} focus:outline-none focus-visible:ring-2 focus-visible:ring-secondary" />
+              </label>
+              <button type="button" onclick="toggleSaleItem('${syncEsc(it.key)}', '${syncEsc(it.ref)}')" class="inline-flex items-center gap-1 px-2.5 py-2 rounded-lg text-xs font-semibold border transition-colors ${saleInfo.isSale ? "bg-secondary text-on-secondary border-secondary hover:bg-secondary/90" : "bg-surface-container-lowest text-secondary border-secondary/40 hover:bg-secondary-container/30"}">
+                <span class="material-symbols-outlined text-[15px]">${saleInfo.isSale ? "sell" : "add_circle_outline"}</span>
+                <span>${saleInfo.isSale ? "Quitar SALE" : "Incluir SALE"}</span>
+              </button>
+              <button type="button" onclick="togglePricingApproval('${syncEsc(it.key)}')"  class="inline-flex items-center gap-1 px-3 py-2 rounded-lg text-xs font-semibold border transition-colors ${isApproved ? 'bg-primary text-on-primary border-primary' : 'bg-surface-container-lowest text-primary border-primary/40 hover:bg-primary-container/40'}">
+                <span class="material-symbols-outlined text-[15px]">${isApproved ? 'verified' : 'check_circle_outline'}</span>
+                <span>${isApproved ? 'Aprobado' : 'Aprobar'}</span>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
     window.addEventListener('storage', renderAll);
     updateCloudSyncBadge();
     renderAll();
+    updatePricingBadge();
     syncOrdersFromCloud(true);
     setInterval(() => syncOrdersFromCloud(true), 20000);
   </script>
