@@ -129,7 +129,7 @@
         <button id="tab-btn-difusion" type="button" onclick="switchDashboardTab(&#39;difusion&#39;)" class="inline-flex items-center justify-center sm:justify-start gap-1.5 px-2.5 sm:px-3.5 py-2 min-h-[40px] rounded-md text-xs font-semibold text-on-surface-variant hover:text-on-surface transition-colors">
           <span class="material-symbols-outlined text-[16px] shrink-0">bolt</span>
           <span class="truncate">Historias y Links</span>
-          <span id="difusion-count-badge" class="ml-0.5 px-1.5 py-0.5 rounded-full text-[10px] font-mono bg-secondary text-on-secondary shrink-0">57</span>
+          <span id="difusion-count-badge" class="ml-0.5 px-1.5 py-0.5 rounded-full text-[10px] font-mono bg-secondary text-on-secondary shrink-0">695</span>
         </button>
         <button id="tab-btn-sincronizar" type="button" onclick="switchDashboardTab(&#39;sincronizar&#39;)" class="inline-flex items-center justify-center sm:justify-start gap-1.5 px-2.5 sm:px-3.5 py-2 min-h-[40px] rounded-md text-xs font-semibold text-on-surface-variant hover:text-on-surface transition-colors">
           <span class="material-symbols-outlined text-[16px] shrink-0">sync</span>
@@ -612,7 +612,7 @@
               <span class="px-2 py-0.5 rounded bg-tertiary text-on-primary font-mono text-[10px] font-bold">PASO 2</span>
               <h3 class="text-xs font-semibold text-on-surface">Parámetros de ADN VÉRTICE (sin revisar uno por uno)</h3>
             </div>
-            <span class="text-[11px] text-on-surface-variant">Clasifica en tus 8 filtros · Redondea a <span class="font-mono font-semibold text-on-surface">.900</span> · Calcula Aliado +25%</span>
+            <span class="text-[11px] text-on-surface-variant">Clasifica en tus 8 filtros y 11 colores VÉRTICE · Redondea a <span class="font-mono font-semibold text-on-surface">.900</span> · Calcula Aliado +25%</span>
           </div>
           <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
             <div id="sync-margin-pct-wrap" class="md:col-span-4">
@@ -644,6 +644,47 @@
                 <span class="text-on-surface-variant">Toma galería completa y genera encuadres si hay 1 foto.</span>
               </span>
             </label>
+          </div>
+
+          <!-- Reglas claras al incluir un nuevo producto -->
+          <div class="pt-3 border-t border-outline-variant/60 space-y-2.5">
+            <div class="rounded-lg border border-primary/25 bg-primary-container/25 px-3 py-2 text-[11px] text-on-surface flex flex-wrap items-center justify-between gap-2">
+              <span><strong class="text-primary">Fórmula VÉRTICE activa al incluir producto:</strong> Relojes: <span class="font-mono font-semibold">(Precio proveedor × 2) + Caja + $12.000 dom.</span> · Gafas: <span class="font-mono font-semibold">Sugerido proveedor + 10% adicional</span> (redondeado a <span class="font-mono">.900</span>).</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+              <div class="rounded-lg border border-outline-variant bg-surface-container-lowest p-3 space-y-0.5">
+                <div class="flex items-center justify-between">
+                  <span class="text-[10px] font-semibold uppercase tracking-wider text-primary">Gafas · Estuche (+10%)</span>
+                  <span class="material-symbols-outlined text-primary text-[15px]">eyeglasses</span>
+                </div>
+                <p class="font-mono text-[11px] text-on-surface font-semibold">$6.000 prov. → $10.000 cliente</p>
+                <p class="text-[10px] text-on-surface-variant">Venta: <strong class="text-primary">Sugerido prov. + 10%</strong> · Empaque: +$4.000</p>
+              </div>
+              <div class="rounded-lg border border-outline-variant bg-surface-container-lowest p-3 space-y-0.5">
+                <div class="flex items-center justify-between">
+                  <span class="text-[10px] font-semibold uppercase tracking-wider text-primary">Relojes · Caja básica</span>
+                  <span class="material-symbols-outlined text-primary text-[15px]">watch</span>
+                </div>
+                <p class="font-mono text-[11px] text-on-surface font-semibold">$2.500 prov. → $5.000 cliente</p>
+                <p class="text-[10px] text-on-surface-variant">Margen empaque: <strong class="text-primary">+$2.500</strong> por reloj</p>
+              </div>
+              <div class="rounded-lg border border-outline-variant bg-surface-container-lowest p-3 space-y-0.5">
+                <div class="flex items-center justify-between">
+                  <span class="text-[10px] font-semibold uppercase tracking-wider text-tertiary">Relojes Q&amp;Q · Caja Q&amp;Q</span>
+                  <span class="material-symbols-outlined text-tertiary text-[15px]">schedule</span>
+                </div>
+                <p class="font-mono text-[11px] text-on-surface font-semibold">$4.000 prov. → $7.000 cliente</p>
+                <p class="text-[10px] text-on-surface-variant">Margen empaque: <strong class="text-tertiary">+$3.000</strong> por Q&amp;Q</p>
+              </div>
+              <div class="rounded-lg border border-tertiary/40 bg-tertiary-container/25 p-3 space-y-0.5">
+                <div class="flex items-center justify-between">
+                  <span class="text-[10px] font-semibold uppercase tracking-wider text-tertiary">Réplicas AAA y Q&amp;Q · Caja de Lujo</span>
+                  <span class="material-symbols-outlined text-tertiary text-[15px]">featured_seasonal_and_gifts</span>
+                </div>
+                <p class="font-mono text-[11px] text-on-surface font-semibold">$10.000 prov. → $15.000 cliente</p>
+                <p class="text-[10px] text-on-surface-variant">En carrito: resta básica (-$2.500 prov.) y cobra <strong class="text-tertiary">+$10.000</strong> extra</p>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -878,6 +919,8 @@ RB-01, 35000" class="w-full p-3 text-xs font-mono rounded-lg border border-outli
             <button type="button" data-pricing-filter="qq" onclick="setPricingFilter(&#39;qq&#39;)" class="pricing-filter-btn px-3 py-1.5 rounded-md text-xs font-semibold text-on-surface-variant hover:text-on-surface">Q&amp;Q</button>
             <button type="button" data-pricing-filter="original" onclick="setPricingFilter(&#39;original&#39;)" class="pricing-filter-btn px-3 py-1.5 rounded-md text-xs font-semibold text-on-surface-variant hover:text-on-surface">Original</button>
             <button type="button" data-pricing-filter="replica" onclick="setPricingFilter(&#39;replica&#39;)" class="pricing-filter-btn px-3 py-1.5 rounded-md text-xs font-semibold text-on-surface-variant hover:text-on-surface">Réplica AAA</button>
+            <button type="button" data-pricing-filter="pareja" onclick="setPricingFilter(&#39;pareja&#39;)" class="pricing-filter-btn px-3 py-1.5 rounded-md text-xs font-semibold text-on-surface-variant hover:text-on-surface">Pareja</button>
+            <button type="button" data-pricing-filter="set" onclick="setPricingFilter(&#39;set&#39;)" class="pricing-filter-btn px-3 py-1.5 rounded-md text-xs font-semibold text-on-surface-variant hover:text-on-surface">Con Set</button>
           </div>
           <div class="relative w-full lg:w-64">
             <span class="material-symbols-outlined text-[16px] text-on-surface-variant absolute left-2.5 top-1/2 -translate-y-1/2">search</span>
@@ -1224,7 +1267,7 @@ RB-01, 35000" class="w-full p-3 text-xs font-mono rounded-lg border border-outli
     </div>
   </div>
 
-  <script data-stitch-original-script="4f8f4dcb06d5213b===../../images/pieza_hook_1_archivo_249_9x16.jpg|||08a9a19d9c5600be===../../images/pieza_hook_1_archivo_249_1x1.jpg|||075a7ea0e69a6ae3===../../images/pieza_hook_1_archivo_249.jpg|||fc1a358502327fba===../../images/pieza_hook_2_buscador_estilo_9x16.jpg|||c8b852e3d9b4abf7===../../images/pieza_hook_2_buscador_estilo_1x1.jpg|||79a5ab8a18d26b36===../../images/pieza_hook_2_buscador_estilo.jpg|||33de4f6f8925361a===../../images/pieza_hook_3_arma_tu_combo_9x16.jpg|||829f3be019098492===../../images/pieza_hook_3_arma_tu_combo_1x1.jpg|||00f1ccc3b34c095b===../../images/pieza_hook_3_arma_tu_combo.jpg">
+  <script data-stitch-original-script="177b74828dd6fc51===../../images/pieza_hook_1_archivo_249_9x16.jpg|||25238d492804146c===../../images/pieza_hook_1_archivo_249_1x1.jpg|||9946084f300a15f1===../../images/pieza_hook_1_archivo_249.jpg|||f83da52bb54817ba===../../images/pieza_hook_2_buscador_estilo_9x16.jpg|||563767119fa33ed7===../../images/pieza_hook_2_buscador_estilo_1x1.jpg|||9a20b649558819a6===../../images/pieza_hook_2_buscador_estilo.jpg|||ee52943c66cc854d===../../images/pieza_hook_3_arma_tu_combo_9x16.jpg|||13197047f81d1b55===../../images/pieza_hook_3_arma_tu_combo_1x1.jpg|||01f2622da72c004c===../../images/pieza_hook_3_arma_tu_combo.jpg">
     const ANALYTICS_KEY = 'vertice_analytics_v1';
     const ORDERS_KEY = 'vertice_orders_v1';
     const DELETED_ORDERS_KEY = 'vertice_deleted_orders_v1';
@@ -11261,15 +11304,15 @@ RB-01, 35000" class="w-full p-3 text-xs font-mono rounded-lg border border-outli
     }
 
     const HOOK_DATA_URLS = {
-      "hook-1_9x16": "https://lh3.googleusercontent.com/aida/ALJJyrCkqc1SgszqK-7-J7TFmVzGID8J0-wwlZpEpw_F1Awsp8UtXeILCUWIMDn-inwxUbCuq-md-eXBAqK7VyOXXUBlYXK6voygLlkPE0KMYlvASWCwon2sgw7DHNJnMEaR97nmfxT9houjhzpUKvfC3voz5Fo6nuW2fcSOF3C6-HH-lZwyEPeCtR5lGm3n0DEFUqoHXGtM8n0gt1KHbATn8s1QQ_75arpYMjmV_g1TRE11avW2ZEks_5xm6VPiFGN_GlCcUmuwnF84aw",
-      "hook-1_1x1": "https://lh3.googleusercontent.com/aida/ALJJyrBtyk8NXQ5_JQrY2ATXaX2NA_JsqgpRO-R_VovUrk1vYtKDQIX62fqUvH0y9Y0U_FE9viDPWJG92bn18SwZrr5AQs_0sJW6B4WXipxQlZzLZYvfuBm7L1otYhf3WKAv7rMriw_8B3mRUm7vGFXY8Xd1sYuNihBf7aRmnTD7hivEdnjSsnzt347YjLrl3XQuXMTlxedZDMyX1xJQvOAf2LC1ytpHP4pVm_0fa5JFcBOe1qWP8sTNZLXjdmrUjNgFjcozbFTNHYfC",
-      "hook-1_4x5": "https://lh3.googleusercontent.com/aida/ALJJyrBeVaO9s6BXL8gBwYDQfqXf-kk0gaLx0OQMpmooq6EC7Bpld2rQiPs5xsh5c4dwscFVT1AqxVAJD2yBRPn411_zZd9Fr__IeTGRiEC1MkAe4wEMCR0mTPBhS9kCbM29oEUdyoKVpFnw1mlgYI1EzSe62DynhfKRWR_zNNlFBQlkLwYeM1oPmbD8iP2GIbYJ0hkOvmGtrIQnXzv4yzykEYet7mdJqdk_SCl3_OXeG8ue80B6_GHH5DY15tSSw3mcSwhP2s0",
-      "hook-2_9x16": "https://lh3.googleusercontent.com/aida/ALJJyrCGEgKnvS2OZ5Zn3qmlHR7rMSZ77tNIb2eRPK0smfp5qHYzA2I9jMZ60Btc0RjI2B6J3sQ3BkCnsD6Bg63LZaof85gKqe94YIXUI501ypsnMsG8bYVSZZGf8LPDIWJSiwA95b8qygMM1ISbmoLcbcfG3PjdafPAkZXp8WIu772ct5wLb8xU66RHvjA8SwkyaPyyhlkKm6JRyAR-VLhByvhAgNyiUwHXBZdntV7M2p6WGWnYYUaXQofaFfYkqZaI-AYdkSJkQORI0pbPEl0V",
-      "hook-2_1x1": "https://lh3.googleusercontent.com/aida/ALJJyrBnKmL3EiGvTCAzrTg3xRn9W1rtStjt4qh8JhX_JnC62n_2BujL0Scaor2bN6NeI_HD5KCHY2Xywul-2vrVBJXUKtM2MyKAdizwONWRTYdt68PHqCfpUvl3p6vR4iZ8qs785Z8_oLWes7GzdvzCgw2P3yyKO42W1I_JOIziPj_xEKHr1ZY0le_o8hRAPMIszRbwhs7aYMx_gQ9HwUFbIY4Oo0pq_X70Ube62K3TG4o86dmsj2ZcaaL2Yt4ZC4P2pZ0_2-D3yF5WU7xHpXc",
-      "hook-2_4x5": "https://lh3.googleusercontent.com/aida/ALJJyrCqECL-yQKbmtazyk5kHGfLG8flO8l66pV-z1GDnQnTPEGNb_9NnHuJuRzfsDidDI4jEofoPao0dV0XliVDB1mWgDgtguqqUF7qskM2M_99NgsLmGBtOetbOkJdbgrZCzV-ke5S8S7kwKznxU41Ffqqskj2eYHhQu9gQfOiQR-g2ZULWAyyoRN-PfNDxwvfXnyIrorFXe4MFV7JhoLHfEbVf3AIVPRt869se3hoW0m9RZUsPdd6mSVfoAc-shrsWOc91XvYPjKz",
-      "hook-3_9x16": "https://lh3.googleusercontent.com/aida/ALJJyrB_KNkWeHLT_ar0Nl3DccYt8IfK7ajtYiGkBYYSbW4URiEynXwAFAef46p_guKn9SR-ESMB8RJOaY6F6ry6cNbVjW5Keyggtkqlt-EtksuSbECTGKGEDmjeAlHvfSuUBVsTKUEvRW8CCQT5_tkT6YgwU9XE7SKgQdaugnxav96xe2CQYlC_q715ij3dPwVfqhnt13nrnMBVZ-cbjFZtXQg2q68v4oPD2a79AxOAdZLMCvtTjMtXCH9QK3H_ykUWJ_r723IIWi4Xme7K",
-      "hook-3_1x1": "https://lh3.googleusercontent.com/aida/ALJJyrDEUHvagHqRRB5A5M5Khvy6Y66WteeGug3V-x3DseKc1g_k27qhn3zk43ICepfE6qoMTc5A5pLJvqmeaqvmcZhs6lYWHbfT0ZLnWQa89COhXIJEsFQFoxM87Ua_CfihRpBGj27yFdeNaM0wqO1sBH74yX_rePFKL-KboAWdiC9zTjX30IU0CzRR4bOecIG5TLELrnTAc1yci8U4xJ1QREnH5G_TZKWBXfzs1a4RDS58PYym8intB2zdErDkMokgZtlIK4i9KElzm8M",
-      "hook-3_4x5": "https://lh3.googleusercontent.com/aida/ALJJyrC9jpwNsdo_v7FdUf3dNfOamF2xu7-lrFbmfjl0CEvVxGEikla3rh-j4a3xpvBIuElNFfskjR-4vhAzhj4Q8fnHLv7EujWXNU4jQT9_SUgTIIqhQ0OX64OLJqiCZxXxtgtOkIYBa5xtk6J-n50kcozO-4-f72POacsZedVoIu8QUrqYMW7aTMnG9puR359PT6gzVu_IjKNOrv2fjBTA7S5e72cSjto05sU6BvIZdeUMr29sTGsYdupFNAQRYOxfRIjjDjv8"
+      "hook-1_9x16": "https://lh3.googleusercontent.com/aida/ALJJyrDJxX45J0KhgLp99ZW5M_4lBAkfGt9nyGQQkB9IUPRJJosveUIeLuVvvFCk8bBcZG-hP6qguGC9eMUGgvRiCf49PzUNL4OpDopN-__l2NrzqLmcGwxncN3n-aNERfGBpVG7lmD1-ls_gig0WeKhFeNTwW-AGTDM9J2OirNlFziAqV8VVIz4DmekHSy2pMwqWlb9qLv0dZPGneuV73uHm0TJsxkMU2xj581_yDx_pQndNdCDwgmWoFl-SEtmfJPtTtwjaIqp-aQoHw",
+      "hook-1_1x1": "https://lh3.googleusercontent.com/aida/ALJJyrCcin5n12jhuib-2KVs_JINJ7V8uCiuM5gi2Bkyn_okPQ2JXOqSrDMv6LLLUZJiBYgPnVX51ya4hZvyBx7tNmJj9yS-3FUXr1_5M55m5EaryNO-2HgM9yGXSV_jfoXavPkyRDweMFDrLseeVKb2ZW-bymZ9Iri3fZZ0_br67UYR0rUh7vt6XfCNx1AMxOdjOcDxnfk11MMLFTHL9zyutWjvkuCnuB82qtYH_s7aMnfBAY6mnrKM9azvHVVI-ae6lUM_i-z9jDgD",
+      "hook-1_4x5": "https://lh3.googleusercontent.com/aida/ALJJyrB1JAfaLPiQLHQOXBXxTHJ3JxsJRo5AufO5yKnUKAkkriK0EsB_GPQWNQ3usQbVkUnbrWXk19aEvYvvTLyskpY26MDYoTMV3XH0-flBDs3WlvJ1F4Fq1HyxnLrFk6m4pvPOvr4_tYscCaT9hF5kXHhk72mLdfeArc7gDQ8Ibmfm3T9ASqoTHuWiqmAlEboolmgbQ2pQFERkSlfDfBxbuUnrVKFb8DjQ1TCRoDpf-RDTOJRHijdYgMGIOUBhZ0XIhgyusN0",
+      "hook-2_9x16": "https://lh3.googleusercontent.com/aida/ALJJyrDFOx7jz_z2c_LxYYeEIRXo0ahVd42vUjv22aArVwG8RkNIzWVNTCRUKArXlXzrbcrpf5Mw9qW7O4KPb4AIxJUMsDuTMVydX8J_2g1lu4RBaFBHu-l-rLRVwcSXAyF4Rxwd3AxY4qmpyMGR5z76Cl0SOrKwKYaZ61qGNJ-hy_YNKAkm89wn-5PeK5yqXWXWQpntRPoGtgNMFTFwLgpTBYQ23VGQXYdul8NGPMcJnEb-D_OgSN6JyaMicfBvp-xl3-E6-Xq-o17NnfU2vzBu",
+      "hook-2_1x1": "https://lh3.googleusercontent.com/aida/ALJJyrAkVhOpn3AgrhcQinTXIAHPeli44sbg0k_X8ulUDEGsNzPQsVlyb5s7-XBhhED5a2wNApP_K2c5w1XrrvvQDSoWeIWMgU42VxzQc9bD0dCwGwelQsbPyofjmi0aBK_N1dyZ68HUTm5cwrAIBebd-taa-VJliln3-iwJyi38JfwSafE1k3QApN-_ljsA4_jDEjqdRQ_kzwX50Bsrv3xu1f_OlRcwdlA6s5Pw0-GPgaWMSGgzw3Ssn48Fig98aOsV8l-_DSVgb-QVBLps3_M",
+      "hook-2_4x5": "https://lh3.googleusercontent.com/aida/ALJJyrB6X3ajUBJleKQ7xo2aCYVvEFaoUSzrFcGzbKx_X2TaMdy3iV48i5SQXtgn51Uwl4KTKODJf8zCzKtWKRtq_7nyaJ_Zc4tOcb8ZonlgYtmCl5lz4GVy8wuaL83BWa_hpq7uIQVKi5xv6MUQwEbKRzXP5NBSjPmnL5jIG9JGWYY-QnPn7Tp7LEYdUCKtXMAIg5lqAhtj6-LJgZyn28-u8acV-KWpBDiz7J4jQvU9r5z0hkp0g0rBtikMBUx6Pm6Zhk5I8lxcRzW8",
+      "hook-3_9x16": "https://lh3.googleusercontent.com/aida/ALJJyrATUZk4FncEcDxIEJsHbNxzC6Iu3vtBQnHzYHPU7k8yMl5R0Pyfs_EIf7dwBLhKQH3OzvCxZrPHSSlKumcbu54OmVLWMfMFH-B4fP2zzKIRvYmTB6TXyXjKTbXVTgH_D0WcRKkRustGIwNIjxtjOzX8swuyLKUPdzQF2-NNN1XkL630iNyq0yvOGolYe42XXqAnW1-kecJGOJqYHWu08qSXKfqX5WvyFprq9P3MOCCeGH4TI4D4ZMr-F2Ysf34s-G880y7wuNi-sqvN",
+      "hook-3_1x1": "https://lh3.googleusercontent.com/aida/ALJJyrDU-dyvaJg1041PyMIy1TcNCSqYLDq_X1-pw1Azv4dviQiPviLOB8TjYOz85l3GLVvFv4ied0KQ-XJniHt6RuLyAuTs7ByoOQTjY0BeBbD3bwCCROmsEALcPuPpnML5QDW7NEBPwS0kN8CcwzJ85kGmYpC3BRfco9ermyxldCCM63xJUCz8UU2JlzsFiqC0Ns3KaIjC5kMqbFBLj6yAVpwbem0TxWkBWZzWESmq8HA4cFoT5wf4KH9m6N6Lw9kWYpjOg5qDji0d6vw",
+      "hook-3_4x5": "https://lh3.googleusercontent.com/aida/ALJJyrCNRLpNx3NUtNl9BVZ8TThgjKRlXEqwgsnE7G3EF-VLxiC-WZorf80F-h0gLvYEfcIKzYFXNv_k5Ao4eAdWguGPyHDGhAd0wpvwYeLkv-AD6NGf2RVVJeMv5iKMS5XXk_BCth4HtQMFG86ce5LkDSwSwqNPF2asUpEIwzFfzolgA3kZRHr6yxG31m1ZQfzMoM2KmmshhFUCag7nLzFRB3y5vJ6_MyyMuzWlA10gwnv2JJHLhuBhA-__R1-WeRI5TxFL_iYs"
     };
 
     let storyKitMode = 'store';
@@ -12028,7 +12071,8 @@ const QC_META_BY_REF = {"TH-D02":[0,0,[0,1,2],0,0,0],"TH-D04":[0,0,[0,1],0,0,1],
     function renderDifusionView() {
       const activeList = getActiveStoryList();
       const badgeEl = document.getElementById('difusion-count-badge');
-      if (badgeEl) badgeEl.textContent = String(activeList.length);
+      const activeTotalRefs = Array.isArray(ALLY_CATALOG_256) ? ALLY_CATALOG_256.length : activeList.length;
+      if (badgeEl) badgeEl.textContent = String(activeTotalRefs);
       const urlInp = document.getElementById('catalog-base-url-input');
       const currentBase = getCatalogBaseUrl();
       if (urlInp && (!urlInp.value || !isValidPublicCatalogUrl(urlInp.value))) {
@@ -12567,6 +12611,15 @@ function doPost(e) {
       const mode = document.getElementById('provider-margin-mode')?.value || 'pct';
       let baseWithMargin = 0;
       let ruleLabel = '';
+      if (packRule && packRule.key === 'gafas' && mode === 'pct') {
+        const mult = Number(document.getElementById('provider-margin-pct')?.value || 2);
+        if (mult === 2) {
+          baseWithMargin = Math.round(c * 1.1);
+          ruleLabel = 'Sugerido + 10%';
+          const suggested = roundTo900COP(baseWithMargin);
+          return { suggested, baseWithMargin, packProv: packRule.provCost, packClient: packRule.clientPrice, deliveryFee, ruleLabel };
+        }
+      }
       if (mode === 'fixed') {
         const fixed = Number(document.getElementById('provider-margin-fixed')?.value || 30000);
         baseWithMargin = c + fixed;
@@ -12649,13 +12702,25 @@ function doPost(e) {
         : (/\bORIGINAL\b/.test(raw) ? 'Original' : 'Réplica AAA');
 
       let gender = 'Hombre';
-      if (/\b(DAMA|MUJER|FEMENIN|MIU|TOUS|SWAROVSKI|CAT\s*EYE|ROSE|PINK|LILAC)\b/.test(raw)) gender = 'Mujer';
+      if (/\b(PAREJA|PAREJAS|DUO)\b/.test(raw)) gender = 'Pareja';
+      else if (/\b(DAMA|MUJER|FEMENIN|MIU|TOUS|SWAROVSKI|CAT\s*EYE|ROSE|PINK|LILAC)\b/.test(raw)) gender = 'Mujer';
       else if (isGlasses || /\bUNISEX\b/.test(raw)) gender = 'Unisex';
 
-      let color = 'Negro / Oscuro';
-      if (/\b(DORAD|GOLD|ROSE|ROSAD|CHAMPAGNE|AMBAR|COPPER)\b/.test(raw)) color = 'Dorado / Rosa';
-      else if (/\b(PLAT|SILVER|BLANC|POLAR|WHITE|ACERO|STEEL)\b/.test(raw)) color = 'Plateado / Blanco';
-      else if (/\b(AZUL|BLUE|VERDE|GREEN|EMERALD|ROJO|RED|NARANJA|ORANGE|VIOLET|TURQUESA|MINT)\b/.test(raw)) color = 'Azul / Verde / Color';
+      const colorTxt = `${item.color || ''} ${item.title || ''} ${item.rawDesc || ''}`.toLowerCase();
+      const colorMatches = new Set();
+      if (/negro|onyx|noir|oscuro|grafito|humo|smoke|sombra|shadow|black/.test(colorTxt)) colorMatches.add('Negro');
+      if (/dorado|oro(?!\s*rosa)|gold|champag|champañ/.test(colorTxt)) colorMatches.add('Dorado');
+      if (/oro\s*rosa|rosado|rosa|fucsia|pink|rose|blush|magenta|cobre|copper/.test(colorTxt)) colorMatches.add('Rosa / Oro Rosa');
+      if (/plateado|plata|acero|silver|steel|titanio/.test(colorTxt)) colorMatches.add('Plateado');
+      if (/azul|cian|cyan|aqua|navy|turquesa|teal|hielo|ice|cielo|blue/.test(colorTxt)) colorMatches.add('Azul');
+      if (/verde|esmeralda|menta|mint|bosque|forest|oliva|green/.test(colorTxt)) colorMatches.add('Verde');
+      if (/caf[eé]|miel|[aá]mbar|carey|tan|marr[oó]n|tortoise|amber|brown|cocoa|havana/.test(colorTxt)) colorMatches.add('Café / Ámbar');
+      if (/rojo|burdeos|borgoñ|vino|red|bordeaux|ruby|rub[ií]/.test(colorTxt)) colorMatches.add('Rojo / Vino');
+      if (/blanco|polar|perla|pearl|transparente|white|clear/.test(colorTxt) || (isGlasses && /cristal/.test(colorTxt))) colorMatches.add('Blanco / Transparente');
+      if (/amarillo|yellow|solar|lima|naranja|orange/.test(colorTxt)) colorMatches.add('Amarillo');
+      if (/violeta|morado|lila|lavanda|purple|lilac/.test(colorTxt)) colorMatches.add('Violeta');
+      if (colorMatches.size === 0) colorMatches.add('Negro');
+      const color = [...colorMatches].join(' · ');
 
       let style = isGlasses ? 'Moda / Monturas' : 'Ejecutivo / Clásico';
       if (/\b(SPORT|RACING|DEPORTIV|G[\-\s]?SHOCK|T[\-\s]?RACE|OAKLEY|SKELETON|CARBON|RADAR)\b/.test(raw)) style = 'Deportivo / Racing';
@@ -12690,15 +12755,39 @@ function doPost(e) {
         : ` Acabado curado con ${strap.toLowerCase()} y detalle ${detail.toLowerCase()}.`;
 
       const imgs = Array.isArray(item.images) && item.images.length ? item.images : [];
+      const modelGroup = item.modelGroup
+        ? String(item.modelGroup)
+        : (cleanTitle.includes(' · ') ? `${category}|${gender}|${cleanTitle.split(' · ')[0].trim()}` : '');
+      const hasAnillo = /\bANILLO(S)?\b/.test(raw);
+      const hasPulsera = /\b(PULSERA|PULSERAS|BRACELET|BRAZALETE)\b/.test(raw);
+      const setType = (hasAnillo && hasPulsera) || /\bJEWELRY\s*SET\b/.test(raw)
+        ? 'ambos'
+        : hasAnillo
+          ? 'anillo'
+          : (hasPulsera || /\bSET\b/.test(raw))
+            ? 'pulsera'
+            : 'none';
+      const setLabel = setType === 'ambos' ? 'Set: Pulsera + Anillo' : setType === 'pulsera' ? 'Set: Incluye Pulsera' : setType === 'anillo' ? 'Set: Incluye Anillo' : '';
+      const setContents = setType === 'ambos' ? 'Reloj + Pulsera + Anillo' : setType === 'pulsera' ? 'Reloj + Pulsera' : setType === 'anillo' ? 'Reloj + Anillo' : '';
+      const setIncluded = false;
+      const setAddonProvCost = setType !== 'none' ? 20000 : 0;
+      const setExtraPrice = setAddonProvCost * 2;
       return {
         ref: refCode,
         name: cleanTitle,
+        modelGroup,
         category,
         brand,
         line,
         price,
         allyPrice,
         gender,
+        setType,
+        setLabel,
+        setContents,
+        setIncluded,
+        setAddonProvCost,
+        setExtraPrice,
         color,
         style,
         strap,
@@ -12815,18 +12904,55 @@ function doPost(e) {
             if (jsonSh && Array.isArray(jsonSh.products) && jsonSh.products.length > 0) {
               apiWorked = true;
               jsonSh.products.forEach(item => {
-                const v = Array.isArray(item.variants) && item.variants[0] ? item.variants[0] : {};
-                const anyAvail = Array.isArray(item.variants) ? item.variants.some(vr => vr.available !== false) : true;
+                const variants = Array.isArray(item.variants) ? item.variants : [];
+                const availVariants = variants.filter(vr => vr.available !== false);
                 const images = Array.isArray(item.images) ? item.images.map(im => im.src || im).filter(Boolean) : [];
-                collected.push({
-                  title: String(item.title || '').trim(),
-                  ref: String(v.sku || extractRefFromText(item.title || '')).trim().toUpperCase(),
-                  price: parsePriceNum(v.price),
-                  inStock: anyAvail,
-                  url: `${origin}/products/${item.handle || ''}`,
-                  images,
-                  rawDesc: stripHtmlToText(item.body_html || '')
+                const baseTitle = String(item.title || '').trim();
+                const baseRef = String((variants[0] && variants[0].sku) || extractRefFromText(baseTitle) || item.handle || '').trim().toUpperCase();
+                const rawDesc = stripHtmlToText(item.body_html || '');
+                const distinctAvail = availVariants.filter(vr => {
+                  const vt = String(vr.option1 || vr.title || '').trim();
+                  return vt && !/^default\s*title$/i.test(vt);
                 });
+                if (distinctAvail.length > 1) {
+                  const groupKey = `SYNC|${String(item.handle || normText(baseTitle)).toUpperCase()}`;
+                  const seenSkus = new Set();
+                  distinctAvail.forEach((vr, vIdx) => {
+                    const vLabel = String(vr.option1 || vr.title || '').trim();
+                    const vSlug = vLabel.toUpperCase().replace(/[^A-Z0-9]+/g, '').slice(0, 6) || `C${vIdx + 1}`;
+                    let vRef = String(vr.sku || '').trim().toUpperCase();
+                    if (!vRef || seenSkus.has(vRef)) vRef = `${baseRef}-${vSlug}`;
+                    seenSkus.add(vRef);
+                    const vImg = (vr.featured_image && vr.featured_image.src) ? vr.featured_image.src : '';
+                    const orderedImgs = vImg ? [vImg, ...images.filter(im => im !== vImg)] : images;
+                    collected.push({
+                      title: `${baseTitle} · ${vLabel}`,
+                      ref: vRef,
+                      modelGroup: groupKey,
+                      color: vLabel,
+                      price: parsePriceNum(vr.price),
+                      inStock: true,
+                      url: `${origin}/products/${item.handle || ''}`,
+                      images: orderedImgs,
+                      rawDesc
+                    });
+                  });
+                } else {
+                  const v = availVariants[0] || variants[0] || {};
+                  const anyAvail = availVariants.length > 0;
+                  const vLabel = String(v.option1 || v.title || '').trim();
+                  const colorHint = (vLabel && !/^default\s*title$/i.test(vLabel)) ? vLabel : '';
+                  collected.push({
+                    title: baseTitle,
+                    ref: String(v.sku || extractRefFromText(baseTitle)).trim().toUpperCase(),
+                    color: colorHint,
+                    price: parsePriceNum(v.price),
+                    inStock: anyAvail,
+                    url: `${origin}/products/${item.handle || ''}`,
+                    images,
+                    rawDesc
+                  });
+                }
               });
             }
           } catch (e) {}
@@ -13100,6 +13226,7 @@ function doPost(e) {
                     <span class="px-1.5 py-0.5 rounded bg-tertiary-container text-tertiary font-mono text-[10px] font-semibold">${syncEsc(adn.ref)}</span>
                     <span class="px-1.5 py-0.5 rounded bg-primary-container/60 text-primary text-[10px] font-semibold">${syncEsc(adn.category)} · ${syncEsc(adn.brand)}</span>
                     <span class="px-1.5 py-0.5 rounded bg-surface-container text-on-surface-variant text-[10px] font-medium">${syncEsc(adn.gender)} · ${syncEsc(adn.style)}</span>
+                    <span class="px-1.5 py-0.5 rounded bg-surface-container-low border border-outline-variant text-on-surface text-[10px] font-semibold">Color: ${syncEsc(adn.color)}</span>
                     ${optImages ? `<span class="px-1.5 py-0.5 rounded bg-surface-container text-on-surface-variant font-mono text-[10px]">${syncEsc(adn.viewsMode)}</span>` : ''}
                   </div>
                   <p class="text-xs font-semibold text-on-surface truncate">${syncEsc(adn.name)}</p>
@@ -13407,6 +13534,8 @@ function doPost(e) {
       if (syncLocalEl) syncLocalEl.textContent = String(activeTotal);
       const pricingTotalEl = document.getElementById('pricing-kpi-total');
       if (pricingTotalEl) pricingTotalEl.textContent = String(activeTotal);
+      const difusionBadgeEl = document.getElementById('difusion-count-badge');
+      if (difusionBadgeEl) difusionBadgeEl.textContent = String(activeTotal);
     }
 
     function applyApprovedSyncToStore() {
@@ -13730,6 +13859,42 @@ const MAYORISTA_TITLE_PRICES = {"audemars piguet swatch rainbow beige arena":300
       renderPricingView();
     }
 
+    const DASH_SET_AMBOS_REFS = new Set([
+      'RD-01','RD-02','RD-03','RD-04','RD-05','RD-06','RD-07','RD-08','RD-09','RD-10','RD-11','RD-12','RD-13',
+      'SM-3030','SM-3031','SM-3032','SM-3033','SM-3034'
+    ]);
+    const DASH_SET_PULSERA_REFS = new Set(['SM-3028','SM-3029','SM-3043','SM-3044','SM-3045']);
+    const DASH_SET_INCLUDED_REFS = new Set(['RD-01','RD-02']);
+
+    function getDashboardSetInfo(it, rec) {
+      const cleanRef = String(it.ref || '').replace(/^REF\.\s*/i, '').trim().toUpperCase();
+      const raw = `${it.title || ''} ${it.brand || ''}`.toUpperCase();
+      let setType = it.setType && it.setType !== 'none' ? String(it.setType).toLowerCase() : 'none';
+      if (setType === 'none') {
+        if (DASH_SET_AMBOS_REFS.has(cleanRef)) setType = 'ambos';
+        else if (DASH_SET_PULSERA_REFS.has(cleanRef)) setType = 'pulsera';
+        else if (/\bANILLO\b/.test(raw) && /\bPULSERA\b/.test(raw)) setType = 'ambos';
+        else if (/\bANILLO\b/.test(raw)) setType = 'anillo';
+        else if (/\b(PULSERA|SET)\b/.test(raw)) setType = 'pulsera';
+      }
+      const isPair = /\b(PAREJA|PAREJAS|DUO)\b/.test(raw) || String(it.gender || '').toLowerCase() === 'pareja';
+      const setIncluded = setType !== 'none' && (Boolean(it.setIncluded) || DASH_SET_INCLUDED_REFS.has(cleanRef));
+      const setLabel = setType === 'ambos' ? 'Set: Pulsera + Anillo' : setType === 'pulsera' ? 'Set: Pulsera' : setType === 'anillo' ? 'Set: Anillo' : '';
+      const defaultProv = (setType !== 'none' && !setIncluded) ? (Number(it.setAddonProvCost) || 20000) : 0;
+      const setProvCost = (rec && rec.setAddonProvCost !== undefined) ? Number(rec.setAddonProvCost) : defaultProv;
+      const setClientExtra = (setType !== 'none' && !setIncluded) ? setProvCost * 2 : 0;
+      return { setType, setLabel, setIncluded, isPair, setProvCost, setClientExtra };
+    }
+
+    function updatePricingSetCost(key, val) {
+      const ov = getPricingOverrides();
+      ov[key] = ov[key] || {};
+      const num = Math.max(0, Number(String(val || '').replace(/[^\d]/g, '')) || 0);
+      ov[key].setAddonProvCost = num;
+      savePricingOverrides(ov);
+      renderPricingView();
+    }
+
     function togglePricingApproval(key) {
       const ov = getPricingOverrides();
       ov[key] = ov[key] || {};
@@ -14002,6 +14167,8 @@ const MAYORISTA_TITLE_PRICES = {"audemars piguet swatch rainbow beige arena":300
         if (pricingFilterMode === 'qq' && pack.key !== 'qq') return false;
         if (pricingFilterMode === 'original' && getStoryLineForItem(it) !== 'Original') return false;
         if (pricingFilterMode === 'replica' && getStoryLineForItem(it) !== 'Réplica AAA') return false;
+        if (pricingFilterMode === 'pareja' && !getDashboardSetInfo(it, rec).isPair) return false;
+        if (pricingFilterMode === 'set' && getDashboardSetInfo(it, rec).setType === 'none') return false;
         return true;
       });
     }
@@ -14081,6 +14248,7 @@ const MAYORISTA_TITLE_PRICES = {"audemars piguet swatch rainbow beige arena":300
         const netProfit = provCost > 0 ? (activeFinal - provCost - pack.provCost - formula.deliveryFee) : 0;
         const isApproved = Boolean(rec.approved);
         const saleInfo = getSaleInfoForItem(it, activeFinal);
+        const setInfo = getDashboardSetInfo(it, rec);
 
         const baseSugeridoGafa = isGafas && it.currentPrice > 0 ? Math.round((it.currentPrice / 1.1 - 900) / 1000) * 1000 + 900 : 0;
         const formulaHtml = isGafas
@@ -14090,9 +14258,12 @@ const MAYORISTA_TITLE_PRICES = {"audemars piguet swatch rainbow beige arena":300
             : `<span class="text-[11px] text-on-surface-variant">Precio actual catálogo: <strong class="text-on-surface">${syncFmtCOP(it.currentPrice)}</strong> · Empaque: <strong>${syncFmtCOP(pack.clientPrice)}</strong> cliente (${syncFmtCOP(pack.provCost)} prov.) · Domicilio: <strong>$12.000</strong> · <span class="text-tertiary">Ingresa costo proveedor para ver utilidad</span></span>`);
 
         const lujoExtraNet = pack.isReplicaWatch ? 2500 : (pack.key === 'qq' ? 4000 : 0);
-        const profitHtml = provCost > 0
-          ? `<span class="text-[11px] font-semibold ${netProfit > 0 ? 'text-primary' : 'text-secondary'}">Utilidad neta: ${syncFmtCOP(netProfit)}</span>${lujoExtraNet > 0 ? ` <span class="text-[11px] text-tertiary">· Con Caja Lujo (+$10.000): ${syncFmtCOP(netProfit + lujoExtraNet)}</span>` : ''}`
+        const setFormulaNote = setInfo.setType !== 'none' && !setInfo.setIncluded
+          ? ` <span class="text-[11px] text-secondary font-medium">· Excedente ${syncEsc(setInfo.setLabel)}: ${syncFmtCOP(setInfo.setProvCost)} prov. × 2 = +${syncFmtCOP(setInfo.setClientExtra)} cliente (sin caja/dom. extra)</span>`
           : '';
+        const profitHtml = provCost > 0
+          ? `<span class="text-[11px] font-semibold ${netProfit > 0 ? 'text-primary' : 'text-secondary'}">Utilidad neta: ${syncFmtCOP(netProfit)}</span>${lujoExtraNet > 0 ? ` <span class="text-[11px] text-tertiary">· Con Caja Lujo (+$10.000): ${syncFmtCOP(netProfit + lujoExtraNet)}</span>` : ''}${setFormulaNote}`
+          : (setFormulaNote ? `<div>${setFormulaNote}</div>` : '');
 
         return `
           <div class="p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4 ${isApproved ? 'bg-primary-container/15' : ''}">
@@ -14104,6 +14275,8 @@ const MAYORISTA_TITLE_PRICES = {"audemars piguet swatch rainbow beige arena":300
                 <div class="flex flex-wrap items-center gap-1.5">
                   <span class="px-1.5 py-0.5 rounded bg-surface-container text-on-surface font-mono text-[10px] font-semibold">REF. ${syncEsc(it.ref)}</span>
                   <span class="px-1.5 py-0.5 rounded ${pack.key === 'qq' ? 'bg-tertiary-container text-tertiary' : 'bg-primary-container/60 text-primary'} text-[10px] font-semibold">${syncEsc(pack.label)} · ${syncFmtCOP(pack.provCost)} → ${syncFmtCOP(pack.clientPrice)}</span>
+                  ${setInfo.isPair ? '<span class="px-1.5 py-0.5 rounded bg-primary text-on-primary text-[10px] font-semibold">Pareja (Dúo)</span>' : ''}
+                  ${setInfo.setType !== 'none' ? `<span class="px-1.5 py-0.5 rounded ${setInfo.setIncluded ? 'bg-primary-container text-primary' : 'bg-secondary-container text-secondary'} text-[10px] font-semibold">${syncEsc(setInfo.setLabel)}${setInfo.setIncluded ? ' (Incluido)' : ` (+${syncFmtCOP(setInfo.setClientExtra)})`}</span>` : ''}
                   ${provLookup.sourceLabel ? `<span class="px-1.5 py-0.5 rounded ${provLookup.isExact ? 'bg-primary/15 text-primary' : 'bg-tertiary-container/60 text-tertiary'} text-[10px] font-semibold">${syncEsc(provLookup.sourceLabel)}</span>` : ''}
                   ${saleInfo.isSale ? `<span class="px-1.5 py-0.5 rounded bg-secondary text-on-secondary text-[10px] font-semibold">SALE · +${saleInfo.inflatePct}% inflado (${syncFmtCOP(saleInfo.comparePrice)} tachado)</span>` : ''}
                   ${it.isNewFromSync ? '<span class="px-1.5 py-0.5 rounded bg-tertiary text-on-primary text-[10px] font-semibold">Nuevo</span>' : ''}
@@ -14119,6 +14292,11 @@ const MAYORISTA_TITLE_PRICES = {"audemars piguet swatch rainbow beige arena":300
                 <span class="block text-[10px] font-semibold uppercase tracking-wider text-on-surface-variant mb-1">Costo Prov.</span>
                 <input type="number" min="0" step="500" value="${provCost || ''}" placeholder="Ej. 45000" onchange="updatePricingCost('${syncEsc(it.key)}', this.value)" class="w-full px-2.5 py-1.5 text-xs font-mono rounded border border-outline-variant bg-surface-container-lowest focus:outline-none focus-visible:ring-2 focus-visible:ring-primary" />
               </label>
+              ${setInfo.setType !== 'none' && !setInfo.setIncluded ? `
+              <label class="w-28">
+                <span class="block text-[10px] font-semibold uppercase tracking-wider text-secondary mb-1">Set Prov. (×2)</span>
+                <input type="number" min="0" step="1000" value="${setInfo.setProvCost || ''}" placeholder="20000" onchange="updatePricingSetCost('${syncEsc(it.key)}', this.value)" class="w-full px-2.5 py-1.5 text-xs font-mono rounded border border-secondary/50 bg-secondary-container/20 text-secondary font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-secondary" />
+              </label>` : ''}
               <label class="w-28">
                 <span class="block text-[10px] font-semibold uppercase tracking-wider text-tertiary mb-1">Tu Precio Manual</span>
                 <input type="number" min="0" step="1000" value="${manualPrice || ''}" placeholder="${activeFinal}" onchange="updatePricingManual('${syncEsc(it.key)}', this.value)" class="w-full px-2.5 py-1.5 text-xs font-mono rounded border ${manualPrice > 0 ? 'border-tertiary bg-tertiary-container/20 font-semibold text-tertiary' : 'border-outline-variant bg-surface-container-lowest'} focus:outline-none focus-visible:ring-2 focus-visible:ring-tertiary" />
