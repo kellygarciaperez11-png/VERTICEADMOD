@@ -1267,7 +1267,7 @@ RB-01, 35000" class="w-full p-3 text-xs font-mono rounded-lg border border-outli
     </div>
   </div>
 
-  <script data-stitch-original-script="177b74828dd6fc51===../../images/pieza_hook_1_archivo_249_9x16.jpg|||25238d492804146c===../../images/pieza_hook_1_archivo_249_1x1.jpg|||9946084f300a15f1===../../images/pieza_hook_1_archivo_249.jpg|||f83da52bb54817ba===../../images/pieza_hook_2_buscador_estilo_9x16.jpg|||563767119fa33ed7===../../images/pieza_hook_2_buscador_estilo_1x1.jpg|||9a20b649558819a6===../../images/pieza_hook_2_buscador_estilo.jpg|||ee52943c66cc854d===../../images/pieza_hook_3_arma_tu_combo_9x16.jpg|||13197047f81d1b55===../../images/pieza_hook_3_arma_tu_combo_1x1.jpg|||01f2622da72c004c===../../images/pieza_hook_3_arma_tu_combo.jpg">
+  <script data-stitch-original-script="6a68e841a49d4b0d===../../images/pieza_hook_1_archivo_249_9x16.jpg|||9ba22e18e279adc3===../../images/pieza_hook_1_archivo_249_1x1.jpg|||e9f16a0e95e39a3d===../../images/pieza_hook_1_archivo_249.jpg|||2ecb6b6a5408a1b4===../../images/pieza_hook_2_buscador_estilo_9x16.jpg|||4374747a224bfda1===../../images/pieza_hook_2_buscador_estilo_1x1.jpg|||a00c07a7258ae2f8===../../images/pieza_hook_2_buscador_estilo.jpg|||2a0a4b163a4aa837===../../images/pieza_hook_3_arma_tu_combo_9x16.jpg|||6199fead9512e1c3===../../images/pieza_hook_3_arma_tu_combo_1x1.jpg|||eb107b0f1b8c9ff9===../../images/pieza_hook_3_arma_tu_combo.jpg">
     const ANALYTICS_KEY = 'vertice_analytics_v1';
     const ORDERS_KEY = 'vertice_orders_v1';
     const DELETED_ORDERS_KEY = 'vertice_deleted_orders_v1';
@@ -1438,8 +1438,8 @@ RB-01, 35000" class="w-full p-3 text-xs font-mono rounded-lg border border-outli
         method: 'Nequi / Llave Bre-B',
         upfront: 244444,
         cod: 0,
-        codPaid: false,
-        stage: 1
+        codPaid: true,
+        stage: 5
       },
       {
         id: 'VRT-9103',
@@ -1513,6 +1513,7 @@ RB-01, 35000" class="w-full p-3 text-xs font-mono rounded-lg border border-outli
       const GITHUB_IMGS_SYNC_KEY = 'vertice_seed_vrt1001_github_imgs_sync_v1';
       const MARCELA_ADDR_DETAILS_SYNC_KEY = 'vertice_seed_vrt1001_addr_details_sync_v1';
       const SONIA_VRT1002_SYNC_KEY = 'vertice_seed_vrt1002_sonia_sync_v1';
+      const ORDERS_RESTORE_20261229_KEY = 'vertice_orders_restore_20261229_v1';
       let list = [];
       try {
         const raw = __safeLS.getItem(ORDERS_KEY);
@@ -1522,15 +1523,38 @@ RB-01, 35000" class="w-full p-3 text-xs font-mono rounded-lg border border-outli
             const deletedIds = getDeletedOrderIds();
             let cleaned = parsed.filter(o => o && o.source !== 'demo' && !DEMO_ORDER_IDS.includes(o.id) && !o.deleted && !deletedIds.includes(o.id));
             let changed = cleaned.length !== parsed.length;
-            if (!__safeLS.getItem(CONFIRMED_SEED_SYNC_KEY) && !cleaned.some(o => o.id === 'VRT-1001')) {
-              cleaned = [ { ...SEED_ORDERS[0] }, ...cleaned ];
-              __safeLS.setItem(CONFIRMED_SEED_SYNC_KEY, '1');
-              changed = true;
+
+            if (!__safeLS.getItem(ORDERS_RESTORE_20261229_KEY)) {
+              const seedIds = SEED_ORDERS.map(s => s.id);
+              const beforeLen = cleaned.length;
+              cleaned = cleaned.filter(o => seedIds.includes(o.id));
+              if (cleaned.length !== beforeLen) changed = true;
+              const vrt1002Idx = cleaned.findIndex(o => o.id === 'VRT-1002');
+              if (vrt1002Idx !== -1 && (Number(cleaned[vrt1002Idx].stage) < 5 || !cleaned[vrt1002Idx].codPaid)) {
+                cleaned[vrt1002Idx] = {
+                  ...cleaned[vrt1002Idx],
+                  stage: 5,
+                  codPaid: true,
+                  cod: 0,
+                  upfront: Number(cleaned[vrt1002Idx].total) || 244444
+                };
+                changed = true;
+              }
+              __safeLS.setItem(ORDERS_RESTORE_20261229_KEY, '1');
             }
-            if (!__safeLS.getItem(SONIA_VRT1002_SYNC_KEY) && !cleaned.some(o => o.id === 'VRT-1002')) {
-              if (SEED_ORDERS[1]) cleaned = [ { ...SEED_ORDERS[1] }, ...cleaned ];
+
+            SEED_ORDERS.forEach(seed => {
+              if (!deletedIds.includes(seed.id) && !cleaned.some(o => o.id === seed.id)) {
+                cleaned.push({ ...seed, itemDetails: Array.isArray(seed.itemDetails) ? seed.itemDetails.map(d => ({ ...d })) : [] });
+                changed = true;
+              }
+            });
+
+            if (!__safeLS.getItem(CONFIRMED_SEED_SYNC_KEY)) {
+              __safeLS.setItem(CONFIRMED_SEED_SYNC_KEY, '1');
+            }
+            if (!__safeLS.getItem(SONIA_VRT1002_SYNC_KEY)) {
               __safeLS.setItem(SONIA_VRT1002_SYNC_KEY, '1');
-              changed = true;
             }
             if (!__safeLS.getItem(TISSOT_VRT1001_SYNC_KEY)) {
               const vrtIdx = cleaned.findIndex(o => o.id === 'VRT-1001');
@@ -1603,6 +1627,7 @@ RB-01, 35000" class="w-full p-3 text-xs font-mono rounded-lg border border-outli
         } else {
           list = SEED_ORDERS.map(o => ({ ...o }));
           __safeLS.setItem(ORDERS_KEY, JSON.stringify(list));
+          __safeLS.setItem(ORDERS_RESTORE_20261229_KEY, '1');
           __safeLS.setItem(CONFIRMED_SEED_SYNC_KEY, '1');
           __safeLS.setItem(TISSOT_VRT1001_SYNC_KEY, '1');
           __safeLS.setItem(MARCELA_VRT1001_SYNC_KEY, '1');
@@ -2842,6 +2867,8 @@ RB-01, 35000" class="w-full p-3 text-xs font-mono rounded-lg border border-outli
 
     function confirmResetDashboard() {
       __safeLS.setItem(ORDERS_KEY, JSON.stringify([]));
+      SEED_ORDERS.forEach(o => markOrderDeleted(o.id));
+      __safeLS.setItem('vertice_orders_restore_20261229_v1', '1');
       __safeLS.setItem('vertice_seed_vrt1001_synced_v1', '1');
       __safeLS.setItem('vertice_seed_vrt1002_sonia_sync_v1', '1');
       __safeLS.setItem('vertice_seed_vrt1001_tissot_sync_v1', '1');
@@ -11304,15 +11331,15 @@ RB-01, 35000" class="w-full p-3 text-xs font-mono rounded-lg border border-outli
     }
 
     const HOOK_DATA_URLS = {
-      "hook-1_9x16": "https://lh3.googleusercontent.com/aida/ALJJyrDJxX45J0KhgLp99ZW5M_4lBAkfGt9nyGQQkB9IUPRJJosveUIeLuVvvFCk8bBcZG-hP6qguGC9eMUGgvRiCf49PzUNL4OpDopN-__l2NrzqLmcGwxncN3n-aNERfGBpVG7lmD1-ls_gig0WeKhFeNTwW-AGTDM9J2OirNlFziAqV8VVIz4DmekHSy2pMwqWlb9qLv0dZPGneuV73uHm0TJsxkMU2xj581_yDx_pQndNdCDwgmWoFl-SEtmfJPtTtwjaIqp-aQoHw",
-      "hook-1_1x1": "https://lh3.googleusercontent.com/aida/ALJJyrCcin5n12jhuib-2KVs_JINJ7V8uCiuM5gi2Bkyn_okPQ2JXOqSrDMv6LLLUZJiBYgPnVX51ya4hZvyBx7tNmJj9yS-3FUXr1_5M55m5EaryNO-2HgM9yGXSV_jfoXavPkyRDweMFDrLseeVKb2ZW-bymZ9Iri3fZZ0_br67UYR0rUh7vt6XfCNx1AMxOdjOcDxnfk11MMLFTHL9zyutWjvkuCnuB82qtYH_s7aMnfBAY6mnrKM9azvHVVI-ae6lUM_i-z9jDgD",
-      "hook-1_4x5": "https://lh3.googleusercontent.com/aida/ALJJyrB1JAfaLPiQLHQOXBXxTHJ3JxsJRo5AufO5yKnUKAkkriK0EsB_GPQWNQ3usQbVkUnbrWXk19aEvYvvTLyskpY26MDYoTMV3XH0-flBDs3WlvJ1F4Fq1HyxnLrFk6m4pvPOvr4_tYscCaT9hF5kXHhk72mLdfeArc7gDQ8Ibmfm3T9ASqoTHuWiqmAlEboolmgbQ2pQFERkSlfDfBxbuUnrVKFb8DjQ1TCRoDpf-RDTOJRHijdYgMGIOUBhZ0XIhgyusN0",
-      "hook-2_9x16": "https://lh3.googleusercontent.com/aida/ALJJyrDFOx7jz_z2c_LxYYeEIRXo0ahVd42vUjv22aArVwG8RkNIzWVNTCRUKArXlXzrbcrpf5Mw9qW7O4KPb4AIxJUMsDuTMVydX8J_2g1lu4RBaFBHu-l-rLRVwcSXAyF4Rxwd3AxY4qmpyMGR5z76Cl0SOrKwKYaZ61qGNJ-hy_YNKAkm89wn-5PeK5yqXWXWQpntRPoGtgNMFTFwLgpTBYQ23VGQXYdul8NGPMcJnEb-D_OgSN6JyaMicfBvp-xl3-E6-Xq-o17NnfU2vzBu",
-      "hook-2_1x1": "https://lh3.googleusercontent.com/aida/ALJJyrAkVhOpn3AgrhcQinTXIAHPeli44sbg0k_X8ulUDEGsNzPQsVlyb5s7-XBhhED5a2wNApP_K2c5w1XrrvvQDSoWeIWMgU42VxzQc9bD0dCwGwelQsbPyofjmi0aBK_N1dyZ68HUTm5cwrAIBebd-taa-VJliln3-iwJyi38JfwSafE1k3QApN-_ljsA4_jDEjqdRQ_kzwX50Bsrv3xu1f_OlRcwdlA6s5Pw0-GPgaWMSGgzw3Ssn48Fig98aOsV8l-_DSVgb-QVBLps3_M",
-      "hook-2_4x5": "https://lh3.googleusercontent.com/aida/ALJJyrB6X3ajUBJleKQ7xo2aCYVvEFaoUSzrFcGzbKx_X2TaMdy3iV48i5SQXtgn51Uwl4KTKODJf8zCzKtWKRtq_7nyaJ_Zc4tOcb8ZonlgYtmCl5lz4GVy8wuaL83BWa_hpq7uIQVKi5xv6MUQwEbKRzXP5NBSjPmnL5jIG9JGWYY-QnPn7Tp7LEYdUCKtXMAIg5lqAhtj6-LJgZyn28-u8acV-KWpBDiz7J4jQvU9r5z0hkp0g0rBtikMBUx6Pm6Zhk5I8lxcRzW8",
-      "hook-3_9x16": "https://lh3.googleusercontent.com/aida/ALJJyrATUZk4FncEcDxIEJsHbNxzC6Iu3vtBQnHzYHPU7k8yMl5R0Pyfs_EIf7dwBLhKQH3OzvCxZrPHSSlKumcbu54OmVLWMfMFH-B4fP2zzKIRvYmTB6TXyXjKTbXVTgH_D0WcRKkRustGIwNIjxtjOzX8swuyLKUPdzQF2-NNN1XkL630iNyq0yvOGolYe42XXqAnW1-kecJGOJqYHWu08qSXKfqX5WvyFprq9P3MOCCeGH4TI4D4ZMr-F2Ysf34s-G880y7wuNi-sqvN",
-      "hook-3_1x1": "https://lh3.googleusercontent.com/aida/ALJJyrDU-dyvaJg1041PyMIy1TcNCSqYLDq_X1-pw1Azv4dviQiPviLOB8TjYOz85l3GLVvFv4ied0KQ-XJniHt6RuLyAuTs7ByoOQTjY0BeBbD3bwCCROmsEALcPuPpnML5QDW7NEBPwS0kN8CcwzJ85kGmYpC3BRfco9ermyxldCCM63xJUCz8UU2JlzsFiqC0Ns3KaIjC5kMqbFBLj6yAVpwbem0TxWkBWZzWESmq8HA4cFoT5wf4KH9m6N6Lw9kWYpjOg5qDji0d6vw",
-      "hook-3_4x5": "https://lh3.googleusercontent.com/aida/ALJJyrCNRLpNx3NUtNl9BVZ8TThgjKRlXEqwgsnE7G3EF-VLxiC-WZorf80F-h0gLvYEfcIKzYFXNv_k5Ao4eAdWguGPyHDGhAd0wpvwYeLkv-AD6NGf2RVVJeMv5iKMS5XXk_BCth4HtQMFG86ce5LkDSwSwqNPF2asUpEIwzFfzolgA3kZRHr6yxG31m1ZQfzMoM2KmmshhFUCag7nLzFRB3y5vJ6_MyyMuzWlA10gwnv2JJHLhuBhA-__R1-WeRI5TxFL_iYs"
+      "hook-1_9x16": "https://lh3.googleusercontent.com/aida/ALJJyrA3AXDXu2ZC3kCA4MbSOXGMbl7BjKuVTAtqpyzpHtnBkkHVTK9Lp0ycR6wN1LfjwUf11bSVnH-v8BJSWnlSgGMhgtdnL9HLCTmB_wPlW-eKiqBLVFQv9AAUFk1W2hgbNvinmE4fO-OYUoTCF53qrUXcrrFX9_YPbwLyBMRhJp0BtiA4kcTAHzuT90aNQY-ebRgmoJ73BYLcw-jkibb94XKGkvtZ5tLa-PuBbbBrPIyyKTx8aYwX9_qwoDP6TdgaBcDdVQG2jCWc-g",
+      "hook-1_1x1": "https://lh3.googleusercontent.com/aida/ALJJyrBa3uoe5h10YhAlUhYwuhSHVCCAcG-T1y4a3UMrUOZcSPIVBK2XGs6hJL91zHWdCRwdHdEM-LEgJBBay_hvI3jGTt23x2dDvJWghkALM5TLnbA7hmG6zq1YMa9h0kknnoV96NVZNxeZz_0gHHbuGoH5b6r0Ewc_nKJVSJrjiY4wf5uOTZJrSr85mzsTKVB_9dunQciVAgY7xA3ToIi6DXAzPKdsgOXHdongXL4MzrLvSIY2tHmasTg9xibjwqoZ8MDQ5TQP__gi",
+      "hook-1_4x5": "https://lh3.googleusercontent.com/aida/ALJJyrCkI08XPBN2wyWoZzLQOkq9BQJuUev_MiR99ZehD6uUwd5TcF4XGnMjsY3PBZGQ3tb_NZbYcSvy3IKUEHXdQ_G9sHx6ipFpLuPoJwm8ClvFA05Isy4dsBrdkNjvmYBqJ7HxSANrHUR5NFIxZ2G69uAYx_Rn-BMb1h3VbwJwbHHJYpllraSpRjUyMIQY416SgrVTUtIdL_GmHVeKT6nwq4efrUwE813gxdrMEHEMQeTkuBUXyX7gGxRnVhmiKBN0ZWcHba4",
+      "hook-2_9x16": "https://lh3.googleusercontent.com/aida/ALJJyrCucvX9-dhYD20LFBu3gOOjChpmkdQLq27gPrxE9BLvqZQ4vslaXnfMMOd7DhSoke8TtFTTYmtJDx8PHQ7lSKH3Q4fFsEbVvOs_iRDMy-TGjN0tbN5rVRURUL-oOUELiLRrGCaRMTsy3MGfAV2Hy_rNuK3AHnH2MC_bdq968GnUQ8yQYx9tTK0vf-bswKz55oWwtQxAgXGcbvNo2B84m43w9rmPaCrF7VorBmE3EKesKnPPQiOYu2-7-65W0nokh_A-aLhWKT8cWn-Tziqb",
+      "hook-2_1x1": "https://lh3.googleusercontent.com/aida/ALJJyrDj1wnEmm7SU3A57e6-uzq25ml4hVt68ikL1O-MumOWNAxr8euPaSSdVc3Un7bIvtV2uPTZyBa3msLVeJBm-LsPf9MCt0tAc4hcJgLhGnBqw0KIPtymSNvjyGtLsK2Z3gnrtxN1idkDCqMU8xa9OmNfW5E9eGjBoSq_usqEp1SC3J8ah5JudcoKw1AkdC54RcH_qVY4Dfik1M0zRsngM67m0YNIsTNhxHRNtFTVCykwDnIujVDq0NIj8zbieUnLR2YJmZ_8r5Z6Im3CcR4",
+      "hook-2_4x5": "https://lh3.googleusercontent.com/aida/ALJJyrB6R7ibDAFQvvMrWsEymk_NUsjveqquJkBBXcBl-kZuZ2D9IedVyPT9nJrUzSqYaVcYf2g5f7SXXcgV38fUHVwOm8fsMYqyNZ7g6cviAHY2Nae6_6SL83zVv8L4ZRpfvH1OOJQRmlX0LZq2GTjdHxr5vawVjaJ-G-u4hTeWcDAzzyJYfJE1u_sbzy-XrZxvkStIQhwUuyO2KXJr6wD5yvKLxbTVhlf10tOvwkbCp0WHj8AuV1wqOryHHcvFTBbx6Tx96HJXWUKC",
+      "hook-3_9x16": "https://lh3.googleusercontent.com/aida/ALJJyrAOzGneWra6sQ-9LcAskgZmT5RTnDt7xu7mDyTMrJ9eZLPod6sKgi-1-EZx9uRKX3Cbu1VJCEHQUrXZJK_TpO2hTqc1e-_VTrLB1h2fmbM3mjKQU6zm7DmhUm4vRzecM7gpxCvx-ydgTuOpvT1qH1GvA1gUkFZBRF-IlRDq9sFaeqWn2As9qsOYs6jQ4ln3_JhFXchVIIQoxVkVCFryFnLVmzh8uHyImpXAbJaFJ_WachipbCYj0_9XdIzwv7VcIakPUPuhEQt4CLgq",
+      "hook-3_1x1": "https://lh3.googleusercontent.com/aida/ALJJyrCf4Yqmi9EJnnijFF0Yx9pmcVbFbYoxuxt0RKtW6xar0znhuxYtjv1qVHgnYQRse0Pj7I-iYlcdlhgw0TkXmMOg7cUCrtusoX4ewN9RrYW3GqQJa-PTWF127X6w_DYDOmHxpGrHdSoF0i1lEnMoRNAk4laoMT3v6OCH4tFev52JgdYLjZpN-cjIYto3ul_pzixPj9V_NEJc7sKRTR7MKsRpvjqDMKU74t2eqJ9tpVOI_zB3YBoRjyhRMXOEISqQST4IzD4NRjwvNhU",
+      "hook-3_4x5": "https://lh3.googleusercontent.com/aida/ALJJyrBbeEitq_rLE_zuZcd5wZCHz8hpDgpja6Ijh0UE-ho2BsJJIXNIwfK6g-v9WihcOuSmMe7cn1tOVrbJcGfptTyy8tY-gI5YJmD4neHSJq-Ive-vYA4g-HBUilgPrwHTx_vAiKy7zqJMwOomRk9hi-vkDVSjXu9IMtoiD12wSLOSJB8QbgUahgtYdYTDO1kWKSRzu80jqvc-HNfzJsaNMUIe_FhXcDoOufQ9AfzyCJ_IBA5-gI9s5vQBLwnr2a8jvfTTcMUD"
     };
 
     let storyKitMode = 'store';
